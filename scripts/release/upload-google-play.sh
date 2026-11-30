@@ -151,10 +151,9 @@ google_request \
   "$api_root/edits/$edit_id/tracks/$TRACK" \
   "$current_track_path"
 
+# El envío a producción no quita el borrador que deja la carga anterior: se reemplaza aquí.
 if jq -e '.releases // [] | any(.status == "draft")' "$current_track_path" > /dev/null; then
-  echo "ERROR: Ya existe un borrador en la pista $TRACK."
-  echo "Resuélvelo o elimínalo desde Play Console antes de crear otro."
-  exit 1
+  echo "==> Reemplazando el borrador anterior de la pista $TRACK..."
 fi
 
 echo "==> Subiendo $(basename "$aab_path")..."
@@ -175,7 +174,7 @@ jq \
   --arg track "$TRACK" \
   --arg version_code "$version_code" \
   '.track = $track |
-   .releases = ((.releases // []) + [{versionCodes: [$version_code], status: "draft"}])' \
+   .releases = ((.releases // []) | map(select(.status != "draft"))) + [{versionCodes: [$version_code], status: "draft"}]' \
   "$current_track_path" \
   > "$track_request_path"
 
