@@ -40,6 +40,23 @@
 	<string>ContaBee necesita acceso a tu galería para adjuntar imágenes de tickets.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>ContaBee guarda las fotos de tus tickets y comprobantes fiscales en tu galería para que puedas acceder a ellas fuera de la app.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>__MAUI_DEFAULT_SCENE_CONFIGURATION__</string>
+					<key>UISceneDelegateClassName</key>
+					<string>SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

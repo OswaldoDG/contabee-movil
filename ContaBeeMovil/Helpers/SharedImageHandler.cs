@@ -21,7 +21,7 @@ public static class SharedImageHandler
             ProcessPendingImage();
     }
 
-    // iOS: llamar desde AppDelegate.OpenUrl o FinishedLaunching cuando llega contabee://shared-image
+    // iOS: llamar desde SceneDelegate (WillConnect / OpenUrl) cuando llega contabee://shared-image
     // No accede al App Group aquí — solo señala y delega a ProcessIosScheme cuando la app esté lista
     public static void NotifySharedImageScheme()
     {
@@ -71,7 +71,7 @@ public static class SharedImageHandler
 
     private static void TriggerIosSchemeProcessing()
     {
-        // Evitar doble navegación cuando AppDelegate.OpenUrl y OnResume se disparan juntos
+        // Evitar doble navegación cuando SceneDelegate.OpenUrl y OnResume se disparan juntos
         if (_processingAppGroup) return;
         _processingAppGroup = true;
 
