@@ -110,9 +110,9 @@
                                      VerticalOptions="Start"
                                      Margin="0,2,0,0" />
                         <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
-                            <Label Text="Modo simple"
+                            <Label Text="Vista básica"
                                Style="{StaticResource Body1}" />
-                            <Label Text="Muestra solo Inicio y Facturación, ideal si solo tomas fotos de tus tickets para facturarlos."
+                            <Label Text="Solo lo necesario para facturar."
                                FontSize="12"
                                TextColor="{toolkit:AppThemeResource SecondaryText}" />
                         </VerticalStackLayout>

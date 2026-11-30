@@ -164,7 +164,7 @@ public partial class MainTabbedPage : ContentPage
         App.Services.GetRequiredService<IServicioLogs>().Info($"[ModoSimple] Cambio a modo completo: {motivo}");
         AppState.Instance.ModoSimple = false;
         _ = App.Services.GetRequiredService<IServicioToast>().MostrarAsync(
-            $"Activamos el modo completo {motivo}. Puedes volver al modo simple desde el menú.",
+            $"Volvimos a mostrar todo {motivo}. Puedes activar Vista básica en Mi cuenta.",
             ToastIcono.Info, ToastPosicion.Bottom, 5000);
     }
 
