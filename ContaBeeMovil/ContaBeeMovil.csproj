@@ -44,7 +44,7 @@
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>2.5.17</ApplicationDisplayVersion>
-		<ApplicationVersion>74</ApplicationVersion>
+		<ApplicationVersion>75</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
