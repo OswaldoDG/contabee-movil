@@ -10,7 +10,8 @@
 - **Causa:** CI (`build-ios.yml`) compila con Xcode 27 y el Info.plist no tenía `UIApplicationSceneManifest`. Con el SDK de iOS 27 UIKit mata la app antes de llegar a nuestro código (`__UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`). Con Xcode 26.x es solo una advertencia, por eso los builds locales sí abren.
 - **Fix:** `Platforms/iOS/SceneDelegate.cs` (`MauiUISceneDelegate`) + manifiesto en `Info.plist` (`__MAUI_DEFAULT_SCENE_CONFIGURATION__`, sin multi-escena).
 - **Deep links:** con escenas iOS ya no llama a `AppDelegate.OpenUrl` ni pasa la URL en `launchOptions`. El manejo de `contabee://` (deep links + Share Extension) se movió a `SceneDelegate.WillConnect` (arranque en frío) y `SceneDelegate.OpenUrl` (desde background). Ojo: en MAUI 10.0.60 el override es `bool OpenUrl(UIScene, NSSet<UIOpenUrlContext>)`.
-- **Pendiente:** confirmar en TestFlight (build con Xcode 27) en iOS 27 y en iOS < 27: arranque, links de confirmar cuenta/recuperar contraseña y compartir imagen desde la Share Extension (app cerrada y en background). MacCatalyst no se tocó.
+- **Verificado (2026-11-30):** la 2.5.17 (74) de TestFlight (CI, Xcode 27) abre; deep links y Share Extension funcionan.
+- **Pendiente:** enviar a revisión (pedir revisión acelerada). MacCatalyst no se tocó.
 
 ## 2026-11-26 — Invitar por correo (release2.5, sin push)
 
