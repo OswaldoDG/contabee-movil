@@ -10,20 +10,12 @@
     <!-- BASE COLORS (primitivos, no cambian)      -->
     <!-- ========================================= -->
     <Color x:Key="White">White</Color>
-    <Color x:Key="Black">Black</Color>
-    <Color x:Key="OffBlack">#141414</Color>
 
     <!-- ========================================= -->
     <!-- GRAY SCALE                                -->
     <!-- ========================================= -->
-    <Color x:Key="Gray100">#E1E1E1</Color>
     <Color x:Key="Gray200">#C8C8C8</Color>
-    <Color x:Key="Gray300">#ACACAC</Color>
-    <Color x:Key="Gray400">#919191</Color>
-    <Color x:Key="Gray500">#6E6E6E</Color>
-    <Color x:Key="Gray600">#404040</Color>
     <Color x:Key="Gray900">#212121</Color>
-    <Color x:Key="Gray950">#141414</Color>
 
     <!-- ========================================= -->
     <!-- BRAND COLORS                              -->
@@ -61,9 +53,7 @@
     <!-- ACCENT COLORS                             -->
     <!-- ========================================= -->
     <toolkit:AppThemeColor x:Key="Accent1" Light="#d8d9db" Dark="#7a7a7a" />
-    <toolkit:AppThemeColor x:Key="Accent2" Light="#1e1e1e" Dark="#ffffff" />
     <toolkit:AppThemeColor x:Key="Accent3" Light="#fefdfc" Dark="#d8d9db" />
-    <toolkit:AppThemeColor x:Key="Accent4" Light="#c5902b" Dark="#c5902b" />
     <toolkit:AppThemeColor x:Key="Accent5" Light="#f2f2f2" Dark="#1e1e1e" />
 
     <!-- ========================================= -->
@@ -82,37 +72,10 @@
     <toolkit:AppThemeColor x:Key="Icon"            Light="#000000"   Dark="#232323"  />
     <toolkit:AppThemeColor x:Key="SecondaryIcon"   Light="#000000"   Dark="#f2f1f0"  />
     <toolkit:AppThemeColor x:Key="Disabled"        Light="#e3e3e5"   Dark="#3a3a3a"  />
-    <toolkit:AppThemeColor x:Key="Camera"          Light="#8f8f8f"   Dark="#8f8f8f"  />
     <toolkit:AppThemeColor x:Key="AppBarPrimary"   Light="#fefdfc"   Dark="#3a3a3a"  />
-    <toolkit:AppThemeColor x:Key="AppBarSecondary" Light="#f4c611"   Dark="#ce8509"  />
     <toolkit:AppThemeColor x:Key="CardBackground"  Light="#ffffff"   Dark="#1E1E1E" />
     <toolkit:AppThemeColor x:Key="Overlay"         Light="#66000000" Dark="#99000000" />
     <toolkit:AppThemeColor x:Key="StatLabel"       Light="#000000"   Dark="#fec001"  />
     <toolkit:AppThemeColor x:Key="DarkSurface"     Light="#141414"   Dark="#404040"  />
-    <toolkit:AppThemeColor x:Key="Border1"         Light="#919191"   Dark="#d8d9db"  />
-
-    <!-- ========================================= -->
-    <!-- BRUSHES                                   -->
-    <!-- Los brushes usan AppThemeResource         -->
-    <!-- porque Color ya es AppThemeColor          -->
-    <!-- ========================================= -->
-    <!--<SolidColorBrush x:Key="PrimaryBrush"   Color="{toolkit:AppThemeResource Primary}"   />
-    <SolidColorBrush x:Key="SecondaryBrush" Color="{toolkit:AppThemeResource Secondary}" />
-    <SolidColorBrush x:Key="TertiaryBrush"  Color="{toolkit:AppThemeResource Tertiary}"  />
-    <SolidColorBrush x:Key="AlternateBrush" Color="{toolkit:AppThemeResource Alternate}" />
-    <SolidColorBrush x:Key="SuccessBrush"   Color="{toolkit:AppThemeResource Success}"   />
-    <SolidColorBrush x:Key="ErrorBrush"     Color="{toolkit:AppThemeResource Error}"     />
-    <SolidColorBrush x:Key="WarningBrush"   Color="{toolkit:AppThemeResource Warning}"   />
-    <SolidColorBrush x:Key="InfoBrush"      Color="{toolkit:AppThemeResource Info}"      />
-    <SolidColorBrush x:Key="WhiteBrush"     Color="{StaticResource White}"               />
-    <SolidColorBrush x:Key="BlackBrush"     Color="{StaticResource Black}"               />
-    <SolidColorBrush x:Key="Gray100Brush"   Color="{StaticResource Gray100}"             />
-    <SolidColorBrush x:Key="Gray200Brush"   Color="{StaticResource Gray200}"             />
-    <SolidColorBrush x:Key="Gray300Brush"   Color="{StaticResource Gray300}"             />
-    <SolidColorBrush x:Key="Gray400Brush"   Color="{StaticResource Gray400}"             />
-    <SolidColorBrush x:Key="Gray500Brush"   Color="{StaticResource Gray500}"             />
-    <SolidColorBrush x:Key="Gray600Brush"   Color="{StaticResource Gray600}"             />
-    <SolidColorBrush x:Key="Gray900Brush"   Color="{StaticResource Gray900}"             />
-    <SolidColorBrush x:Key="Gray950Brush"   Color="{StaticResource Gray950}"             />-->
 
 </ResourceDictionary>

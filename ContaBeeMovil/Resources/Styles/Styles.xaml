@@ -162,12 +162,6 @@
         <Setter Property="HorizontalTextAlignment" Value="Center" />
     </Style>
 
-    <Style TargetType="Label" x:Key="SubHeadline">
-        <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}" />
-        <Setter Property="FontSize" Value="24" />
-        <Setter Property="HorizontalOptions" Value="Center" />
-        <Setter Property="HorizontalTextAlignment" Value="Center" />
-    </Style>
 
     <Style TargetType="Picker">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}" />
