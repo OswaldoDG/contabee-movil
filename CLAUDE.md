@@ -1,219 +1,75 @@
-# ContaBee Movil — Guía del proyecto para Claude
+# ContaBee Movil: guía para trabajar con IA
 
-> **Instrucción:** Al inicio de cada conversación, lee este archivo Y `CONTEXT.md`. Al finalizar una conversación con cambios relevantes, actualiza `CONTEXT.md` con lo que se hizo.
+App móvil de facturación fiscal y contabilidad para México (personas físicas y pequeñas empresas). Android e iOS; Windows solo sirve para desarrollo.
 
----
+Al empezar, lee también `CONTEXT.md` (estado actual y pendientes). Las reglas por tema están en `.claude/rules/` y se cargan solas al tocar los archivos de cada una.
 
-## Descripción general
+## Reglas que siempre aplican
 
-App móvil de **facturación fiscal y contabilidad** para México, dirigida a personas físicas y pequeñas empresas que necesitan capturar y gestionar sus comprobantes (CFDI).
+- **Beto compila, corre y prueba la app.** Claude puede compilar para detectar errores, pero no ejecuta la app ni da un cambio por verificado: entrega el código y dice qué probar.
+- **Código en español**: clases, métodos, variables, textos y commits.
+- **El repositorio es público.** No escribas aquí claves, datos de clientes ni detalles de vulnerabilidades sin corregir.
+- Reutiliza lo que ya existe antes de crear un helper, popup o servicio nuevo. Busca en `Helpers/`, `Views/` y `Services/`.
+- No dejes código "por si acaso": lo que ya no se usa se borra; el historial está en git.
 
-- **Empresa:** Neurofant Mexico S.A.P.I. de C.V.
-- **App ID:** `mx.contabee.app`
-- **Bundle/deep-link scheme:** `contabee://`
-- **API base:** `https://api.contabee.mx`
-
----
-
-## Tipos de crédito que maneja ContaBee
-
-El modelo de negocio se basa en **créditos**. Cada crédito habilita un flujo distinto de captura y generación de CFDI:
-
-| Tipo de crédito | Quién captura el ticket | Quién genera el CFDI | Dónde |
-|---|---|---|---|
-| **Captura** | El usuario | **ContaBee** (delegado) | El usuario toma la captura de su ticket y delega la captura y generación del CFDI a ContaBee |
-| **Autoservicio** | El usuario | **El propio usuario** | El usuario toma la captura de su ticket y él mismo realiza la captura y generación del CFDI desde la app de escritorio |
-| **Colaboración** | — | — | Habilita al usuario para crear una **comprobación** o una **devolución** |
-
----
-
-## Stack técnico
-
-| Capa | Tecnología |
-|---|---|
-| Framework UI | .NET MAUI 10 (net10.0-android / net10.0-ios / net10.0-windows) |
-| Patrón | MVVM — CommunityToolkit.Mvvm 8.4.2 |
-| UI components | CommunityToolkit.Maui 14.1.1, Syncfusion.Maui.Toolkit 1.0.9 |
-| QR / cámara | ZXing.Net.Maui 0.7.4 |
-| In-App Billing | Plugin.InAppBilling 10.0.0 |
-| Serialización | Newtonsoft.Json 13.0.4 |
-| Imágenes | SkiaSharp 3.119.2 |
-| Íconos | **FluentUI** (preferido, `Resources/Fonts/FluentUI.cs`) + MauiIcons (Material + FontAwesome) |
-| API clients | NSwag (auto-generados en `Contabee.Api/`) |
-| Auth | JWT + refresh via `AuthHandler.cs` (HTTP message handler) |
-
----
-
-## Proyectos en la solución
-
-- `ContaBeeMovil/` — App principal MAUI
-- `Contabee.Api/` — Clientes HTTP auto-generados (NSwag): `ServicioIdentidad`, `ServicioCrm`, `ServicioEcommerce`, `ServicioTranscript`
-- `ContaBeeShareExtension/` — iOS Share Extension
-
----
-
-## Navegación principal
-
-`MainTabbedPage` es el contenedor raíz tras el login. Usa **swap manual de `Content`** — no usa `TabbedPage` nativa de MAUI (decisión intencional para mayor control). `SimpleTabBar` es el control custom de tabs.
-
-| Índice | Página | Visible |
-|---|---|---|
-| 0 | DashboardPage | Siempre |
-| 1 | FacturacionPage | Siempre |
-| 2 | PaginaDevoluciones | Siempre |
-| 3 | PaginaComprobaciones | Siempre |
-| 4 | EquipoPage | Solo si `!AppState.EsLoginLess` |
-
----
-
-## Convenciones
-
-- Código en **español** (clases, métodos, variables)
-- No hay carpeta `ViewModels/` — el code-behind actúa como ViewModel o usa CommunityToolkit.Mvvm directamente
-- Popups viven en `Views/` y usan `CommunityToolkit.Maui` popups
-- `AppState` — singleton de estado global (`EsDev`, `EsLoginLess`)
-- **Íconos: prioriza SIEMPRE FluentUI.** Al agregar cualquier ícono usa la fuente FluentUI antes que Material/FontAwesome u otros sets. Solo recurre a otro set si el glifo no existe en FluentUI.
-
-```xml
-<!-- namespace en la raíz del XAML -->
-xmlns:f="clr-namespace:Fonts"
-
-<!-- uso: FontFamily="FluentUI" + glifo como constante -->
-<Label Text="{x:Static f:FluentUI.arrow_clockwise_20_regular}"
-       FontFamily="FluentUI" FontSize="20" />
-```
-
-Glifos en `Resources/Fonts/FluentUI.cs` (regular) y `FluentUIFilled.cs` (filled, `FontFamily="FluentUIFilled"`). Nombres tipo `arrow_clockwise_20_regular`, `chevron_left_20_regular`, etc.
-
----
-
-## ⚠️ Swagger: parche manual OBLIGATORIO al re-descargar
-
-Los JSON de `Contabee.Api/swagger/` **se editan a mano** después de bajarlos del backend. El cliente NSwag NO se commitea: se genera en cada build (`OpenApiReference` → `Contabee.Api/obj/Servicio*Client.cs`), así que "regenerar el cliente" = **compilar**.
-
-**Cada vez que re-descargues un swagger, vuelve a aplicar esto** (se pierde siempre, ya pasó en `cbf0e4d` y se volvió a perder en la re-descarga de julio 2026):
-
-```jsonc
-// TODA propiedad "paginado" debe llevar nullable: true
-"paginado": {
-  "$ref": "#/components/schemas/comunes.busqueda.Paginado",
-  "nullable": true          // ← AGREGAR A MANO, SIEMPRE
-},
-```
-
-**Por qué:** sin `nullable`, NSwag genera `Required.DisallowNull` y Newtonsoft **lanza excepción al deserializar** si el backend responde `"paginado": null` → truenan los listados (Facturación, Devoluciones, Comprobaciones, Equipo). Con `nullable: true` genera `Required.Default`, que tolera el null. Es una relajación pura: no puede romper nada.
-
-Ubicaciones (9): `ServicioTranscript.json` → `comunes.busqueda.Busqueda`, 4× `comunes.busqueda.ResultadoPaginado<T>`, `BusquedaCaptura`. `ServicioIdentidad.json` → `Busqueda`, `CuentaClienteResultadoPaginado`, `CuentaUsuarioResultadoPaginado`.
-
-Mismo parche en `ServicioCRM.json` → `comunes.respuestas.Respuesta.error` (`"nullable": true`): el backend responde `"error": null` cuando todo sale bien, y sin el parche truena `compartir-creditos`.
-
-Verificación rápida tras re-descargar — no debe imprimir nada:
+## Compilar
 
 ```bash
-python -c "
-import json,glob
-for f in glob.glob('Contabee.Api/swagger/*.json'):
-    d=json.load(open(f,encoding='utf-8-sig'))
-    for k,v in d.get('components',{}).get('schemas',{}).items():
-        p=v.get('properties',{}).get('paginado') if isinstance(v,dict) else None
-        if p and p.get('nullable') is not True: print('FALTA nullable:',f,k)
-"
+dotnet build ContaBeeMovil/ContaBeeMovil.csproj -t:Compile -f net10.0-android -v:q --nologo
 ```
 
----
+- Si falla por archivos bloqueados en `obj\`, Visual Studio los tiene abiertos: avisa a Beto, no cierres procesos.
+- No uses `-p:ContaBeeAndroidOnly=true` en local, porque rompe la restauración de Visual Studio. Si fue necesario, corre después `dotnet restore` completo.
+- iOS solo se compila en Mac o en GitHub Actions.
+- No hay pruebas automáticas todavía.
 
-## ⚠️ Android Release: R8 + ofuscación (exigido por Google Play)
+## Mapa del código
 
-Play exige ≥25% de ofuscación del DEX (fecha límite feb 2027). Release Android usa `<AndroidLinkTool>r8</AndroidLinkTool>` + `Platforms/Android/R8Ofuscacion.targets`, que quita el `-dontobfuscate` fijo que mete el SDK de .NET (`proguard_xamarin.cfg`) cambiándolo por una copia sin esa línea en la lista que recibe R8. Sin `-dontobfuscate` las reglas del SDK no bastan, así que el `.targets` además conserva: clases del runtime (`net.dot.android.**`, `android.runtime.**`) y los **campos** de toda clase usada desde C# (el `.cfg` generado por .NET solo lista métodos → `NoSuchFieldError`, p. ej. `Lifecycle$State.DESTROYED`).
-
-**Al actualizar .NET/MAUI o el workload de Android**, tras un build Release verifica:
-- El log de R8 trae `--pg-conf ...proguard_xamarin_ofuscable.cfg` y **no** `proguard_xamarin.cfg`.
-- `bin/Release/net10.0-android/mapping.txt` tiene clases renombradas (oct 2026: 76% clases, 55% miembros).
-
-**Arquitecturas:** Release fija `RuntimeIdentifiers` = `android-arm;android-arm64;android-x64`. Desde .NET 10 el default ya no trae `android-arm` (32 bits) y Play marca "no compatible" a celulares de 32 bits (pasó con un Moto E20). Tras actualizar .NET o tocar esa lista: regenerar `packages.android.lock.json` (`dotnet restore -p:Configuration=Release -p:ContaBeeAndroidOnly=true --force-evaluate`, luego `dotnet restore` normal para no romper VS) y confirmar que el AAB trae `base/lib/armeabi-v7a`.
-
-Si un flujo truena en Release con `ClassNotFoundException` / `NoSuchMethodError`, falta un `-keep` (agregarlo en un `.cfg` como `ProguardConfiguration`), no quitar la ofuscación. Subir `mapping.txt` a Play para leer crashes de Java.
-
----
-
-## Servicios custom — OBLIGATORIO usarlos siempre
-
-> **NUNCA** uses `DisplayAlert`, `Console.WriteLine`, `Debug.WriteLine` ni toasts de terceros. Siempre usa los servicios propios del proyecto.
-
-### Toast — `IServicioToast` (`Services/Notifications/ServicioToast.cs`)
-
-```csharp
-// Inyectado por DI o resuelto con _serviceProvider
-await _toast.MostrarAsync("Mensaje");
-await _toast.MostrarAsync("Mensaje", ToastIcono.Error);
-await _toast.MostrarAsync("Mensaje", ToastIcono.Warning, ToastPosicion.Top);
-// Enums: ToastIcono { Info, Warning, Error } | ToastPosicion { Top, Center, Bottom }
-```
-
-### Diálogo/alerta — `AlertaPopup` (`Views/AlertaPopup.xaml.cs`)
-
-```csharp
-var popup = new AlertaPopup(
-    titulo: "Confirmar",
-    mensaje: "¿Desea continuar?",
-    verBotonCancelar: true,   // default true
-    verBotonConfirmar: true,  // default true
-    cancelarText: "Cancelar", // default "Cancelar"
-    confirmarText: "Si");     // default "Si"
-await this.ShowPopupAsync(popup);
-bool confirmado = popup.Confirmado;
-```
-
-### Logs — `IServicioLogs` (`Services/Dev/IServicioLogs.cs`)
-
-```csharp
-// Inyectado por DI — métodos disponibles:
-_logs.Info("mensaje");
-_logs.Warn("mensaje");
-_logs.Error("mensaje");
-_logs.Log("mensaje");   // alias de Info
-```
-
----
-
-## Plataformas y versiones mínimas
-
-| Plataforma | Min OS |
+| Ruta | Contenido |
 |---|---|
-| Android | 24.0 (Android 7.0) — exigido por protección automática de Play |
-| iOS | 15.0 |
-| MacCatalyst | 15.0 |
-| Windows | 10.0.17763 |
+| `ContaBeeMovil/` | App .NET MAUI 10 |
+| `ContaBeeMovil/Pages/` | Pantallas. La raíz tras el login es `MainTabbedPage` |
+| `ContaBeeMovil/Views/` | Popups y vistas reutilizables |
+| `ContaBeeMovil/Services/` | Servicios, registrados en `MauiProgram.cs` |
+| `ContaBeeMovil/Services/Device/AppStateService.cs` | `AppState`: estado global (sesión, cuenta fiscal, créditos) |
+| `Contabee.Api/` | Acceso al API; los clientes se generan al compilar desde `swagger/` |
+| `ContaBeeShareExtension/` | Extensión de compartir de iOS |
+| `scripts/release/`, `.github/workflows/` | Generación y envío a tiendas |
 
-**Versión actual:** 1.0.38 (build 38) | **Rama activa:** `release2.0` | **Rama principal:** `main`
+Las versiones de paquetes y de la app están en `ContaBeeMovil.csproj`; la del SDK, en `global.json`. No las copies aquí.
 
-| Rama | Contenido |
+**Patrón de pantallas:** el code-behind hace de ViewModel, o hay un `*ViewModel.cs` junto a la página con CommunityToolkit.Mvvm. No existe carpeta `ViewModels/`.
+
+## Servicios obligatorios
+
+Nunca uses `DisplayAlert`, `Console.WriteLine`, `Debug.WriteLine` ni toasts de terceros.
+
+| Para | Usa |
 |---|---|
-| `release1.0` | Home + Facturación |
-| `release1.5` | Equipo + Vinculación |
-| `release2.0` | Devoluciones + Comprobaciones + merge release1.5 |
+| Aviso breve | `IServicioToast.MostrarAsync(mensaje, ToastIcono, ToastPosicion)` |
+| Confirmación o alerta | `IServicioAlerta.MostrarAsync(titulo, mensaje, ...)`, devuelve `bool` (usa `AlertaPopup`) |
+| Logs | `IServicioLogs`: `Info`, `Warn`, `Error` |
+| Pedir permisos | `IServicioPermisos` |
+| Caché de consultas | `CacheConsultas` |
 
----
+Un `catch` siempre deja registro en `IServicioLogs`; mostrar un toast no lo sustituye.
 
-## Proceso de desarrollo
+## Tipos de crédito
 
-- **Compilar y probar la app lo hace Beto, no Claude.** En cada sesión, tras modificar algo, es **el usuario** quien compila, corre la app y verifica en dispositivo. Claude puede compilar para detectar errores de compilación, pero **no debe intentar ejecutar la app** ni dar por verificado un cambio: se entrega el código y se indica **qué probar**. (Además, el `obj\` suele estar bloqueado por el IDE y los builds de Claude fallan por locks.)
-- **Git flow:** feature branches → release branches → main
-- **GitHub repo:** OswaldoDG/contabee-movil
-- **iOS signing:** Apple Development (debug) / Apple Distribution: Neurofant Mexico (release)
-- **Provisioning:** `mx.contabee.app Development` (debug) / `ContaBee_AppStore` (release)
+| Crédito | Captura el ticket | Genera el CFDI |
+|---|---|---|
+| **Captura** | El usuario | ContaBee |
+| **Autoservicio** | El usuario | El usuario, desde la app de escritorio |
+| **Colaboración** | No aplica | No aplica; permite crear una comprobación o una devolución |
 
----
+## Git
 
-## Backend relacionado
+- Ramas de trabajo → `release*` → `main`. La rama de release activa está en `CONTEXT.md`.
+- Haz commit o push solo cuando Beto lo pida. El push no publica nada en las tiendas.
+- Backend: `c:\dev\contabee\contabee-transcript-backend` (ASP.NET Core). Si un cambio depende de él, dilo.
 
-`c:\dev\contabee\contabee-transcript-backend` — ASP.NET Core con OpenIddict, Azure Monitor, Consul.  
-Pod de identidad: `src/pods/identity/contabee.api.identity/`
+## Mantener esta documentación
 
----
-
-## Mantenimiento de CONTEXT.md
-
-- Solo incluir lo relevante **ahora**: decisiones vigentes, pendientes activos, últimas 2-3 sesiones.
-- Features terminadas y mergeadas se eliminan — para historial detallado existe `git log`.
-- Mantener entre **50-100 líneas**. Entradas más recientes arriba.
+- `CONTEXT.md`: solo lo vigente, máximo 100 líneas. Al terminar un cambio relevante, actualiza el estado y borra lo resuelto.
+- Una trampa o decisión que deba durar va en la regla de su tema, en una o dos líneas y con el motivo.
+- Lo que el código ya deja claro no se documenta.
