@@ -439,9 +439,6 @@ graphify-out/
 .graphify_python
 .graphify_manifest.json
 
-# CodeGraph (índice local, no va en el repo)
-.codegraph/
-
 # MCP config local
 .mcp.json
 
