@@ -193,6 +193,25 @@ public class ServicioCrm(HttpClient httpClient) : IServicioCrm
         return r;
     }
 
+    public async Task<Respuesta> CompartirCreditos(bool compartir)
+    {
+        Respuesta r = new();
+        try
+        {
+            if (compartir)
+                await servicioCrm.CompartirCreditosPOSTAsync(new CreditosCompartidosDto { Captura = true, AutoCaptura = true, Colaboracion = true });
+            else
+                await servicioCrm.CompartirCreditosDELETEAsync();
+            r.Ok = true;
+            r.HttpCode = System.Net.HttpStatusCode.OK;
+        }
+        catch (Exception ex)
+        {
+            r.Error = ex.ErrorGenerico("ServicioCrm-CompartirCreditos");
+        }
+        return r;
+    }
+
     public async Task<RespuestaPayload<List<TarjetaUsuario>>> MisTarjetasUsuario()
     {
         RespuestaPayload<List<TarjetaUsuario>> r = new();

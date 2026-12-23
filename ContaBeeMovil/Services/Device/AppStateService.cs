@@ -172,6 +172,12 @@ public partial class AppState : ObservableObject
         }
     }
 
+    /// <summary>
+    /// El backend solo acepta compras del usuario primario del RFC. Sin RFC seleccionado no se restringe.
+    /// </summary>
+    public bool PuedeComprarCreditos =>
+        CuentaFiscalActual is null || CuentaFiscalActual.TipoCuenta == TipoCuenta.Primaria;
+
     // ── EstaActualizandoCF ────────────────────────────────────────────────────
     private bool _estaActualizandoCF;
 

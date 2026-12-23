@@ -105,6 +105,8 @@ Los JSON de `Contabee.Api/swagger/` **se editan a mano** después de bajarlos de
 
 Ubicaciones (9): `ServicioTranscript.json` → `comunes.busqueda.Busqueda`, 4× `comunes.busqueda.ResultadoPaginado<T>`, `BusquedaCaptura`. `ServicioIdentidad.json` → `Busqueda`, `CuentaClienteResultadoPaginado`, `CuentaUsuarioResultadoPaginado`.
 
+Mismo parche en `ServicioCRM.json` → `comunes.respuestas.Respuesta.error` (`"nullable": true`): el backend responde `"error": null` cuando todo sale bien, y sin el parche truena `compartir-creditos`.
+
 Verificación rápida tras re-descargar — no debe imprimir nada:
 
 ```bash

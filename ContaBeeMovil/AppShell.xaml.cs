@@ -51,7 +51,8 @@ namespace ContaBeeMovil
             {
                 if (e.PropertyName == nameof(AppState.Perfil))
                     MainThread.BeginInvokeOnMainThread(ActualizarNombreLabel);
-                else if (e.PropertyName == nameof(AppState.EsLoginLess))
+                else if (e.PropertyName == nameof(AppState.EsLoginLess) ||
+                         e.PropertyName == nameof(AppState.CuentaFiscalActual))
                     MainThread.BeginInvokeOnMainThread(ActualizarVisibilidadLoginLess);
                 else if (e.PropertyName == nameof(AppState.ModoOffline) ||
                          e.PropertyName == nameof(AppState.ServicioNoDisponible))
@@ -175,14 +176,18 @@ namespace ContaBeeMovil
         private void ActualizarVisibilidadLoginLess()
         {
             var esLoginLess = AppState.Instance.EsLoginLess;
-            TiendaCard.IsVisible = !esLoginLess && !ServicioDegradado;
+            ActualizarVisibilidadTienda();
             BtnCerrarSesion.IsVisible = !esLoginLess;
         }
+
+        private void ActualizarVisibilidadTienda() =>
+            TiendaCard.IsVisible = !AppState.Instance.EsLoginLess && !ServicioDegradado &&
+                                   AppState.Instance.PuedeComprarCreditos;
 
         private void ActualizarVisibilidadOffline()
         {
             var degradado = ServicioDegradado;
-            TiendaCard.IsVisible = !AppState.Instance.EsLoginLess && !degradado;
+            ActualizarVisibilidadTienda();
             CuponesCard.IsVisible = !degradado;
             VincularmeCard.IsVisible = !degradado;
             BuzonItem.IsVisible = !degradado;

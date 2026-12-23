@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-23 — Compartir créditos entre RFC (release2.5)
+
+- Interruptor **Compartir créditos** en Mi cuenta → Preferencias (`MiCuentaPage`). Solo aparece si el usuario es primario de 2 o más RFC activos. Encender → `POST licenciamiento/compartir-creditos` con los tres tipos en `true`; apagar → `DELETE`. El estado se lee del servidor (`DtoLicenciamiento.creditosCompartidos`).
+- El backend suma los saldos: la app solo muestra lo que llega. Un RFC con saldo negativo baja el total compartido.
+- **Tienda solo para el primario:** `AppState.PuedeComprarCreditos` oculta la Tienda del menú, valida antes de abrir el cobro de Google/Apple (el RFC se puede cambiar dentro de la Tienda) y cambia el aviso "sin créditos" de Reembolsos y Comprobaciones. El backend ya rechazaba esas compras.
+- **Swagger:** `ServicioCRM.json` editado **a mano** (rutas, `CreditosCompartidosDto` y `nullable` en `Respuesta.error`, ver `CLAUDE.md`). Se pierde si se re-descarga antes de que el back mergee.
+- Requiere el backend de la rama `CreditosMultiRFC` publicado antes que la app.
+- Probado en local (Moto G24, Samsung A05 y emulador): encender/apagar, vinculados, RFC nuevo, Tienda oculta y captura con crédito tomado de otro RFC. Sin probar con capturas reales: autoservicio y colaboración. iOS sin probar.
+
 ## 2026-11-30 — Crash al arrancar en iOS 2.5.16 (73): adopción de UIScene (fix en 2.5.17 (74), rama `release2.5`)
 
 - **Causa:** CI (`build-ios.yml`) compila con Xcode 27 y el Info.plist no tenía `UIApplicationSceneManifest`. Con el SDK de iOS 27 UIKit mata la app antes de llegar a nuestro código (`__UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`). Con Xcode 26.x es solo una advertencia, por eso los builds locales sí abren.

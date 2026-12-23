@@ -500,6 +500,13 @@ public partial class TiendaPage : ContentPage
             return;
         }
 
+        if (!AppState.Instance.PuedeComprarCreditos)
+        {
+            // El RFC puede cambiarse dentro de la Tienda: se valida antes de que la tienda cobre.
+            await _servicioAlerta.MostrarAsync("No puedes comprar para este RFC", "Solo el titular del RFC puede comprar créditos. Pídele que los adquiera o selecciona un RFC tuyo.", verBotonCancelar: false, confirmarText: "Aceptar");
+            return;
+        }
+
         if (_comprando) return;
         if (!await AsegurarCatalogoFrescoAsync()) return;
 
@@ -565,6 +572,12 @@ public partial class TiendaPage : ContentPage
         if (cuenta is null)
         {
             await _servicioAlerta.MostrarAsync("Sin cuenta fiscal", "Selecciona una cuenta fiscal antes de comprar.", verBotonCancelar: false, confirmarText: "Aceptar");
+            return;
+        }
+
+        if (!AppState.Instance.PuedeComprarCreditos)
+        {
+            await _servicioAlerta.MostrarAsync("No puedes comprar para este RFC", "Solo el titular del RFC puede comprar créditos. Pídele que los adquiera o selecciona un RFC tuyo.", verBotonCancelar: false, confirmarText: "Aceptar");
             return;
         }
 

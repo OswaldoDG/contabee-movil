@@ -375,16 +375,18 @@ public partial class PaginaComprobaciones : ContentPage
             return;
         }
 
+        var puedeComprar = AppState.Instance.PuedeComprarCreditos;
+        var comoAdquirir = puedeComprar ? "Adquiere más en la Tienda." : "Pide al titular del RFC que adquiera más.";
         var creditosColab = AppState.Instance.Licenciamiento?.CreditosColabDisponibles ?? 0;
         if (creditosColab <= 0)
         {
             var irATienda = await _servicioAlerta.MostrarAsync(
                 "Sin créditos de colaboración",
-                "Necesitas créditos de colaboración para crear comprobaciones. Adquiere más en la Tienda.",
-                verBotonCancelar: true,
+                $"Necesitas créditos de colaboración para crear comprobaciones. {comoAdquirir}",
+                verBotonCancelar: puedeComprar,
                 cancelarText: "Cerrar",
-                confirmarText: "Ir a Tienda");
-            if (irATienda)
+                confirmarText: puedeComprar ? "Ir a Tienda" : "Aceptar");
+            if (irATienda && puedeComprar)
                 await Shell.Current.GoToAsync("TiendaPage");
             return;
         }
@@ -455,15 +457,16 @@ public partial class PaginaComprobaciones : ContentPage
                     return;
 
                 var sinCreditos = respuesta.Error?.HttpCode == System.Net.HttpStatusCode.PaymentRequired;
+                var ofrecerTienda = sinCreditos && puedeComprar;
                 var irATienda = await _servicioAlerta.MostrarAsync(
                     sinCreditos ? "Sin créditos" : "Error",
                     sinCreditos
-                        ? "No tienes créditos de colaboración suficientes. Adquiere más en la Tienda."
+                        ? $"No tienes créditos de colaboración suficientes. {comoAdquirir}"
                         : respuesta.Error?.Mensaje ?? "No se pudo crear la comprobación.",
-                    verBotonCancelar: sinCreditos,
+                    verBotonCancelar: ofrecerTienda,
                     cancelarText: "Cerrar",
-                    confirmarText: sinCreditos ? "Ir a Tienda" : "Aceptar");
-                if (irATienda && sinCreditos)
+                    confirmarText: ofrecerTienda ? "Ir a Tienda" : "Aceptar");
+                if (irATienda && ofrecerTienda)
                     await Shell.Current.GoToAsync("TiendaPage");
                 return;
             }

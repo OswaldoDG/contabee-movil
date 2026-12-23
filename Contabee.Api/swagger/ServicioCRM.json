@@ -951,6 +951,83 @@
         }
       }
     },
+    "/licenciamiento/compartir-creditos": {
+      "post": {
+        "tags": [
+          "Licenciamiento"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/contabee.model.crm.licenciamiento.CreditosCompartidosDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/comunes.respuestas.Respuesta"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/comunes.respuestas.Respuesta"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/comunes.respuestas.Respuesta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Licenciamiento"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/comunes.respuestas.Respuesta"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/comunes.respuestas.Respuesta"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/comunes.respuestas.Respuesta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
     "/licenciamiento/pagos/{cuentafiscalId}": {
       "post": {
         "tags": [
@@ -3141,7 +3218,8 @@
             "type": "boolean"
           },
           "error": {
-            "$ref": "#/components/schemas/comunes.respuestas.ErrorProceso"
+            "$ref": "#/components/schemas/comunes.respuestas.ErrorProceso",
+            "nullable": true
           },
           "httpCode": {
             "$ref": "#/components/schemas/System.Net.HttpStatusCode"
@@ -3897,6 +3975,21 @@
         },
         "additionalProperties": false
       },
+      "contabee.model.crm.licenciamiento.CreditosCompartidosDto": {
+        "type": "object",
+        "properties": {
+          "captura": {
+            "type": "boolean"
+          },
+          "autoCaptura": {
+            "type": "boolean"
+          },
+          "colaboracion": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "contabee.model.crm.licenciamiento.DtoLicenciamiento": {
         "type": "object",
         "properties": {
@@ -3977,6 +4070,9 @@
           "mes": {
             "type": "integer",
             "format": "int32"
+          },
+          "creditosCompartidos": {
+            "$ref": "#/components/schemas/contabee.model.crm.licenciamiento.CreditosCompartidosDto"
           },
           "caducidades": {
             "type": "array",
