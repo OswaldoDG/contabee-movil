@@ -3,7 +3,6 @@ using CommunityToolkit.Maui;
 using Contabee.Api;
 using Contabee.Api.abstractions;
 using Contabee.Pages.Registro;
-using ContaBeeMovil.PageModels.Camara;
 using ContaBeeMovil.Pages.Camara;
 using ContaBeeMovil.Pages.Confirmar;
 using ContaBeeMovil.Pages.Login;
@@ -213,8 +212,6 @@ namespace ContaBeeMovil
             builder.Services.AddTransient<LogsPage>();
             builder.Services.AddTransient<PaginaSinConexion>();
             // Cámara pages and view models
-            builder.Services.AddTransient<TomarFotoPageModel>();
-            builder.Services.AddTransient<TomarFotoPage>();
             builder.Services.AddTransient<QRPage>();
 
             var app = builder.Build();
