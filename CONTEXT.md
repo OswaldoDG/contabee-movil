@@ -9,7 +9,7 @@
 ### Limpieza y estructura para IA
 - `chore/limpieza-raiz`: se quitaron herramientas instaladas, código, recursos y estilos sin uso. Android compila; falta compilar iOS en GitHub y probar la app.
 - `chore/estructura-ia` (sale de la anterior): esta documentación y las reglas por tema.
-- Siguiente: compilar y correr las pruebas en cada PR. Después, unificar pantallas gemelas y dividir `PaginaCaptura`.
+- Siguiente: unificar pantallas gemelas y dividir `PaginaCaptura`.
 
 ### Restauración de compras (`fix/restaurar-compras-rfc`)
 - La app acreditaba al RFC seleccionado y no al que compró. Corregido y con pruebas de la regla.
@@ -58,6 +58,7 @@ Anotado entre julio y octubre de 2026; confirma antes de asumir que sigue igual.
 
 ## Ideas sin fecha
 
+- **Revisión automática en GitHub** (pospuesta el 2026-12-23): en cada PR y push a `release2.5`, correr `dotnet test ContaBeeMovil.Tests` y compilar Android. Sin firmas, sin publicar y sin iOS, que tarda más.
 - Widget de captura para iOS (requiere Swift y WidgetKit).
 - Migrar todos los íconos a Material Symbols, si convence en las 3 pestañas donde ya se usa.
 - Si el servidor dormido sigue molestando, mantener una réplica encendida en horario laboral.
