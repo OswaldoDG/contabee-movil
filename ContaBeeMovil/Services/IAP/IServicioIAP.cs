@@ -5,7 +5,7 @@ namespace ContaBeeMovil.Services.IAP;
 public interface IServicioIAP
 {
     Task<IEnumerable<InAppBillingProduct>> ObtenerProductosAsync(IEnumerable<string> productIds);
-    Task<CompraResultado> ComprarAsync(string productId);
+    Task<CompraResultado> ComprarAsync(string productId, Guid cuentaFiscalId);
     Task<bool> ConsumirCompraAsync(string productId, string purchaseToken);
     Task<IEnumerable<InAppBillingPurchase>> RestaurarComprasAsync();
 }

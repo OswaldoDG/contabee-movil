@@ -9,7 +9,11 @@
 ### Limpieza y estructura para IA
 - `chore/limpieza-raiz`: se quitaron herramientas instaladas, código, recursos y estilos sin uso. Android compila; falta compilar iOS en GitHub y probar la app.
 - `chore/estructura-ia` (sale de la anterior): esta documentación y las reglas por tema.
-- Siguiente: corregir la restauración de compras, crear el proyecto de pruebas y compilar en cada PR. Después, unificar pantallas gemelas y dividir `PaginaCaptura`.
+- Siguiente: compilar y correr las pruebas en cada PR. Después, unificar pantallas gemelas y dividir `PaginaCaptura`.
+
+### Restauración de compras (`fix/restaurar-compras-rfc`)
+- La app acreditaba al RFC seleccionado y no al que compró. Corregido y con pruebas de la regla.
+- **Falta probar con compra real**, en Android y en iOS: comprar con un RFC, cerrar la app antes de que acredite, cambiar de RFC y volver a abrir.
 
 ### Compartir créditos entre RFC (en `release2.5`, sin publicar)
 - Interruptor en Mi cuenta → Preferencias, visible solo si el usuario es primario de 2 o más RFC activos. El backend suma los saldos; la app muestra lo que llega.
@@ -23,7 +27,6 @@
 
 ## Por corregir en la app
 
-- **Restauración de compras:** `ServicioReconciliacionIAP` usa el RFC seleccionado, no el que compró. Con un RFC secundario seleccionado, el backend la rechaza y queda en cola con el RFC equivocado. Se encontró leyendo el código; no se ha reproducido.
 - `PaginaCaptura`: el `catch` del envío muestra un toast, pero no deja log.
 - `PuedeSerUrgente` usa la hora del celular, no la hora central.
 - Las preferencias `captura_*` son por dispositivo, no por usuario. Propuesta: agregar el id de usuario a la clave.

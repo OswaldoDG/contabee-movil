@@ -18,6 +18,11 @@ Un error aquí cobra sin acreditar. Todo cambio necesita una compra de prueba en
 - `ResultadoCompra` distingue cancelada, sin conexión, pendiente y error. No los juntes.
 - Conserva la protección contra doble toque (`_comprando`).
 
+## A qué RFC se acredita
+
+- Siempre al RFC que compró, no al seleccionado. `ServicioIAP.ComprarAsync` lo guarda antes de cobrar y `CuentaDeCompra.Resolver` lo decide al recuperar.
+- Si no se puede saber, no se acredita: queda en el log y se reintenta después.
+
 ## Precios y catálogo
 
 - El catálogo trae un precio **por pasarela**. Elige con `PasarelaPlataforma`, nunca el primero de la lista.

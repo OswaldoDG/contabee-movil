@@ -53,7 +53,7 @@ public class ServicioIAP : IServicioIAP
         }
     }
 
-    public async Task<CompraResultado> ComprarAsync(string productId)
+    public async Task<CompraResultado> ComprarAsync(string productId, Guid cuentaFiscalId)
     {
         var billing = CrossInAppBilling.Current;
         try
@@ -61,6 +61,9 @@ public class ServicioIAP : IServicioIAP
             var conectado = await billing.ConnectAsync();
             if (!conectado)
                 return new CompraResultado(ResultadoCompra.SinConexion, null, "No se pudo conectar a la tienda");
+
+            // Antes de cobrar: si la app se cierra a media compra, la reconciliación sabrá a qué RFC acreditar.
+            Preferences.Default.Set(CuentaDeCompra.Clave(productId), cuentaFiscalId.ToString());
 
             var compra = await billing.PurchaseAsync(productId, ItemType.InAppPurchase);
             if (compra is null)

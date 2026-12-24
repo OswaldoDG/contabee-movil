@@ -21,7 +21,7 @@ dotnet build ContaBeeMovil/ContaBeeMovil.csproj -t:Compile -f net10.0-android -v
 - Si falla por archivos bloqueados en `obj\`, Visual Studio los tiene abiertos: avisa a Beto, no cierres procesos.
 - No uses `-p:ContaBeeAndroidOnly=true` en local, porque rompe la restauración de Visual Studio. Si fue necesario, corre después `dotnet restore` completo.
 - iOS solo se compila en Mac o en GitHub Actions.
-- No hay pruebas automáticas todavía.
+- Pruebas: `dotnet test ContaBeeMovil.Tests`. Solo cubre lógica sin MAUI: el archivo se enlaza en su `.csproj`.
 
 ## Mapa del código
 
@@ -32,6 +32,7 @@ dotnet build ContaBeeMovil/ContaBeeMovil.csproj -t:Compile -f net10.0-android -v
 | `ContaBeeMovil/Views/` | Popups y vistas reutilizables |
 | `ContaBeeMovil/Services/` | Servicios, registrados en `MauiProgram.cs` |
 | `ContaBeeMovil/Services/Device/AppStateService.cs` | `AppState`: estado global (sesión, cuenta fiscal, créditos) |
+| `ContaBeeMovil.Tests/` | Pruebas automáticas (xUnit) |
 | `Contabee.Api/` | Acceso al API; los clientes se generan al compilar desde `swagger/` |
 | `ContaBeeShareExtension/` | Extensión de compartir de iOS |
 | `scripts/release/`, `.github/workflows/` | Generación y envío a tiendas |
