@@ -33,15 +33,7 @@
 
 ## Por probar en dispositivo
 
-Anotado en sesiones anteriores, sin confirmación escrita. Borra lo que ya esté probado.
-
-- Android de 32 bits (Moto E20): instalar desde Play.
-- AAB de Release con ofuscación: compras, cámara, QR, OCR, widgets, deep links, compartir y temas.
 - Precarga, caché y esqueletos con el servidor dormido (más de 5 minutos sin uso).
-- Permiso de cámara: negarlo una vez, negarlo dos veces y volver desde Ajustes.
-- Equipo: la confirmación al desactivar un colaborador es un popup sobre otro popup.
-- Visor de PDF en iOS: zoom, rotación y varias páginas.
-- Tarjetas: flujo completo y migración desde `SecureStorage`.
 
 ## Pendiente en publicación
 
