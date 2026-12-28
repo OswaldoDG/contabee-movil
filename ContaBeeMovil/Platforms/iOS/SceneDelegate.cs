@@ -13,6 +13,7 @@ public class SceneDelegate : MauiUISceneDelegate
     public override void WillConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions connectionOptions)
     {
         base.WillConnect(scene, session, connectionOptions);
+        AnimacionEntrada.Preparar(Window);
         ProcesarUrls(connectionOptions.UrlContexts);
     }
 

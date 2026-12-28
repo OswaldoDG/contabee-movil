@@ -40,6 +40,7 @@ namespace ContaBeeMovil
             // (blanco con logo) queda como fondo de la ventana y se asoma al navegar.
             base.OnCreate(savedInstanceState);
             AplicarTemaALaVentana();
+            AnimacionEntrada.Preparar(this);
             HandleIntent(Intent, desdeOnCreate: true);
         }
 

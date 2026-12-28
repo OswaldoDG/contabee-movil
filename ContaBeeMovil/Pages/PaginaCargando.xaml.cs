@@ -6,4 +6,10 @@ public partial class PaginaCargando : ContentPage
     {
         InitializeComponent();
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _ = Helpers.AnimacionEntrada.TerminarAsync();
+    }
 }

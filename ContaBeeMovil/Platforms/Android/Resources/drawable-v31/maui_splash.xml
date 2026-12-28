@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ pinta este ícono en un lienzo de 288dp y recorta a un círculo de 192dp.
+     Estos márgenes dejan el logo en 180 x 175.5dp, igual que en las demás versiones.
+     No uses @drawable/splash: MAUI le rellena el fondo de blanco. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+	android:drawable="@drawable/contabee"
+	android:insetLeft="18.75%"
+	android:insetRight="18.75%"
+	android:insetTop="19.53%"
+	android:insetBottom="19.53%" />

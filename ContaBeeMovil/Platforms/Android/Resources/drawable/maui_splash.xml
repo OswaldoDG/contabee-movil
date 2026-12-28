@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sustituye al splash de MAUI (Android 11 o anterior). La animación de entrada empieza con el
+     logo en este mismo tamaño: ver Helpers/AnimacionEntrada.cs. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android" android:opacity="opaque">
+	<item android:drawable="@color/maui_splash_color" />
+	<item android:drawable="@drawable/contabee" android:gravity="center" android:width="180dp" android:height="175.5dp" />
+</layer-list>

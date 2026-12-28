@@ -9,6 +9,16 @@
              NavigationPage.HasNavigationBar="False"
              Title="Login">
 
+    <ContentPage.Resources>
+        <!-- El trazo grueso con unión redonda le da las esquinas suaves del logo. -->
+        <Style x:Key="Hexagono" TargetType="Polygon">
+            <Setter Property="Points" Value="36,4 67,22 67,58 36,76 5,58 5,22" />
+            <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
+            <Setter Property="StrokeThickness" Value="8" />
+            <Setter Property="StrokeLineJoin" Value="Round" />
+        </Style>
+    </ContentPage.Resources>
+
     <ContentPage.Behaviors>
         <toolkit:StatusBarBehavior
             StatusBarColor="{AppThemeBinding Light=#fefdfc, Dark=#141414}"
@@ -16,7 +26,54 @@
     </ContentPage.Behaviors>
 
     <Grid RowDefinitions="Auto,*,Auto"
-          Padding="{StaticResource LayoutPadding}">
+          Padding="{StaticResource LayoutPadding}"
+          IsClippedToBounds="True">
+
+        <!-- ======================================= -->
+        <!-- ADORNO: panal en dos esquinas           -->
+        <!-- ======================================= -->
+        <!-- No sale por arriba ni por abajo: ahí Android lo cortaría en las barras del sistema. -->
+        <Grid x:Name="Adornos"
+              Grid.RowSpan="3"
+              InputTransparent="True"
+              AutomationProperties.ExcludedWithChildren="True">
+            <AbsoluteLayout x:Name="PanalSuperior"
+                            WidthRequest="148"
+                            HeightRequest="146"
+                            Margin="0,0,-46,0"
+                            HorizontalOptions="End"
+                            VerticalOptions="Start">
+                <Polygon Style="{StaticResource Hexagono}"
+                         AbsoluteLayout.LayoutBounds="76,0,72,80"
+                         Fill="{toolkit:AppThemeResource Primary}"
+                         Opacity="0.22" />
+                <Polygon Style="{StaticResource Hexagono}"
+                         AbsoluteLayout.LayoutBounds="0,0,72,80"
+                         Opacity="0.2" />
+                <Polygon Style="{StaticResource Hexagono}"
+                         AbsoluteLayout.LayoutBounds="38,66,72,80"
+                         Fill="{toolkit:AppThemeResource Primary}"
+                         Opacity="0.1" />
+            </AbsoluteLayout>
+            <AbsoluteLayout x:Name="PanalInferior"
+                            WidthRequest="148"
+                            HeightRequest="146"
+                            Margin="-46,0,0,0"
+                            HorizontalOptions="Start"
+                            VerticalOptions="End">
+                <Polygon Style="{StaticResource Hexagono}"
+                         AbsoluteLayout.LayoutBounds="0,66,72,80"
+                         Fill="{toolkit:AppThemeResource Primary}"
+                         Opacity="0.22" />
+                <Polygon Style="{StaticResource Hexagono}"
+                         AbsoluteLayout.LayoutBounds="76,66,72,80"
+                         Opacity="0.2" />
+                <Polygon Style="{StaticResource Hexagono}"
+                         AbsoluteLayout.LayoutBounds="38,0,72,80"
+                         Fill="{toolkit:AppThemeResource Primary}"
+                         Opacity="0.1" />
+            </AbsoluteLayout>
+        </Grid>
 
         <!-- ======================================= -->
         <!-- HEADER: Logo + Welcome                  -->
@@ -39,12 +96,14 @@
                 </Image.GestureRecognizers>
             </Image>
 
-            <Image Source="{AppThemeBinding Light=contabeenombreligth.png, Dark=contabeenombredark.png}"
+            <Image x:Name="NombreImage"
+                   Source="{AppThemeBinding Light=contabeenombreligth.png, Dark=contabeenombredark.png}"
                    HeightRequest="30"
                    Aspect="AspectFit"
                    HorizontalOptions="Center" />
 
-            <Label Text="Bienvenido de nuevo"
+            <Label x:Name="BienvenidaLabel"
+                   Text="Bienvenido de nuevo"
                    Style="{StaticResource Body1}"
                    HorizontalOptions="Center"
                    TextColor="{toolkit:AppThemeResource SecondaryText}" />

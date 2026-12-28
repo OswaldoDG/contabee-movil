@@ -24,6 +24,12 @@ Los rellenos están en `FluentUIFilled`, con `FontFamily="FluentUIFilled"`.
 - No quites `ConfigChanges.UiMode` de `MainActivity`: sin él, Android reconstruye toda la pantalla al cambiar de tema. `AplicarTemaALaVentana()` actualiza las barras y el fondo de la ventana con el tema de la app, no con el que avisa Android: ese es el del celular.
 - Antes de borrar un estilo, busca también su nombre en C#: `UIHelpers.GetColor("...")`, `ResolveColor("...")` y `SetDynamicResource`.
 
+## Splash y animación de entrada
+
+- `Helpers/AnimacionEntrada.cs` pone una capa idéntica al splash y luego lleva el logo al login o lo desvanece. El logo mide 180 en 4 lugares que deben coincidir: esa clase, el `BaseSize` del `.csproj` y los dos `maui_splash.xml` de Android. En Android el logo es `contabee`, no `splash`: MAUI rellena de blanco el fondo de ese último.
+- Toda pantalla que pueda ser la primera al abrir la app llama a `AnimacionEntrada.TerminarAsync()` en `OnAppearing`.
+- `Platforms/Android/Resources/values/styles.xml` no se compila (el `.csproj` lo excluye): el tema del splash es el de MAUI.
+
 ## XAML
 
 - **No agregues `Inflator` a ningún `MauiXaml`.** Causa `No embeddedresource found for __XamlGeneratedCode__` al arrancar. El motivo está en `ContaBeeMovil.csproj`.

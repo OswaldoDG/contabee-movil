@@ -280,6 +280,7 @@ public partial class MainTabbedPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        _ = AnimacionEntrada.TerminarAsync();
         if (_currentIndex >= 0)
             ActivarTabActual();
         _ = PrecargarListadosAsync();
