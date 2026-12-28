@@ -2,18 +2,17 @@
 
 > Solo lo vigente, máximo 100 líneas. Lo resuelto se borra (queda en `git log`) y lo que deba durar va en `.claude/rules/`.
 
-**Actualizado:** 2026-12-23 | **Versión en el proyecto:** 2.5.17 (75) | **Rama de release activa:** `release2.5`
+**Actualizado:** 2026-12-28 | **Versión en el proyecto:** 2.5.17 (75) | **Rama de release activa:** `release2.5`
 
 ## En curso
 
 ### Limpieza y estructura para IA
-- `chore/limpieza-raiz`: se quitaron herramientas instaladas, código, recursos y estilos sin uso. Android compila; falta compilar iOS en GitHub y probar la app.
-- `chore/estructura-ia` (sale de la anterior): esta documentación y las reglas por tema.
+- Terminado en `fix/restaurar-compras-rfc`, que incluye `chore/limpieza-raiz` y `chore/estructura-ia`. Compila en Android y iOS, y está probado en celular. Se integra a `release2.5` con un solo PR.
 - Siguiente: unificar pantallas gemelas y dividir `PaginaCaptura`.
 
 ### Restauración de compras (`fix/restaurar-compras-rfc`)
 - La app acreditaba al RFC seleccionado y no al que compró. Corregido y con pruebas de la regla.
-- **Falta probar con compra real**, en Android y en iOS: comprar con un RFC, cerrar la app antes de que acredite, cambiar de RFC y volver a abrir.
+- Probado en iOS con compras de sandbox. **Falta la misma prueba en Android antes de publicar:** comprar con un RFC, cerrar la app antes de que acredite, cambiar de RFC y volver a abrir.
 
 ### Compartir créditos entre RFC (en `release2.5`, sin publicar)
 - Interruptor en Mi cuenta → Preferencias, visible solo si el usuario es primario de 2 o más RFC activos. El backend suma los saldos; la app muestra lo que llega.
