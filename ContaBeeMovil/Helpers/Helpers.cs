@@ -33,6 +33,16 @@ public static class UIHelpers
         return Colors.Transparent;
     }
 
+    /// <summary>
+    /// Asigna un color de los estilos que cambia solo con el tema. <see cref="GetColor"/> da el
+    /// valor del momento y se queda fijo.
+    /// </summary>
+    public static void AsignarColor(BindableObject control, BindableProperty propiedad, string clave)
+    {
+        if (Application.Current?.Resources.TryGetValue(clave, out var valor) == true && valor is AppThemeColor color)
+            control.SetAppThemeColor(propiedad, color.Light, color.Dark);
+    }
+
     public static Border CrearItemSeleccionable(string texto, bool seleccionado, Action alSeleccionar)
     {
         var label = new Label

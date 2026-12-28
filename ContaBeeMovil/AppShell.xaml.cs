@@ -82,10 +82,8 @@ namespace ContaBeeMovil
                     Application.Current!.Resources["CurrentShellBarColor"] =
                         isDark ? Color.FromArgb("#3a3a3a") : Color.FromArgb("#fefdfc");
 
-                    // iOS no usa Shell renderer, lo manejamos directo
-#if IOS
                     ActualizarEstiloIconos();
-#endif
+                    ThemeSwitch.IsToggled = isDark;   // pudo cambiar desde los ajustes del sistema
                 });
             };
         }
@@ -209,20 +207,25 @@ namespace ContaBeeMovil
 
         // ── Toggle de tema ────────────────────────────────────────────────
 
-        private void OnThemeSwitchToggled(object? sender, ToggledEventArgs e)
+        private async void OnThemeSwitchToggled(object? sender, ToggledEventArgs e)
         {
-            Application.Current!.UserAppTheme = e.Value ? AppTheme.Dark : AppTheme.Light;
-            FlyoutIsPresented = false;
+            // El interruptor también se mueve por código para reflejar el tema actual: eso no es
+            // una elección del usuario y no debe guardarse.
+            if (e.Value == (Application.Current!.RequestedTheme == AppTheme.Dark)) return;
 
+            FlyoutIsPresented = false;
 #if ANDROID
-            var activity = Microsoft.Maui.ApplicationModel.Platform.CurrentActivity;
-            if (activity?.Window != null)
-            {
-                // Flags necesarios para que SetStatusBarColor funcione en Android
-                activity.Window.AddFlags(Android.Views.WindowManagerFlags.DrawsSystemBarBackgrounds);
-                activity.Window.ClearFlags(Android.Views.WindowManagerFlags.TranslucentStatus);
-            }
+            // Repintar la app mientras el menú se cierra traba la animación.
+            await Task.Delay(300);
+            if (ThemeSwitch.IsToggled != e.Value) return;   // lo regresó antes de aplicarse
+#else
+            await Task.CompletedTask;
 #endif
+            var tema = e.Value ? AppTheme.Dark : AppTheme.Light;
+            var reloj = System.Diagnostics.Stopwatch.StartNew();
+            Application.Current.UserAppTheme = tema;
+            Preferences.Default.Set(App.ClaveTema, (int)tema);
+            App.Services.GetRequiredService<Services.Dev.IServicioLogs>().Info($"[Tema] {tema} aplicado en {reloj.ElapsedMilliseconds} ms");
         }
 
         // ── Cerrar sesión ─────────────────────────────────────────────────

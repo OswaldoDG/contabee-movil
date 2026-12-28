@@ -11,7 +11,7 @@
     Shell.TabBarIsVisible="False"
     Shell.NavBarIsVisible="True"
     Shell.BackgroundColor="{DynamicResource CurrentShellBarColor}"
-    BackgroundColor="Transparent">
+    BackgroundColor="{toolkit:AppThemeResource Background}">
 
     <Shell.TitleView>
         <Grid HorizontalOptions="Fill">

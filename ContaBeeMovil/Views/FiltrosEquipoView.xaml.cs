@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services.Device;
 using Newtonsoft.Json;
 using Busqueda = Contabee.Api.Identidad.Busqueda;
@@ -162,9 +163,7 @@ public partial class FiltrosEquipoView : ContentView
 
     private void ActualizarIndicadorFiltros()
     {
-        IconFiltro.TextColor = TieneFiltrosExtra()
-            ? Converters.EstadoBadgeColorConverter.ResolveColor("Primary", Colors.Orange)
-            : Converters.EstadoBadgeColorConverter.ResolveColor("PrimaryText", Colors.White);
+        UIHelpers.AsignarColor(IconFiltro, Label.TextColorProperty, TieneFiltrosExtra() ? "Primary" : "PrimaryText");
     }
 
     private void GuardarEstado()

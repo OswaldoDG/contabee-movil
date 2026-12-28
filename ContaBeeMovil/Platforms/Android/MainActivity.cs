@@ -1,9 +1,12 @@
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.Content.Res;
+using AndroidX.Activity;
 using Android.OS;
 using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services.Dev;
+using Microsoft.Maui.Platform;
 
 namespace ContaBeeMovil
 {
@@ -11,7 +14,8 @@ namespace ContaBeeMovil
     // pantallas grandes (tablets/plegables), así que ahí la app puede rotar igual.
     [Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true, LaunchMode = LaunchMode.SingleTask,
         ScreenOrientation = ScreenOrientation.Portrait,
-        ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation |
+        // UiMode: sin él, Android destruye y reconstruye la pantalla al cambiar entre claro y oscuro.
+        ConfigurationChanges = ConfigChanges.UiMode | ConfigChanges.ScreenSize | ConfigChanges.Orientation |
                                ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
     [IntentFilter(new[] { Intent.ActionView },
         Categories = new[] { Intent.CategoryDefault, Intent.CategoryBrowsable },
@@ -24,13 +28,7 @@ namespace ContaBeeMovil
         Label = "Compartir a ContaBee")]
     public class MainActivity : MauiAppCompatActivity
     {
-        private static bool _pendingRecreate = false;
         private static bool _pendingWidgetNavigation = false;
-
-        public static void SolicitarRecreacion()
-        {
-            _pendingRecreate = true;
-        }
 
         protected override void OnCreate(Bundle? savedInstanceState)
         {
@@ -41,14 +39,40 @@ namespace ContaBeeMovil
             // de que MAUI cambie de Maui.SplashTheme a su tema principal, el fondo del splash
             // (blanco con logo) queda como fondo de la ventana y se asoma al navegar.
             base.OnCreate(savedInstanceState);
-            AndroidX.Activity.EdgeToEdge.Enable(this);
+            AplicarTemaALaVentana();
             HandleIntent(Intent, desdeOnCreate: true);
+        }
 
-            if (_pendingRecreate)
-            {
-                _pendingRecreate = false;
-                Recreate();
-            }
+        public override void OnConfigurationChanged(Configuration newConfig)
+        {
+            base.OnConfigurationChanged(newConfig);
+            AplicarTemaALaVentana();
+        }
+
+        /// <summary>
+        /// Barras del sistema y fondo de la ventana (se asoma al navegar), que Android solo resuelve
+        /// al crear la pantalla. Usa el tema de la app y no el de la configuración: si el usuario
+        /// eligió uno en el menú, Android avisa aquí con el del celular, que puede ser el contrario.
+        /// </summary>
+        private void AplicarTemaALaVentana()
+        {
+            var barraSuperior = SystemBarStyle.Auto(
+                Android.Graphics.Color.Transparent, Android.Graphics.Color.Transparent, new TemaOscuroDeLaApp());
+            // Los mismos velos que usa EdgeToEdge por defecto.
+            var barraInferior = SystemBarStyle.Auto(
+                Android.Graphics.Color.Argb(0xE6, 0xFF, 0xFF, 0xFF),
+                Android.Graphics.Color.Argb(0x80, 0x1B, 0x1B, 0x1B), new TemaOscuroDeLaApp());
+            EdgeToEdge.Enable(this, barraSuperior, barraInferior);
+
+            Window!.SetBackgroundDrawable(new Android.Graphics.Drawables.ColorDrawable(
+                UIHelpers.GetColor("Background").ToPlatform()));
+        }
+
+        private sealed class TemaOscuroDeLaApp : Java.Lang.Object, Kotlin.Jvm.Functions.IFunction1
+        {
+            public Java.Lang.Object Invoke(Java.Lang.Object? p0)
+                => Java.Lang.Boolean.ValueOf(
+                    Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark)!;
         }
 
         protected override void OnNewIntent(Intent? intent)
@@ -71,8 +95,8 @@ namespace ContaBeeMovil
         {
             if (intent?.GetBooleanExtra(WidgetCaptura.ExtraWidgetCaptura, false) == true)
             {
-                // Consumir el extra: si la Activity se recrea (p. ej. Recreate por cambio
-                // de tema) OnCreate reutiliza este mismo Intent y volvería a dispararse.
+                // Consumir el extra: si la Activity se recrea (p. ej. al cambiar
+                // el idioma) OnCreate reutiliza este mismo Intent y volvería a dispararse.
                 intent.RemoveExtra(WidgetCaptura.ExtraWidgetCaptura);
 
                 // La re-entrega del intent del widget desde Recientes SOLO puede ocurrir en

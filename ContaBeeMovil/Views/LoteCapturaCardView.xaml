@@ -10,7 +10,6 @@
 
     <ContentView.Resources>
         <converters:BoolToOpacityConverter x:Key="BoolToOpacity" />
-        <converters:BoolToColorConverter x:Key="BoolToColor" />
         <converters:EstadoBadgeTextoConverter x:Key="BadgeTexto" />
         <converters:EstadoBadgeColorConverter x:Key="BadgeColor" />
         <converters:EstadoBadgeTextColorConverter x:Key="BadgeTextColor" />
@@ -194,7 +193,13 @@
                             <Label Text="{x:Static f:FluentUIFilled.document_pdf_20_filled}" FontFamily="FluentUIFilled"
                                          Style="{StaticResource CircleIconLabel}"
                                          FontSize="20"
-                                         TextColor="{Binding Datos.TienePdf, Converter={StaticResource BoolToColor}}" />
+                                         TextColor="{toolkit:AppThemeResource SecondaryIcon}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding Datos.TienePdf}" Value="False">
+                                        <Setter Property="TextColor" Value="Gray" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
                         </Border>
                         <ActivityIndicator x:Name="SpinnerPdf"
                                            IsVisible="False" IsRunning="False"
@@ -214,7 +219,13 @@
                             <Label Text="{x:Static f:FluentUIFilled.document_20_filled}" FontFamily="FluentUIFilled"
                                          Style="{StaticResource CircleIconLabel}"
                                          FontSize="20"
-                                         TextColor="{Binding Datos.TieneXml, Converter={StaticResource BoolToColor}}" />
+                                         TextColor="{toolkit:AppThemeResource SecondaryIcon}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding Datos.TieneXml}" Value="False">
+                                        <Setter Property="TextColor" Value="Gray" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
                         </Border>
                         <ActivityIndicator x:Name="SpinnerXml"
                                            IsVisible="False" IsRunning="False"

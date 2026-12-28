@@ -11,6 +11,9 @@ namespace ContaBeeMovil;
 
 public partial class App : Application
 {
+    /// <summary>Tema elegido en el menú. Sin valor, la app sigue al del sistema.</summary>
+    internal const string ClaveTema = "TemaApp";
+
     public static IServiceProvider Services { get; private set; }
     private readonly DeviceService _deviceService;
     private readonly IServicioModoDeveloper _modoDeveloper;
@@ -115,6 +118,7 @@ public partial class App : Application
         _deviceService = deviceService;
         _modoDeveloper = modoDeveloper;
         InitializeComponent();
+        UserAppTheme = (AppTheme)Preferences.Default.Get(ClaveTema, (int)AppTheme.Unspecified);
         Connectivity.Current.ConnectivityChanged += OnConnectivityChanged;
 
         // Precarga (warm-up) de las fuentes de íconos para evitar el "tofu" (rectángulo)

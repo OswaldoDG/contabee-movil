@@ -381,14 +381,7 @@ public partial class FiltrosFacturasView : ContentView
 
     private void ActualizarIndicadorFiltros()
     {
-        if (TieneFiltrosExtra())
-        {
-            IconFiltro.TextColor = ContaBeeMovil.Converters.EstadoBadgeColorConverter.ResolveColor("Primary", Colors.Orange);
-        }
-        else
-        {
-            IconFiltro.TextColor = ContaBeeMovil.Converters.EstadoBadgeColorConverter.ResolveColor("PrimaryText", Colors.White);
-        }
+        UIHelpers.AsignarColor(IconFiltro, Label.TextColorProperty, TieneFiltrosExtra() ? "Primary" : "PrimaryText");
     }
 
     private void OnToggleOrden(object sender, TappedEventArgs e)
