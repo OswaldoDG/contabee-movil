@@ -1,4 +1,5 @@
 using Contabee.Api.abstractions;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services.Dev;
 
 namespace ContaBeeMovil.Services.Horario;
@@ -30,6 +31,9 @@ public sealed class ProveedorFeriadosApi : IProveedorFeriados
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly Dictionary<int, HashSet<DateOnly>> _porAno = [];
 
+    // Años ya consultados al servidor en esta sesión; los demás vienen de la copia guardada.
+    private readonly HashSet<int> _consultados = [];
+
     /// <summary>
     /// Vista plana de todos los años cargados. Se reemplaza completa, nunca se muta: así
     /// <see cref="EsFeriado"/> puede leerla desde el hilo de UI sin lock y sin riesgo de
@@ -41,15 +45,25 @@ public sealed class ProveedorFeriadosApi : IProveedorFeriados
     {
         _transcript = transcript;
         _logs = logs;
+
+        // Copia del equipo: con el servidor dormido, el horario ya respeta los feriados.
+        foreach (var ano in AnosNecesarios())
+            if (CacheConsultas.Leer<List<Contabee.Api.Transcript.DiaInhabil>>(Clave(ano)) is { } guardado)
+                _porAno[ano] = ConvertirAFechas(guardado.Datos);
+        Publicar();
     }
+
+    private static string Clave(int ano) => CacheConsultas.Clave(CacheConsultas.Feriados, Guid.Empty, $"{ano}");
+
+    private void Publicar() => _feriados = _porAno.Values.SelectMany(s => s).ToHashSet();
 
     public bool EsFeriado(DateOnly fechaCentral) => _feriados.Contains(fechaCentral);
 
     public async Task PrecargarAsync(CancellationToken ct = default)
     {
-        // Un año ya cargado no se vuelve a pedir en esta sesión: el catálogo es estático y
+        // Un año ya consultado no se vuelve a pedir en esta sesión: el catálogo es estático y
         // la precarga se dispara cada vez que se abre la página de captura.
-        var pendientes = AnosNecesarios().Where(a => !_porAno.ContainsKey(a)).ToArray();
+        var pendientes = AnosNecesarios().Where(a => !_consultados.Contains(a)).ToArray();
         if (pendientes.Length == 0) return;
 
         await _lock.WaitAsync(ct);
@@ -59,7 +73,7 @@ public sealed class ProveedorFeriadosApi : IProveedorFeriados
 
             foreach (var ano in pendientes)
             {
-                if (_porAno.ContainsKey(ano)) continue;   // otro hilo lo cargó mientras esperábamos
+                if (_consultados.Contains(ano)) continue;   // otro hilo lo cargó mientras esperábamos
 
                 var respuesta = await _transcript.ObtenerDiasInhabilesAsync(CodigoPais, ano, ct);
 
@@ -72,12 +86,14 @@ public sealed class ProveedorFeriadosApi : IProveedorFeriados
                 }
 
                 _porAno[ano] = ConvertirAFechas(respuesta.Payload);
+                _consultados.Add(ano);
+                CacheConsultas.Guardar(Clave(ano), respuesta.Payload);
                 huboCambios = true;
                 _logs.Info($"[Feriados] {ano}: {_porAno[ano].Count} día(s) inhábil(es)");
             }
 
             if (huboCambios)
-                _feriados = _porAno.Values.SelectMany(s => s).ToHashSet();
+                Publicar();
         }
         catch (Exception ex)
         {

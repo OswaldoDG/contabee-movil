@@ -72,7 +72,7 @@ public class ServicioEcommerce(HttpClient httpClient) : IServicioEcommerce
         }
     }
 
-    public async Task<List<CuponUsuario>> CuponesUsuario(Guid? cuentaFiscalId = null)
+    public async Task<List<CuponUsuario>?> CuponesUsuario(Guid? cuentaFiscalId = null)
     {
         System.Diagnostics.Debug.WriteLine($"[Ecommerce] CuponesUsuario → cfid={cuentaFiscalId}");
         try
@@ -84,7 +84,7 @@ public class ServicioEcommerce(HttpClient httpClient) : IServicioEcommerce
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[Ecommerce] CuponesUsuario ← ERROR {ex.GetType().Name}: {ex.Message}");
-            return new List<CuponUsuario>();
+            return null;
         }
     }
 

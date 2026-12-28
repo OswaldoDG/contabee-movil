@@ -31,7 +31,9 @@
 ## Por probar en dispositivo
 
 - Urgente después de las 20:00, avisos de validación en comprobaciones y preferencias de captura al cambiar de usuario.
-- Precarga, caché y esqueletos con el servidor dormido (más de 5 minutos sin uso).
+- Con el servidor dormido (más de 5 minutos sin uso): precarga, caché y esqueletos; abrir sin internet y reconectar; Invitar y Eliminar cuenta; Acerca de.
+- Actualización en segundo plano: dejar la app más de 2 minutos y volver a cada pestaña (sin esqueleto y sin perder el scroll), Equipo al agregar o eliminar un usuario, Cupones y Mis Créditos sin internet, y la animación de créditos tras una compra.
+- Captura con los dos tipos de crédito: elegir Autoservicio, tomar una foto y confirmar que sigue elegido.
 
 ## Pendiente en publicación
 
@@ -57,4 +59,4 @@ Anotado entre julio y octubre de 2026; confirma antes de asumir que sigue igual.
 - **Revisión automática en GitHub** (pospuesta el 2026-12-23): en cada PR y push a `release2.5`, correr `dotnet test ContaBeeMovil.Tests` y compilar Android. Sin firmas, sin publicar y sin iOS, que tarda más.
 - Widget de captura para iOS (requiere Swift y WidgetKit).
 - Migrar todos los íconos a Material Symbols, si convence en las 3 pestañas donde ya se usa.
-- Si el servidor dormido sigue molestando, mantener una réplica encendida en horario laboral.
+- Arranque de los servicios: tarda unos 30 s (medido el 2026-12-28). Opciones en el backend: sacar las migraciones del arranque, aligerar la imagen o mantener una réplica encendida en horario laboral.

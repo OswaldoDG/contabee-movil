@@ -930,12 +930,17 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         OnPropertyChanged(nameof(ColorCreditosAutoservicio));
         OnPropertyChanged(nameof(ColorCreditosCaptura));
 
+        // El saldo se refresca solo: no cambiar el tipo que el usuario ya eligió mientras le queden créditos.
+        if (_eligioTipoCredito && (UsarAutoservicio ? TieneCreditosAutoservicio : TieneCreditosCaptura))
+            return;
+
         if (TieneCreditosCaptura)        // SoloCaptura o Ambos → captura por defecto
             UsarAutoservicio = false;
         else                             // SoloAutoservicio o SinCreditos
             UsarAutoservicio = true;
     }
 
+    private bool _eligioTipoCredito;
     private bool _usarAutoservicio;
     public bool UsarAutoservicio
     {
@@ -1340,7 +1345,13 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         }
     }
 
-    private void OnCambiarTipoCredito(object sender, TappedEventArgs e) => UsarAutoservicio = !UsarAutoservicio;
+    private void OnCambiarTipoCredito(object sender, TappedEventArgs e) => ElegirTipoCredito(autoservicio: !UsarAutoservicio);
+
+    private void ElegirTipoCredito(bool autoservicio)
+    {
+        _eligioTipoCredito = true;
+        UsarAutoservicio = autoservicio;
+    }
 
     private void OnDesglosarIepsTapped(object sender, TappedEventArgs e) => DesglosarIeps = !DesglosarIeps;
     private void OnSoloEvidenciaTapped(object sender, TappedEventArgs e) => SoloEvidencia = !SoloEvidencia;
@@ -1385,7 +1396,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     // "Confirmar envío" realiza la acción.
     private async void OnSeleccionarCreditoCaptura(object sender, TappedEventArgs e)
     {
-        UsarAutoservicio = false;
+        ElegirTipoCredito(autoservicio: false);
         if (UsarEstiloNuevoHorario) return;
 
         await CerrarFlyoutCreditoAsync();
@@ -1394,7 +1405,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
 
     private async void OnSeleccionarCreditoAuto(object sender, TappedEventArgs e)
     {
-        UsarAutoservicio = true;
+        ElegirTipoCredito(autoservicio: true);
         if (UsarEstiloNuevoHorario) return;
 
         await CerrarFlyoutCreditoAsync();

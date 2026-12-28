@@ -22,9 +22,15 @@ public static class CacheConsultas
     /// </summary>
     public static readonly TimeSpan PausaVisual = TimeSpan.FromMilliseconds(400);
 
+    /// <summary>
+    /// Durante este tiempo los datos en pantalla se dan por recientes y no se vuelven a pedir
+    /// solos al cambiar de pestaña o reanudar la app.
+    /// </summary>
+    public static readonly TimeSpan Vigencia = TimeSpan.FromMinutes(2);
+
     private const string Prefijo     = "Cache_";
     private const string ClaveIndice = "Cache__Indice";
-    // Al pasar del máximo se descartan las entradas más viejas (FIFO por fecha de alta).
+    // Al pasar del máximo se descartan las que llevan más tiempo sin actualizarse.
     private const int MaximoEntradas = 60;
 
     private static readonly object _lock = new();
@@ -72,11 +78,13 @@ public static class CacheConsultas
 
         lock (_lock)
         {
+            // Respuesta que llegó tras cerrar sesión: guardarla dejaría datos fiscales en el equipo.
+            if (AppState.Instance.CuentaFiscalActual is null) return;
+
             Preferences.Default.Set(clave, json);
 
             var indice = LeerIndice();
-            if (indice.Contains(clave)) return;
-
+            indice.Remove(clave);
             indice.Add(clave);
             while (indice.Count > MaximoEntradas)
             {
@@ -87,12 +95,21 @@ public static class CacheConsultas
         }
     }
 
+    /// <summary>true si dos respuestas traen lo mismo: evita repintar la lista (y perder el scroll).</summary>
+    public static bool SonIguales(object? a, object? b)
+        => JsonConvert.SerializeObject(a) == JsonConvert.SerializeObject(b);
+
     // Pantallas que cachean: primer segmento de la clave, usado también para invalidar.
     public const string Dashboard      = "Dashboard";
     public const string Facturacion    = "Facturacion";
     public const string Devoluciones   = "Devoluciones";
     public const string Comprobaciones = "Comprobaciones";
-    public const string Tienda         = "Tienda";   // catálogo, no depende de la cuenta (Guid.Empty)
+    public const string Equipo         = "Equipo";
+    public const string Cupones        = "Cupones";
+    public const string Licencia       = "Licencia";
+    // No dependen de la cuenta (Guid.Empty)
+    public const string Tienda         = "Tienda";
+    public const string Feriados       = "Feriados";
 
     /// <summary>
     /// Borra todo lo cacheado de una pantalla para la cuenta fiscal actual (todos los filtros).

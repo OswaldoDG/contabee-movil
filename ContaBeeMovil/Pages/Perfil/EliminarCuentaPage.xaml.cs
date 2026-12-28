@@ -15,12 +15,15 @@ public partial class EliminarCuentaPage : ContentPage
     public EliminarCuentaPage(
         IServicioIdentidad servicioIdentidad,
         IServicioSesion servicioSesion,
-        IServicioAlerta servicioAlerta)
+        IServicioAlerta servicioAlerta,
+        IServicioSalud servicioSalud)
     {
         InitializeComponent();
         _servicioIdentidad = servicioIdentidad;
         _servicioSesion = servicioSesion;
         _servicioAlerta = servicioAlerta;
+
+        servicioSalud.DespertarCorreos();
     }
 
     private void OnToggleContrasenasClicked(object? sender, TappedEventArgs e)

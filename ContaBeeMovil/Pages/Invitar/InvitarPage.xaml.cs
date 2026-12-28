@@ -55,7 +55,7 @@ public partial class InvitarPage : ContentPage
         private set { if (_hayErrores == value) return; _hayErrores = value; OnPropertyChanged(); }
     }
 
-    public InvitarPage(IServicioIdentidad identidad, IServicioAlerta alerta, IServicioToast toast, IServicioLogs logs)
+    public InvitarPage(IServicioIdentidad identidad, IServicioAlerta alerta, IServicioToast toast, IServicioLogs logs, IServicioSalud salud)
     {
         InitializeComponent();
         _identidad = identidad;
@@ -71,6 +71,8 @@ public partial class InvitarPage : ContentPage
             Revalidar();
         };
         BindingContext = this;
+
+        salud.DespertarCorreos();
     }
 
     private void OnCorreoTextChanged(object? sender, TextChangedEventArgs e)

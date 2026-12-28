@@ -2,6 +2,7 @@ using System.Net;
 using CommunityToolkit.Maui.Core.Extensions;
 using Contabee.Api.abstractions;
 using TarjetaDto = Contabee.Api.Crm.TarjetaUsuario;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Models;
 using ContaBeeMovil.Services.Almacenamiento;
 using ContaBeeMovil.Services.Dev;
@@ -44,6 +45,10 @@ public class ServicioSesion : IServicioSesion
     // también es OnResume, y cada uno costaba un GET a crm.
     private DateTime _ultimaSyncTarjetas = DateTime.MinValue;
     private static readonly TimeSpan _vigenciaTarjetas = TimeSpan.FromMinutes(30);
+
+    // Última consulta de créditos: evita repetirla en cada regreso al inicio y permite descartar
+    // una respuesta silenciosa que llega después de otra más nueva.
+    private (Guid Cfid, DateTime Hora) _ultimaLicencia;
 
     // Resolución perezosa del coordinador para evitar un ciclo de DI en el constructor
     // (el coordinador depende de IServicioSesion). El coordinador es la ÚNICA autoridad
@@ -179,63 +184,71 @@ public class ServicioSesion : IServicioSesion
     {
         if (_appState.CuentaFiscalActual is null)
         {
-            _appState.Licenciamiento = new Contabee.Api.Crm.DtoLicenciamiento2
-            {
-                CuentaFiscalId        = Guid.Empty,
-                Ano                   = DateTime.Now.Year,
-                Mes                   = DateTime.Now.Month,
-                CreditosAdquiridos    = 0,
-                CreditosDisponibles   = 0,
-                CreditosCapturaConsumo = 0,
-                LicenciasCaptura      = 0,
-                LicenciasColaboracion = 0,
-                CapturaOnPremise      = false,
-                ComprobacionesActivas = false,
-                DevolucionesActivas   = false,
-            };
+            _appState.Licenciamiento = LicenciaSinCreditos(Guid.Empty);
             return;
         }
-       
 
-        var cfid = _appState.CuentaFiscalActual.CuentaFiscalId;
+        var error = await ConsultarLicenciaAsync(_appState.CuentaFiscalActual.CuentaFiscalId, silenciosa: false);
+        if (error is null or HttpStatusCode.ServiceUnavailable)
+            return;
+
+        await AbortarYCerrarAsync(MotivoPorHttp(error.Value));
+    }
+
+    public async Task ActualizarLicenciaAsync()
+    {
+        if (_appState.CuentaFiscalActual?.CuentaFiscalId is not Guid cfid || _appState.ModoOffline) return;
+        if (_ultimaLicencia.Cfid == cfid && DateTime.UtcNow - _ultimaLicencia.Hora < CacheConsultas.Vigencia) return;
+
+        await ConsultarLicenciaAsync(cfid, silenciosa: true);
+    }
+
+    /// <summary>Consulta y publica los créditos. Devuelve el código HTTP si falló, o null.</summary>
+    private async Task<HttpStatusCode?> ConsultarLicenciaAsync(Guid cfid, bool silenciosa)
+    {
+        var marca = _ultimaLicencia = (cfid, DateTime.UtcNow);
         _logs.Log($"[Licencia] GET licenciamiento → cfid={cfid}");
 
         var respuesta = await _servicioCrm.GetLicenciamiento(cfid);
+
+        // Otra cuenta, u otra consulta posterior (p. ej. tras enviar una captura): ya no aplica.
+        if (cfid != _appState.CuentaFiscalActual?.CuentaFiscalId || (silenciosa && marca != _ultimaLicencia))
+            return null;
 
         if (respuesta.Ok)
         {
             var p = respuesta.Payload;
             _logs.Log($"[Licencia] OK → Disponibles={p?.CreditosDisponibles} Adquiridos={p?.CreditosAdquiridos} Consumo={p?.CreditosCapturaConsumo} LicCap={p?.LicenciasCaptura} LicColab={p?.LicenciasColaboracion}");
             _appState.Licenciamiento = p;
-            return;
+            return null;
         }
 
         _logs.Log($"[Licencia] ERROR → HttpCode={respuesta.HttpCode} Mensaje={respuesta.Error?.Mensaje}");
 
         if (respuesta.HttpCode == HttpStatusCode.NotFound)
         {
-            _appState.Licenciamiento = new Contabee.Api.Crm.DtoLicenciamiento2
-            {
-                CuentaFiscalId        = _appState.CuentaFiscalActual.CuentaFiscalId,
-                Ano                   = DateTime.Now.Year,
-                Mes                   = DateTime.Now.Month,
-                CreditosAdquiridos    = 0,
-                CreditosDisponibles   = 0,
-                CreditosCapturaConsumo = 0,
-                LicenciasCaptura      = 0,
-                LicenciasColaboracion = 0,
-                CapturaOnPremise      = false,
-                ComprobacionesActivas = false,
-                DevolucionesActivas   = false,
-            };
-            return;
+            _appState.Licenciamiento = LicenciaSinCreditos(cfid);
+            return null;
         }
 
-        if (respuesta.HttpCode == HttpStatusCode.ServiceUnavailable)
-            return;
-
-        await AbortarYCerrarAsync(MotivoPorHttp(respuesta.HttpCode));
+        _ultimaLicencia = default;
+        return respuesta.HttpCode;
     }
+
+    private static Contabee.Api.Crm.DtoLicenciamiento2 LicenciaSinCreditos(Guid cfid) => new()
+    {
+        CuentaFiscalId         = cfid,
+        Ano                    = DateTime.Now.Year,
+        Mes                    = DateTime.Now.Month,
+        CreditosAdquiridos     = 0,
+        CreditosDisponibles    = 0,
+        CreditosCapturaConsumo = 0,
+        LicenciasCaptura       = 0,
+        LicenciasColaboracion  = 0,
+        CapturaOnPremise       = false,
+        ComprobacionesActivas  = false,
+        DevolucionesActivas    = false,
+    };
 
     public async Task GetAsociacionesFiscalesAsync()
     {

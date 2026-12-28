@@ -16,6 +16,7 @@ public class ConfiguracionApp
     required public string UrlCrm { get; set; }
     required public string UrlTranscript { get; set; }
     required public string UrlEcommerce { get; set; }
+    required public string UrlComunicaciones { get; set; }
 
     /// <summary>Construye la configuración derivando todas las URLs de servicio de la URL base.</summary>
     public static ConfiguracionApp DesdeUrlBase(string urlBase) => new()
@@ -25,5 +26,6 @@ public class ConfiguracionApp
         UrlCrm = $"{urlBase}/api/crm/",
         UrlTranscript = $"{urlBase}/api/transcript/",
         UrlEcommerce = $"{urlBase}/api/ecommerce/",
+        UrlComunicaciones = $"{urlBase}/api/comunicaciones/",
     };
 }

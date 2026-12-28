@@ -5,6 +5,7 @@ using Contabee.Api.abstractions;
 using Contabee.Api.Crm;
 using Contabee.Api.Identidad;
 using ContaBeeMovil.Config;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services;
 using ContaBeeMovil.Services.Dev;
 using ContaBeeMovil.Services.Device;
@@ -62,6 +63,18 @@ public class EquipoUsuarioItem
 
 public class EquipoViewModel : INotifyPropertyChanged
 {
+    private static bool _pendienteActualizar;
+
+    /// <summary>El equipo cambió (alta, baja, permisos): recarga al volver y descarta la caché.</summary>
+    internal static void MarcarListadoModificado()
+    {
+        _pendienteActualizar = true;
+        CacheConsultas.Invalidar(CacheConsultas.Equipo);
+    }
+
+    // Página 1 de cada combinación de filtros se cachea para pintarla al instante.
+    private sealed record PaginaCacheada(List<CuentaUsuario> Elementos, long Total);
+
     private readonly AppState _appState;
     private readonly IServicioSesion _servicioSesion;
     private readonly IServicioAlerta _servicioAlerta;
@@ -73,6 +86,12 @@ public class EquipoViewModel : INotifyPropertyChanged
     private Busqueda? _ultimaBusqueda;
     private int _tamanoPaginaEfectivo = AppSettings.Consulta.TamanoPagina;
     private string? _miEmail;
+
+    // Una respuesta de un filtro/página/cuenta anterior se guarda en caché pero no se pinta.
+    private int _versionBusqueda;
+    private DateTime _ultimaConsulta; // UTC; MinValue si la última falló
+    private Guid? _cfidConsultado;
+    private List<CuentaUsuario>? _usuariosPintados;
 
     private IEnumerable<EquipoUsuarioItem>? _elementos;
     private bool _estaCargando;
@@ -110,8 +129,12 @@ public class EquipoViewModel : INotifyPropertyChanged
         {
             if (e.PropertyName == nameof(AppState.CuentaFiscalActual))
             {
-                if (_ultimaBusqueda is not null)
-                    _ = EjecutarBusqueda(1);
+                if (_ultimaBusqueda is null) return;
+
+                // Reanudar la app también avisa aquí, con la misma cuenta.
+                _ = _appState.CuentaFiscalActual?.CuentaFiscalId == _cfidConsultado
+                    ? ActualizarSiViejoAsync()
+                    : EjecutarBusqueda(1);
             }
             else if (e.PropertyName == nameof(AppState.EsDev))
                 OnPropertyChanged(nameof(EsDev));
@@ -182,12 +205,33 @@ public class EquipoViewModel : INotifyPropertyChanged
         await EjecutarBusqueda(1);
     }
 
-    private async Task EjecutarBusqueda(int pagina)
+    /// <summary>
+    /// Refresca en silencio la página que se está viendo si el equipo cambió o sus datos ya no
+    /// son recientes: sin esqueleto ni alertas, y sin repintar si no hubo cambios.
+    /// </summary>
+    public async Task ActualizarSiViejoAsync()
+    {
+        if (!ConsultaEjecutada || EstaCargando || _appState.ModoOffline) return;
+        if (!_pendienteActualizar && DateTime.UtcNow - _ultimaConsulta < CacheConsultas.Vigencia) return;
+
+        await EjecutarBusqueda(PaginaActual, silenciosa: true);
+    }
+
+    private async Task EjecutarBusqueda(int pagina, bool silenciosa = false)
     {
         if (_ultimaBusqueda is null) return;
 
         var cfid = _appState.CuentaFiscalActual?.CuentaFiscalId;
         if (cfid is null) return;
+
+        if (cfid != _cfidConsultado)
+        {
+            // No dejar a la vista el equipo de la cuenta anterior.
+            _cfidConsultado = cfid;
+            Elementos = null;
+            TotalEncontrados = 0;
+            ConsultaEjecutada = false;
+        }
 
         if (_appState.MisUsuarios is null || _appState.MisUsuarios.Count == 0)
             await _servicioSesion.GetMisUsuariosAsync();
@@ -204,15 +248,40 @@ public class EquipoViewModel : INotifyPropertyChanged
             : string.Join(" | ", _ultimaBusqueda.Filtros.Select(f =>
                 $"{f.Propiedad}:{f.Operador}=[{string.Join(",", f.Valores ?? [])}]"));
 
-        EstaCargando = true;
+        var version = ++_versionBusqueda;
+        bool esVigente() => version == _versionBusqueda;
+
+        var clave = pagina == 1 ? CacheConsultas.Clave(CacheConsultas.Equipo, cfid.Value, _ultimaBusqueda) : null;
+        var cache = clave is null || silenciosa ? null : CacheConsultas.Leer<PaginaCacheada>(clave);
+        var hayDatos = silenciosa || cache != null;
+
+        EstaCargando = !silenciosa;
+        _pendienteActualizar = false;
+        _ultimaConsulta = DateTime.UtcNow;
         try
         {
-            _logs.Log($"[Equipo] Ejecutando búsqueda. Pagina={pagina}, Orden={_ultimaBusqueda.OrdenarPropiedad}, Desc={_ultimaBusqueda.OrdernarDesc}, Payload={filtrosTxt}");
-            var resp = await _servicioIdentidad.BuscarUsuarios(cfid.Value, _ultimaBusqueda);
+            _logs.Log($"[Equipo] Ejecutando búsqueda. Pagina={pagina}, Orden={_ultimaBusqueda.OrdenarPropiedad}, Desc={_ultimaBusqueda.OrdernarDesc}, Payload={filtrosTxt}, caché={cache != null}");
+            var consulta = _servicioIdentidad.BuscarUsuarios(cfid.Value, _ultimaBusqueda);
+            if (cache != null)
+            {
+                await Task.Delay(CacheConsultas.PausaVisual);
+                if (esVigente())
+                {
+                    AplicarResultado(cache.Datos.Elementos, cache.Datos.Total, pagina);
+                    EstaCargando = false;
+                }
+            }
+
+            var resp = await consulta;
 
             if (!resp.Ok || resp.Payload is null)
             {
-                _logs.Warn($"[Equipo] Error en búsqueda — {resp.Error?.Codigo}: {resp.Error?.Mensaje}");
+                _logs.Warn($"[Equipo] Error en búsqueda — {resp.Error?.Codigo}: {resp.Error?.Mensaje} (datos en pantalla={hayDatos})");
+                if (!esVigente()) return;
+                _ultimaConsulta = DateTime.MinValue;
+
+                // Con datos en pantalla no interrumpimos con una alerta.
+                if (hayDatos) return;
                 await _servicioAlerta.MostrarAsync(
                     "Error",
                     "No se pudieron cargar los usuarios. Intenta de nuevo.",
@@ -222,21 +291,20 @@ public class EquipoViewModel : INotifyPropertyChanged
             }
 
             var elementosPagina = resp.Payload.Elementos?.ToList() ?? [];
-            if (pagina == 1 && elementosPagina.Count > 0)
-                _tamanoPaginaEfectivo = elementosPagina.Count;
+            if (clave != null)
+                CacheConsultas.Guardar(clave, new PaginaCacheada(elementosPagina, resp.Payload.Total));
 
-            Elementos = MapearItems(elementosPagina);
-
-            TotalEncontrados = resp.Payload.Total;
-            PaginaActual = pagina;
-            var divisorPaginas = Math.Max(1, _tamanoPaginaEfectivo);
-            TotalPaginas = (int)Math.Ceiling((double)resp.Payload.Total / divisorPaginas);
-            if (TotalPaginas < 1) TotalPaginas = 1;
-            ConsultaEjecutada = true;
+            if (!esVigente()) return;
+            if (hayDatos && resp.Payload.Total == TotalEncontrados
+                && CacheConsultas.SonIguales(elementosPagina, _usuariosPintados)) return;
+            AplicarResultado(elementosPagina, resp.Payload.Total, pagina);
         }
         catch (Exception ex)
         {
             _logs.Error($"[Equipo] {ex.GetType().Name}: {ex.Message}");
+            if (!esVigente()) return;
+            _ultimaConsulta = DateTime.MinValue;
+            if (hayDatos) return;
             await _servicioAlerta.MostrarAsync(
                 "Error",
                 "No se pudieron cargar los usuarios. Intenta de nuevo.",
@@ -245,8 +313,26 @@ public class EquipoViewModel : INotifyPropertyChanged
         }
         finally
         {
-            EstaCargando = false;
+            // Si ya hay otra búsqueda en curso, esa maneja su propio indicador.
+            if (esVigente())
+                EstaCargando = false;
         }
+    }
+
+    private void AplicarResultado(List<CuentaUsuario> usuarios, long total, int pagina)
+    {
+        if (pagina == 1 && usuarios.Count > 0)
+            _tamanoPaginaEfectivo = usuarios.Count;
+
+        _usuariosPintados = usuarios;
+        Elementos = MapearItems(usuarios);
+
+        TotalEncontrados = total;
+        PaginaActual = pagina;
+        var divisorPaginas = Math.Max(1, _tamanoPaginaEfectivo);
+        TotalPaginas = (int)Math.Ceiling((double)total / divisorPaginas);
+        if (TotalPaginas < 1) TotalPaginas = 1;
+        ConsultaEjecutada = true;
     }
 
     private List<EquipoUsuarioItem> MapearItems(IEnumerable<CuentaUsuario> usuarios)
@@ -293,6 +379,7 @@ public class EquipoViewModel : INotifyPropertyChanged
         var popup = new PropiedadesUsuarioPopup(_servicioCrm, _toast, _servicioAlerta, _appState, cfid.Value, item.Id, item.Nombre, item.AsociacionActiva, item.EsUsuarioPropio,
             onAsociacionCambiada: async () =>
             {
+                MarcarListadoModificado();
                 await _servicioSesion.GetMisUsuariosAsync();
                 await EjecutarBusqueda(PaginaActual);
             });
@@ -317,6 +404,7 @@ public class EquipoViewModel : INotifyPropertyChanged
         {
             _logs.Info($"[Equipo] Usuario eliminado — Id={item.Id}");
             _ = _toast.MostrarAsync("Usuario eliminado del equipo", ToastIcono.Info);
+            MarcarListadoModificado();
             await _servicioSesion.GetMisUsuariosAsync();
             await EjecutarBusqueda(PaginaActual);
         }

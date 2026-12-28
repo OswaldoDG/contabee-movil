@@ -76,7 +76,11 @@ public partial class EquipoPage : ContentPage
     private void EjecutarBusquedaInicial()
     {
         if (AppState.Instance.ModoOffline) return;
-        if (_viewModel.ConsultaEjecutada) return;
+        if (_viewModel.ConsultaEjecutada)
+        {
+            _ = _viewModel.ActualizarSiViejoAsync();
+            return;
+        }
 
         PanelFiltros.RestaurarEstado();
         _viewModel.BuscarEquipoCommand.Execute(PanelFiltros.BusquedaActual);

@@ -241,6 +241,7 @@ public class VincularViewModel : INotifyPropertyChanged
             if (_esConCuenta)
             {
                 _logs.Info("[Vincular] PasoUno exitoso — flujo ConCuenta completado");
+                EquipoViewModel.MarcarListadoModificado();
                 await _servicioSesion.GetMisUsuariosAsync();
                 await _servicioSesion.GetAsociacionesFiscalesAsync();
                 await MainThread.InvokeOnMainThreadAsync(async () =>
@@ -326,6 +327,7 @@ public class VincularViewModel : INotifyPropertyChanged
             }
 
             _logs.Info("[Vincular] PasoDos exitoso — colaborador vinculado");
+            EquipoViewModel.MarcarListadoModificado();
             await _servicioSesion.GetMisUsuariosAsync();
             await _servicioSesion.GetAsociacionesFiscalesAsync();
             _ = _toast.MostrarAsync("¡Usuario vinculado correctamente!", ToastIcono.Info);

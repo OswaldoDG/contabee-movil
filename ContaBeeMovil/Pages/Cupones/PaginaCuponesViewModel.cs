@@ -1,6 +1,7 @@
 ﻿using Contabee.Api.abstractions;
 using Contabee.Api.Crm;
 using Contabee.Api.Ecommerce;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services;
 using ContaBeeMovil.Services.Dev;
 using ContaBeeMovil.Services.Device;
@@ -44,6 +45,16 @@ public class PaginaCuponesViewModel : INotifyPropertyChanged
     }
 
     public ObservableCollection<CuponUsuario> Cupones { get; } = [];
+
+    private string _textoVacio = string.Empty;
+    public string TextoVacio
+    {
+        get => _textoVacio;
+        private set { _textoVacio = value; OnPropertyChanged(); }
+    }
+
+    // Una respuesta de otra cuenta, o anterior a aplicar un cupón, no se guarda ni se pinta.
+    private int _versionCarga;
 
     public string TextoCuentaFiscalAplicacion
     {
@@ -92,28 +103,69 @@ public class PaginaCuponesViewModel : INotifyPropertyChanged
     {
         if (EstaCargando) return;
 
-        _logs.Info("[Cupones] Cargando cupones");
-        EstaCargando = true;
+        var version = ++_versionCarga;
+        var cfid = AppState.Instance.CuentaFiscalActual?.CuentaFiscalId;
+        var clave = cfid is Guid id ? CacheConsultas.Clave(CacheConsultas.Cupones, id, "lista") : null;
+        var guardados = clave is null ? null : CacheConsultas.Leer<List<CuponUsuario>>(clave)?.Datos;
+
+        _logs.Info($"[Cupones] Cargando cupones (caché={guardados != null})");
+        if (guardados != null)
+            Pintar(guardados);
+
+        // Con lo guardado en pantalla se actualiza en silencio.
+        EstaCargando = guardados is null;
+        var cambioDeCuenta = false;
         try
         {
             _ = await _servicioSesion.LeeIdDeDispositivo();
-            var cfid = AppState.Instance.CuentaFiscalActual?.CuentaFiscalId;
             var cupones = await _servicioEcommerce.CuponesUsuario(cfid);
 
-            Cupones.Clear();
-            foreach (var item in cupones ?? [])
-                Cupones.Add(item);
+            cambioDeCuenta = cfid != AppState.Instance.CuentaFiscalActual?.CuentaFiscalId;
+            if (cambioDeCuenta || version != _versionCarga) return;
+
+            if (cupones is null)
+            {
+                _logs.Warn($"[Cupones] No se pudieron consultar (caché={guardados != null})");
+                if (guardados is null) PintarError();
+                return;
+            }
+
+            if (clave != null)
+                CacheConsultas.Guardar(clave, cupones);
+            if (guardados is null || !CacheConsultas.SonIguales(cupones, guardados))
+                Pintar(cupones);
 
             _logs.Info($"[Cupones] Cargados — count={Cupones.Count}");
         }
         catch (Exception ex)
         {
             _logs.Error($"[Cupones] Error al cargar: {ex.GetType().Name} - {ex.Message}");
+            if (guardados is null && version == _versionCarga) PintarError();
         }
         finally
         {
-            EstaCargando = false;
+            // Solo lo apaga quien lo encendió: puede haber un cupón aplicándose.
+            if (guardados is null)
+                EstaCargando = false;
         }
+
+        // El cambio de cuenta se ignoró mientras el indicador estaba encendido.
+        if (cambioDeCuenta && guardados is null)
+            await CargarCuponesAsync();
+    }
+
+    private void PintarError()
+    {
+        TextoVacio = "No se pudieron cargar tus cupones. Intenta más tarde.";
+        Cupones.Clear();
+    }
+
+    private void Pintar(List<CuponUsuario> cupones)
+    {
+        TextoVacio = "No hay cupones disponibles";
+        Cupones.Clear();
+        foreach (var item in cupones)
+            Cupones.Add(item);
     }
 
     private async Task RegistrarCuponPorCodigoAsync()
@@ -145,6 +197,7 @@ public class PaginaCuponesViewModel : INotifyPropertyChanged
 
             _logs.Info("[Cupones] Cupón registrado por código");
             CodigoCupon = string.Empty;
+            CacheConsultas.Invalidar(CacheConsultas.Cupones);
             AppState.Instance.CuponesVersion++;   // el Dashboard recalcula su aviso de cupón
         }
         finally
@@ -189,6 +242,7 @@ public class PaginaCuponesViewModel : INotifyPropertyChanged
             }
 
             _logs.Info($"[Cupones] Cupón aplicado — tipo={item.TipoCuenta}");
+            CacheConsultas.Invalidar(CacheConsultas.Cupones);
             AppState.Instance.CuponesVersion++;
         }
         finally

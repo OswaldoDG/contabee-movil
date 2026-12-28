@@ -18,6 +18,11 @@ public interface IServicioSesion
     Task GetAsociacionesFiscalesAsync();
     void AplicarCuentasFiscales(List<Contabee.Api.Crm.AsociacionCuentaFiscalCompleta> cuentas);
     Task GetLicenciaAsync();
+    /// <summary>
+    /// Refresca los créditos en segundo plano si llevan más de <see cref="Helpers.CacheConsultas.Vigencia"/>.
+    /// A diferencia de <see cref="GetLicenciaAsync"/>, un error solo se registra: nunca cierra la sesión.
+    /// </summary>
+    Task ActualizarLicenciaAsync();
     Task GetMisUsuariosAsync();
     Task GetTarjetasAsync();
     /// <summary>True si la última sincronización de tarjetas con el API falló (se usa la copia local).</summary>

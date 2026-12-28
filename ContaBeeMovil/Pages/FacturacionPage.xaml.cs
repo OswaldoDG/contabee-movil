@@ -31,6 +31,8 @@ public partial class FacturacionPage : ContentPage
     // Cada búsqueda toma un número; una respuesta que llega cuando el usuario ya cambió de
     // filtro o de página se guarda en caché pero no se pinta.
     private int _versionBusqueda;
+
+    private DateTime _ultimaConsulta; // UTC; MinValue si la última falló
     internal static Guid? ProcesoAsociadoFiltroId { get; set; }
     internal static TipoProcesoCaptura? ProcesoAsociadoFiltroTipo { get; set; }
     internal static DateTimeOffset? CapturaRecienCreadaFiltroFecha { get; set; }
@@ -242,7 +244,12 @@ public partial class FacturacionPage : ContentPage
             return;
         }
 
-        if (!PendienteActualizarFacturas) return;
+        if (!PendienteActualizarFacturas)
+        {
+            await ActualizarSiViejoAsync();
+            return;
+        }
+
         PendienteActualizarFacturas = false;
         await Task.Delay(250);
         PanelFiltros.IrARecientes();
@@ -265,6 +272,25 @@ public partial class FacturacionPage : ContentPage
         if (AppState.Instance.MisUsuarios is null || AppState.Instance.MisUsuarios.Count == 0)
             await _servicioSesion.GetMisUsuariosAsync();
         await OnBuscarFacturas(PanelFiltros.BusquedaActual);
+    }
+
+    /// <summary>
+    /// Refresca en silencio la página que se está viendo si sus datos ya no son recientes: sin
+    /// esqueleto ni alertas, y sin repintar si no hubo cambios. La llama <see cref="MainTabbedPage"/>
+    /// al activar la pestaña y al reanudar la app.
+    /// </summary>
+    public async Task ActualizarSiViejoAsync()
+    {
+        if (!ConsultaEjecutada)
+        {
+            await PrecargarAsync();
+            return;
+        }
+
+        if (EstaCargando || PendienteActualizarFacturas || AppState.Instance.ModoOffline) return;
+        if (DateTime.UtcNow - _ultimaConsulta < CacheConsultas.Vigencia) return;
+
+        await EjecutarBusqueda(PaginaActual, silenciosa: true);
     }
 
     /// <summary>
@@ -311,7 +337,7 @@ public partial class FacturacionPage : ContentPage
         await EjecutarBusqueda(1);
     }
 
-    private async Task EjecutarBusqueda(int pagina)
+    private async Task EjecutarBusqueda(int pagina, bool silenciosa = false)
     {
         if (_ultimaBusqueda is null) return;
 
@@ -327,11 +353,13 @@ public partial class FacturacionPage : ContentPage
             ? CacheConsultas.Clave(CacheConsultas.Facturacion, id, _ultimaBusqueda)
             : null;
 
-        var cache = clave is null ? null : CacheConsultas.Leer<PaginaCacheada>(clave);
+        var cache = clave is null || silenciosa ? null : CacheConsultas.Leer<PaginaCacheada>(clave);
 
         // El esqueleto sale siempre como respuesta al toque. Con caché solo dura PausaVisual
         // y el refresco sigue en silencio; sin caché dura lo que tarde el servidor.
-        EstaCargando = true;
+        EstaCargando = !silenciosa;
+        _ultimaConsulta = DateTime.UtcNow;
+        var hayDatos = silenciosa || cache != null;
         var consulta = _servicioTranscript.BusquedaCapturas(_ultimaBusqueda);
         if (cache != null)
         {
@@ -352,12 +380,15 @@ public partial class FacturacionPage : ContentPage
                 CacheConsultas.Guardar(clave, new PaginaCacheada(elementosPagina, resultado.Total));
 
             if (!esVigente()) return;
+            if (hayDatos && resultado.Total == TotalEncontrados
+                && CacheConsultas.SonIguales(elementosPagina, Elementos?.Select(e => e.Datos))) return;
             AplicarResultado(elementosPagina, resultado.Total, pagina);
         }
         catch (ApiException ex)
         {
-            _logs.Log($"[FacturacionPage] ApiException Status={ex.StatusCode} Body={ex.Response} (caché={cache != null})");
+            _logs.Log($"[FacturacionPage] ApiException Status={ex.StatusCode} Body={ex.Response} (datos en pantalla={hayDatos})");
             if (!esVigente()) return;
+            _ultimaConsulta = DateTime.MinValue;
 
             // Asociación desactivada/eliminada (403): el CoordinadorSesion reconcilia la
             // sesión y avisa con toast. Aquí solo dejamos el listado vacío; sin error genérico.
@@ -369,14 +400,16 @@ public partial class FacturacionPage : ContentPage
                 return;
             }
 
-            // Con caché en pantalla no interrumpimos con una alerta: el usuario ya ve datos.
-            if (cache == null)
+            // Con datos en pantalla no interrumpimos con una alerta: el usuario ya ve datos.
+            if (!hayDatos)
                 await _servicioAlerta.MostrarAsync("Error", "No se pudieron cargar los resultados. Intenta de nuevo.", verBotonCancelar: false, confirmarText: "OK");
         }
         catch (Exception ex)
         {
-            _logs.Log($"[FacturacionPage] {ex.GetType().Name}: {ex.Message} (caché={cache != null})");
-            if (esVigente() && cache == null)
+            _logs.Log($"[FacturacionPage] {ex.GetType().Name}: {ex.Message} (datos en pantalla={hayDatos})");
+            if (!esVigente()) return;
+            _ultimaConsulta = DateTime.MinValue;
+            if (!hayDatos)
                 await _servicioAlerta.MostrarAsync("Error", "No se pudieron cargar los resultados. Intenta de nuevo.", verBotonCancelar: false, confirmarText: "OK");
         }
         finally

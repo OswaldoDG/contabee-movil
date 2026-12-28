@@ -43,6 +43,8 @@ public partial class PaginaComprobaciones : ContentPage
     // Una respuesta de un filtro/página/cuenta anterior se guarda en caché pero no se pinta.
     private int _versionBusqueda;
 
+    private DateTime _ultimaConsulta; // UTC; MinValue si la última falló
+
     // La búsqueda por Id que se arma tras crear es de un solo uso: no se cachea.
     private bool _cachearBusqueda = true;
 
@@ -176,10 +178,33 @@ public partial class PaginaComprobaciones : ContentPage
 
     public void OnTabActivated()
     {
-        if (!PendienteActualizarListado) return;
+        if (!PendienteActualizarListado)
+        {
+            _ = ActualizarSiViejoAsync();
+            return;
+        }
 
         PendienteActualizarListado = false;
         _ = RecargarConUltimosFiltrosAsync();
+    }
+
+    /// <summary>
+    /// Refresca en silencio la página que se está viendo si sus datos ya no son recientes: sin
+    /// esqueleto ni alertas, y sin repintar si no hubo cambios. La llama <see cref="MainTabbedPage"/>
+    /// al activar la pestaña y al reanudar la app.
+    /// </summary>
+    public async Task ActualizarSiViejoAsync()
+    {
+        if (!ConsultaEjecutada)
+        {
+            await PrecargarAsync();
+            return;
+        }
+
+        if (EstaCargando || PendienteActualizarListado || AppState.Instance.ModoOffline) return;
+        if (DateTime.UtcNow - _ultimaConsulta < CacheConsultas.Vigencia) return;
+
+        await EjecutarBusqueda(PaginaActual, silenciosa: true);
     }
 
     /// <summary>
@@ -230,7 +255,7 @@ public partial class PaginaComprobaciones : ContentPage
         await EjecutarBusqueda(1);
     }
 
-    private async Task EjecutarBusqueda(int pagina)
+    private async Task EjecutarBusqueda(int pagina, bool silenciosa = false)
     {
         if (_ultimaBusqueda is null) return;
 
@@ -257,12 +282,14 @@ public partial class PaginaComprobaciones : ContentPage
             ? CacheConsultas.Clave(CacheConsultas.Comprobaciones, id, _ultimaBusqueda)
             : null;
 
-        var cache = clave is null ? null : CacheConsultas.Leer<PaginaCacheada>(clave);
+        var cache = clave is null || silenciosa ? null : CacheConsultas.Leer<PaginaCacheada>(clave);
         _logs.Log($"[PaginaComprobaciones] Ejecutando búsqueda. Pagina={pagina}, Filtros={_ultimaBusqueda.Filtros?.Count ?? 0}, Orden={_ultimaBusqueda.OrdenarPropiedad}, Desc={_ultimaBusqueda.OrdernarDesc}, Payload={filtrosTxt}, caché={cache != null}");
 
         // El esqueleto sale siempre como respuesta al toque. Con caché solo dura PausaVisual
         // y el refresco sigue en silencio; sin caché dura lo que tarde el servidor.
-        EstaCargando = true;
+        EstaCargando = !silenciosa;
+        _ultimaConsulta = DateTime.UtcNow;
+        var hayDatos = silenciosa || cache != null;
         var consulta = _servicioTranscript.BusquedaComprobaciones(_ultimaBusqueda);
         if (cache != null)
         {
@@ -287,12 +314,15 @@ public partial class PaginaComprobaciones : ContentPage
                 CacheConsultas.Guardar(clave, new PaginaCacheada(elementosPagina, resultado.Total));
 
             if (!esVigente()) return;
+            if (hayDatos && resultado.Total == TotalEncontrados
+                && CacheConsultas.SonIguales(elementosPagina, Elementos?.Select(e => e.Datos))) return;
             AplicarResultado(elementosPagina, resultado.Total, pagina);
         }
         catch (ApiException ex)
         {
-            _logs.Log($"[PaginaComprobaciones] ApiException Status={ex.StatusCode} Body={ex.Response} (caché={cache != null})");
+            _logs.Log($"[PaginaComprobaciones] ApiException Status={ex.StatusCode} Body={ex.Response} (datos en pantalla={hayDatos})");
             if (!esVigente()) return;
+            _ultimaConsulta = DateTime.MinValue;
 
             // Asociación desactivada/eliminada (403): el CoordinadorSesion ya reconcilia la
             // sesión (recarga → modo limitado / cambia de cuenta) y avisa con toast. Aquí
@@ -305,8 +335,8 @@ public partial class PaginaComprobaciones : ContentPage
                 return;
             }
 
-            // Con caché en pantalla no interrumpimos con una alerta: el usuario ya ve datos.
-            if (cache != null) return;
+            // Con datos en pantalla no interrumpimos con una alerta: el usuario ya ve datos.
+            if (hayDatos) return;
             await _servicioAlerta.MostrarAsync(
                 "Error",
                 !string.IsNullOrWhiteSpace(ex.Response)
@@ -317,8 +347,10 @@ public partial class PaginaComprobaciones : ContentPage
         }
         catch (Exception ex)
         {
-            _logs.Log($"[PaginaComprobaciones] {ex.GetType().Name}: {ex.Message} (caché={cache != null})");
-            if (!esVigente() || cache != null) return;
+            _logs.Log($"[PaginaComprobaciones] {ex.GetType().Name}: {ex.Message} (datos en pantalla={hayDatos})");
+            if (!esVigente()) return;
+            _ultimaConsulta = DateTime.MinValue;
+            if (hayDatos) return;
             await _servicioAlerta.MostrarAsync(
                 "Error",
                 "No se pudieron cargar las comprobaciones. Intenta de nuevo.",

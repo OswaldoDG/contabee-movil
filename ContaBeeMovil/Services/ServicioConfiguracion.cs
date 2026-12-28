@@ -29,7 +29,8 @@ public static class ServicioConfiguracion
                     UrlEcommerce = "https://localhost:8006/",
                     UrlCrm = "https://localhost:8002/",
                     UrlIdentity = "https://localhost:7001/",
-                    UrlTranscript = "https://localhost:8004/"
+                    UrlTranscript = "https://localhost:8004/",
+                    UrlComunicaciones = "https://localhost:8001/"
                 };
 
             case TipoConfiguracion.Desarrollo:

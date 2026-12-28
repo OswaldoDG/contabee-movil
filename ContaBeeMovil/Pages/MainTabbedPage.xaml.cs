@@ -283,24 +283,58 @@ public partial class MainTabbedPage : ContentPage
         if (_currentIndex >= 0)
             ActivarTabActual();
         _ = PrecargarListadosAsync();
+        App.Reanudada -= OnReanudada;
+        App.Reanudada += OnReanudada;
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        App.Reanudada -= OnReanudada;
+    }
+
+    /// <summary>
+    /// Al volver del segundo plano refresca los créditos y la pestaña visible sin tocar los
+    /// filtros a medio elegir. Inicio y Equipo ya reaccionan a la recarga de la cuenta fiscal.
+    /// </summary>
+    private async void OnReanudada()
+    {
+        try
+        {
+            await Task.WhenAll(
+                App.Services.GetRequiredService<IServicioSesion>().ActualizarLicenciaAsync(),
+                _currentIndex switch
+                {
+                    1 => _facturacionPage.ActualizarSiViejoAsync(),
+                    2 => _devolucionesPage.ActualizarSiViejoAsync(),
+                    3 => _comprobacionesPage.ActualizarSiViejoAsync(),
+                    _ => Task.CompletedTask,
+                });
+        }
+        catch (Exception ex)
+        {
+            App.Services.GetRequiredService<IServicioLogs>().Error($"[Reanudar] {ex.GetType().Name}: {ex.Message}");
+        }
     }
 
     /// <summary>
     /// Mientras el usuario está en el Home, los listados piden sus datos con los filtros
-    /// guardados. Si el API estaba dormido (Azure apaga los pods sin tráfico, ~15 s en
+    /// guardados. Si el API estaba dormido (Azure apaga los pods sin tráfico, ~30 s en
     /// despertar), esa espera pasa aquí y no cuando el usuario abre la pestaña. Cada página
     /// ignora la llamada si ya tiene datos, así que repetirla al volver de otra página es gratis.
     /// </summary>
     private async Task PrecargarListadosAsync()
     {
-        // Deja pasar primero la consulta del Home y el primer pintado.
+        // Deja pasar primero la consulta del Home y el primer pintado. Los créditos también
+        // esperan: tras una compra, la animación del saldo parte del valor anterior.
         await Task.Delay(1500);
         try
         {
+            var creditos = App.Services.GetRequiredService<IServicioSesion>().ActualizarLicenciaAsync();
             // En modo simple no se piden las pestañas ocultas.
             Task[] tareas = AppState.Instance.ModoSimple
-                ? [_facturacionPage.PrecargarAsync()]
-                : [_facturacionPage.PrecargarAsync(), _devolucionesPage.PrecargarAsync(), _comprobacionesPage.PrecargarAsync()];
+                ? [creditos, _facturacionPage.PrecargarAsync()]
+                : [creditos, _facturacionPage.PrecargarAsync(), _devolucionesPage.PrecargarAsync(), _comprobacionesPage.PrecargarAsync()];
             await Task.WhenAll(tareas);
         }
         catch (Exception ex)

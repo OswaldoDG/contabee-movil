@@ -15,6 +15,9 @@ public partial class App : Application
     private readonly DeviceService _deviceService;
     private readonly IServicioModoDeveloper _modoDeveloper;
 
+    /// <summary>La app volvió del segundo plano. La pantalla visible la usa para refrescar sus datos.</summary>
+    internal static event Action? Reanudada;
+
     protected override void OnStart()
     {
         base.OnStart();
@@ -39,6 +42,7 @@ public partial class App : Application
         // la notificación "foto lista" que programa la Share Extension
         ContaBeeMovil.Helpers.SharedImageHandler.NotifySharedImageScheme();
 #endif
+        Reanudada?.Invoke();
     }
 
     protected override void OnSleep()

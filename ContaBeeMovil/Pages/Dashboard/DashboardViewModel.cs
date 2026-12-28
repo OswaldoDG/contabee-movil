@@ -25,9 +25,8 @@ public class DashboardViewModel : INotifyPropertyChanged
     private readonly IServicioLogs _logs;
 
     // Resumen cacheado por cuenta fiscal + mes: se pinta al instante y se refresca en segundo
-    // plano (los pods de Azure arrancan en frío y la respuesta puede tardar). Dentro de esta
-    // ventana no se vuelve a pedir, para no repetir la consulta en cada cambio de pestaña.
-    private static readonly TimeSpan _vigenciaResumen = TimeSpan.FromMinutes(2);
+    // plano (los pods de Azure arrancan en frío y la respuesta puede tardar). Dentro de
+    // CacheConsultas.Vigencia no se vuelve a pedir, para no repetir la consulta en cada cambio de pestaña.
     private sealed record ResumenGuardado(ResumenCapturaCuentaFiscal Resumen, bool SinActividad);
 
     private Task? _cargaEnCurso;
@@ -239,6 +238,7 @@ public class DashboardViewModel : INotifyPropertyChanged
         try
         {
             var cupones = await _servicioEcommerce.CuponesUsuario();
+            if (cupones is null) return; // falló: se conserva el aviso y se reintenta en la siguiente carga
             TieneCuponBienvenida = cupones.Any(c => c.Tipo == TipoCupon.CreditoCaptura && (c.Aplicado == false || c.Fecha == null));
             _ultimaConsultaCupones = DateTime.UtcNow;
         }
@@ -257,7 +257,7 @@ public class DashboardViewModel : INotifyPropertyChanged
             _servicioSesion.GetLicenciaAsync());
 
         // El indicador solo confirma el gesto: los datos en pantalla siguen siendo válidos y lo
-        // nuevo se pinta solo al llegar. Si el API está despertando (~15 s), dejarlo girando
+        // nuevo se pinta solo al llegar. Si el API está despertando (~30 s), dejarlo girando
         // hace parecer que algo anda mal.
         await Task.WhenAny(recarga, Task.Delay(TimeSpan.FromMilliseconds(800)));
         EstaRefrescando = false;
@@ -348,7 +348,7 @@ public class DashboardViewModel : INotifyPropertyChanged
             SinActividad = cache.Datos.SinActividad;
             AplicarDatos(cache.Datos.Resumen);
 
-            if (!forzar && DateTime.UtcNow - cache.GuardadoUtc < _vigenciaResumen)
+            if (!forzar && DateTime.UtcNow - cache.GuardadoUtc < CacheConsultas.Vigencia)
             {
                 _logs.Info($"[Dashboard] Caché reciente para {mes}/{anio}, sin consultar");
                 return;

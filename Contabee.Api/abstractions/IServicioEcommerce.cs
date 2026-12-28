@@ -8,6 +8,7 @@ public interface IServicioEcommerce
     Task<bool> VerificarCompraIAP(Guid cuentaFiscalId, DtoComprobanteCompra comprobante);
     Task<bool> CompletarCompraIAP(Guid cuentaFiscalId, DtoComprobanteCompra comprobante);
     Task<CuponUsuario> ValidarCupon(string codigo);
-    Task<List<CuponUsuario>> CuponesUsuario(Guid? cuentaFiscalId = null);
+    /// <summary>Cupones del usuario; null si no se pudieron consultar.</summary>
+    Task<List<CuponUsuario>?> CuponesUsuario(Guid? cuentaFiscalId = null);
     Task<CuponUsuario> AplicarCupon(string codigo, ActivacionCuponDto activacionCupon);
 }

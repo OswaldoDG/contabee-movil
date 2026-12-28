@@ -112,7 +112,6 @@ public class CoordinadorSesion : ICoordinadorSesion
         FiltrosDevolucionesView.LimpiarEstadoPersistido();
         FiltrosComprobacionesView.LimpiarEstadoPersistido();
         Pages.Captura.PaginaCaptura.LimpiarPreferencias();
-        CacheConsultas.Limpiar(); // datos fiscales del usuario guardados para pintar al instante
 
         await _sesion.LimpiaTokensAsync(conservarLoginLess: false); // ya remueve la expiración
 
@@ -122,6 +121,9 @@ public class CoordinadorSesion : ICoordinadorSesion
         _appState.Licenciamiento = null;
         _appState.MisUsuarios = null;
         _appState.Tarjetas = [];
+        // Datos fiscales guardados para pintar al instante. Va después de quitar la cuenta: sin
+        // cuenta, CacheConsultas ya no guarda las respuestas que sigan en camino.
+        CacheConsultas.Limpiar();
 
         await NavegarAsync(DestinoNavegacion.Login);
 
