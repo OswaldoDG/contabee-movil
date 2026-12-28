@@ -35,6 +35,7 @@ dotnet build ContaBeeMovil/ContaBeeMovil.csproj -t:Compile -f net10.0-android -v
 | `ContaBeeMovil.Tests/` | Pruebas automáticas (xUnit) |
 | `Contabee.Api/` | Acceso al API; los clientes se generan al compilar desde `swagger/` |
 | `ContaBeeShareExtension/` | Extensión de compartir de iOS |
+| `docs/specs/` | Diseño y decisiones de los cambios grandes |
 | `scripts/release/`, `.github/workflows/` | Generación y envío a tiendas |
 
 Las versiones de paquetes y de la app están en `ContaBeeMovil.csproj`; la del SDK, en `global.json`. No las copies aquí.
@@ -68,6 +69,12 @@ Un `catch` siempre deja registro en `IServicioLogs`; mostrar un toast no lo sust
 - Ramas de trabajo → `release*` → `main`. La rama de release activa está en `CONTEXT.md`.
 - Haz commit o push solo cuando Beto lo pida. El push no publica nada en las tiendas.
 - Backend: `c:\dev\contabee\contabee-transcript-backend` (ASP.NET Core). Si un cambio depende de él, dilo.
+
+## Specs y planes
+
+- Función nueva o cambio grande: primero el spec en `docs/specs/AAAA-MM-DD-tema.md`, aprobado por Beto antes de programar. Se versiona con el código.
+- El plan va en `docs/planes/`, que git ignora. Se borra al integrar el cambio.
+- Estas rutas sustituyen a `docs/superpowers/`. Un arreglo chico no lleva spec ni plan.
 
 ## Mantener esta documentación
 

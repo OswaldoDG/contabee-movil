@@ -210,7 +210,7 @@ public class SolicitudTokenViewModel : INotifyPropertyChanged
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[SolicitudToken] Error polling: {ex.Message}");
+            _logs.Error($"[SolicitudToken] Error polling: {ex.Message}");
         }
     }
 

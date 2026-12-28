@@ -54,9 +54,6 @@ public partial class AppState : ObservableObject
         _capturasLote            = LeerObjeto<List<CapturaLote>>(PrefsKeys.CapturasLote);
         _misUsuarios             = LeerObjeto<List<Contabee.Api.Identidad.CuentaUsuario>>(PrefsKeys.MisUsuarios);
         _modoSimple              = Preferences.Get(PrefsKeys.ModoSimple, false);
-#if DEBUG
-        System.Diagnostics.Debug.WriteLine($"[AppState] CargarDesdePreferencias — CapturasLote cargadas: {_capturasLote?.Count ?? 0}");
-#endif
 
         // Notificar a todos los bindings activos que los valores se recargaron
         OnPropertyChanged(nameof(Perfil));

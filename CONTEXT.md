@@ -7,10 +7,10 @@
 ## En curso
 
 ### Limpieza y estructura para IA
-- Terminado en `fix/restaurar-compras-rfc`, que incluye `chore/limpieza-raiz` y `chore/estructura-ia`. Compila en Android y iOS, y está probado en celular. Se integra a `release2.5` con un solo PR.
+- Integrado en `release2.5` (PR #86). Compila en Android y iOS, y está probado en celular.
 - Siguiente: unificar pantallas gemelas y dividir `PaginaCaptura`.
 
-### Restauración de compras (`fix/restaurar-compras-rfc`)
+### Restauración de compras
 - La app acreditaba al RFC seleccionado y no al que compró. Corregido y con pruebas de la regla.
 - Probado en iOS con compras de sandbox. **Falta la misma prueba en Android antes de publicar:** comprar con un RFC, cerrar la app antes de que acredite, cambiar de RFC y volver a abrir.
 
@@ -26,15 +26,11 @@
 
 ## Por corregir en la app
 
-- `PaginaCaptura`: el `catch` del envío muestra un toast, pero no deja log.
-- `PuedeSerUrgente` usa la hora del celular, no la hora central.
-- Las preferencias `captura_*` son por dispositivo, no por usuario. Propuesta: agregar el id de usuario a la clave.
-- `DisplayAlert` en `CrearComprobacionPopup` y `ActualizarComprobacionPopup`; `Debug.WriteLine` en `SolicitudTokenViewModel`, `CambiarContrasenaPage` y `AppStateService`.
-- `MotivoEstado.ErrorPortal` no tiene texto propio y sale como error genérico.
-- El `.csproj` tiene 7 entradas `MauiXaml Update` duplicadas; son inofensivas.
+- `PaginaCaptura`: si falla el último paso del envío (completar el lote), el usuario no recibe ningún aviso; solo queda en el log.
 
 ## Por probar en dispositivo
 
+- Urgente después de las 20:00, avisos de validación en comprobaciones y preferencias de captura al cambiar de usuario.
 - Precarga, caché y esqueletos con el servidor dormido (más de 5 minutos sin uso).
 
 ## Pendiente en publicación
@@ -48,6 +44,7 @@ Anotado entre julio y octubre de 2026; confirma antes de asumir que sigue igual.
 
 - `ServicioDevolucion.ActualizaEstadoDevolucion`: `Admitida` pone fecha de cierre y no debería.
 - `ServicioComprobacion.ActualizaEstado`: sobrescribe la fecha "Vence" que capturó el usuario.
+- `TareasPeriodicasTranscript.PriorizarUrgentesAsync`: pone la fecha actual a los urgentes, pero la cola atiende primero la más antigua, así que los manda al final. El pod lo hace al revés (`Urgente = 0`). Revisado en código el 2026-12-28; falta confirmarlo con el servidor.
 - Los filtros por enumeración con varios valores se ignoran sin avisar.
 - Precios que parecen mal capturados: `AUTOSERVICIO50` en Google, `COLABORACION250` y `BIENVENIDA15`.
 

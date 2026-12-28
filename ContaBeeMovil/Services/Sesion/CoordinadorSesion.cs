@@ -111,6 +111,7 @@ public class CoordinadorSesion : ICoordinadorSesion
         // limitado (ver ServicioSesion.ProcesarDesvinculacionAsync).
         FiltrosDevolucionesView.LimpiarEstadoPersistido();
         FiltrosComprobacionesView.LimpiarEstadoPersistido();
+        Pages.Captura.PaginaCaptura.LimpiarPreferencias();
         CacheConsultas.Limpiar(); // datos fiscales del usuario guardados para pintar al instante
 
         await _sesion.LimpiaTokensAsync(conservarLoginLess: false); // ya remueve la expiración

@@ -1,5 +1,6 @@
 using Contabee.Api.abstractions;
 using ContaBeeMovil.Helpers;
+using ContaBeeMovil.Services.Dev;
 using ContaBeeMovil.Services.Notifications;
 using System.Text.RegularExpressions;
 
@@ -9,14 +10,16 @@ public partial class CambiarContrasenaPage : ContentPage
 {
     private readonly IServicioToast _servicioToast;
     private readonly IServicioIdentidad _servicioIdentidad;
+    private readonly IServicioLogs _logs;
 
     private bool _mostrarContrasenas = false;
 
-    public CambiarContrasenaPage(IServicioToast servicioToast, IServicioIdentidad servicioIdentidad)
+    public CambiarContrasenaPage(IServicioToast servicioToast, IServicioIdentidad servicioIdentidad, IServicioLogs logs)
     {
         InitializeComponent();
         _servicioToast = servicioToast;
         _servicioIdentidad = servicioIdentidad;
+        _logs = logs;
     }
 
     private void OnToggleContrasenasClicked(object? sender, TappedEventArgs e)
@@ -63,9 +66,7 @@ public partial class CambiarContrasenaPage : ContentPage
         else
         {
             var mensaje = resultado.Error?.Mensaje ?? "Error al cambiar la contraseña.";
-#if DEBUG
-            System.Diagnostics.Debug.WriteLine($"[CambiarContrasena] Error: Codigo={resultado.Error?.Codigo}, Mensaje={resultado.Error?.Mensaje}, HttpCode={resultado.Error?.HttpCode}");
-#endif
+            _logs.Error($"[CambiarContrasena] Error: Codigo={resultado.Error?.Codigo}, Mensaje={resultado.Error?.Mensaje}, HttpCode={resultado.Error?.HttpCode}");
             await _servicioToast.MostrarAsync(mensaje, ToastIcono.Error);
         }
 

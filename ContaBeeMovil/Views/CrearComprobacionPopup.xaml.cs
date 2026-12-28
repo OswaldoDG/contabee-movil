@@ -1,4 +1,5 @@
 using CommunityToolkit.Maui.Views;
+using ContaBeeMovil.Services;
 using ContaBeeMovil.Services.Device;
 
 namespace ContaBeeMovil.Views;
@@ -67,29 +68,25 @@ public partial class CrearComprobacionPopup : Popup
         if (indiceSeleccionado < 0
             || indiceSeleccionado >= _destinatariosIds.Count)
         {
-            if (Application.Current?.Windows.FirstOrDefault()?.Page is Page page1)
-                await page1.DisplayAlert("Validación", "Selecciona un destinatario.", "Aceptar");
+            await AvisarValidacionAsync("Selecciona un destinatario.");
             return;
         }
 
         if (_destinatariosIds[indiceSeleccionado] == Guid.Empty)
         {
-            if (Application.Current?.Windows.FirstOrDefault()?.Page is Page page0)
-                await page0.DisplayAlert("Validación", "Aún no se cargan los usuarios destinatarios. Intenta de nuevo en unos segundos.", "Aceptar");
+            await AvisarValidacionAsync("Aún no se cargan los usuarios destinatarios. Intenta de nuevo en unos segundos.");
             return;
         }
 
         if (!decimal.TryParse(EntryMonto.Text, out var monto) || monto <= 0)
         {
-            if (Application.Current?.Windows.FirstOrDefault()?.Page is Page page2)
-                await page2.DisplayAlert("Validación", "Ingresa un monto válido.", "Aceptar");
+            await AvisarValidacionAsync("Ingresa un monto válido.");
             return;
         }
 
         if (!int.TryParse(EntryPorcentaje.Text, out var porcentaje) || porcentaje <= 0 || porcentaje > 100)
         {
-            if (Application.Current?.Windows.FirstOrDefault()?.Page is Page page3)
-                await page3.DisplayAlert("Validación", "Ingresa un porcentaje entre 1 y 100.", "Aceptar");
+            await AvisarValidacionAsync("Ingresa un porcentaje entre 1 y 100.");
             return;
         }
 
@@ -103,4 +100,8 @@ public partial class CrearComprobacionPopup : Popup
         _onResult(resultado);
         await CloseAsync(CancellationToken.None);
     }
+
+    private static Task AvisarValidacionAsync(string mensaje)
+        => App.Services.GetRequiredService<IServicioAlerta>()
+            .MostrarAsync("Validación", mensaje, verBotonCancelar: false, confirmarText: "Aceptar");
 }

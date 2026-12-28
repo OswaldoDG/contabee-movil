@@ -19,6 +19,7 @@ paths:
 - Usa `IServicioHorarioCaptura`, no la hora del celular.
 - El aviso **solo informa, nunca bloquea** el envío, y aplica solo al crédito de Captura.
 - Para probarlo: activa el modo desarrollador (10 toques a la versión en Acerca de) y toca el título "Captura" para simular horarios.
+- **Urgente** se puede marcar hasta las 20:00 centrales. Si ya estaba marcado, se envía como urgente aunque pase esa hora: se atiende primero al reanudar.
 - El aviso sale una vez por lote y se queda hasta que el usuario lo cierre.
 
 ## Pantalla

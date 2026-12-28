@@ -204,15 +204,6 @@
     <MauiXaml Update="Pages\Devoluciones\PaginaDevoluciones.xaml">
       <Generator>MSBuild:Compile</Generator>
     </MauiXaml>
-      <MauiXaml Update="Pages\Devoluciones\DetalleDevolucionPage.xaml">
-		<Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-      <MauiXaml Update="Pages\Comprobaciones\PaginaComprobaciones.xaml">
-		<Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-      <MauiXaml Update="Pages\Comprobaciones\DetalleComprobacionPage.xaml">
-		<Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
     <MauiXaml Update="Pages\Perfil\ManualRegistroPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </MauiXaml>
@@ -258,18 +249,6 @@
 	       que bajo MauiXamlInflator=SourceGen no existe. Bajo SourceGen —como el resto
 	       de los ContentView del proyecto— no hay búsqueda de recurso y no falla. -->
 	  <MauiXaml Update="Services\Notifications\CustomToast.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-	  <MauiXaml Update="Views\CrearDevolucionPopup.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-      <MauiXaml Update="Views\ActualizarDevolucionPopup.xaml">
-		<Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-	  <MauiXaml Update="Views\ActualizarComprobacionPopup.xaml">
-		<Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-	  <MauiXaml Update="Views\FiltrosDevolucionesView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Views\CargandoOverlay.xaml">

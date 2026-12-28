@@ -27,6 +27,7 @@ public class UsoCfdiOErrorConverter : IValueConverter
                 MotivoEstado.ReprogramacionFueraRango => "Fuera de intervalo",
                 MotivoEstado.PortalPrivado => "El portal requiere subscripción",
                 MotivoEstado.Extemporaneo => "Fuera de intervalo",
+                MotivoEstado.ErrorPortal => "El portal no permite facturarlo",
                 MotivoEstado.OtroError => $"{item.MensajeError ?? "No pudo procesarse"}",
                 _ => "Error"
             };

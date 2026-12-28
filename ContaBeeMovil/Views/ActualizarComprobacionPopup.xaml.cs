@@ -1,5 +1,6 @@
 using CommunityToolkit.Maui.Views;
 using Contabee.Api.Transcript;
+using ContaBeeMovil.Services;
 
 namespace ContaBeeMovil.Views;
 
@@ -38,19 +39,21 @@ public partial class ActualizarComprobacionPopup : Popup
     {
         if (!decimal.TryParse(EntryMonto.Text, out var monto) || monto < 0)
         {
-            if (Application.Current?.Windows.FirstOrDefault()?.Page is Page page1)
-                await page1.DisplayAlert("Validación", "Ingresa un monto válido.", "OK");
+            await AvisarValidacionAsync("Ingresa un monto válido.");
             return;
         }
 
         if (!int.TryParse(EntryPorcentaje.Text, out var porcentaje) || porcentaje < 0 || porcentaje > 100)
         {
-            if (Application.Current?.Windows.FirstOrDefault()?.Page is Page page2)
-                await page2.DisplayAlert("Validación", "Ingresa un porcentaje entre 0 y 100.", "OK");
+            await AvisarValidacionAsync("Ingresa un porcentaje entre 0 y 100.");
             return;
         }
 
         _onResult(new ResultadoActualizar(monto, porcentaje, PickerCierre.Date ?? DateTime.Today, EntryDescripcion.Text?.Trim()));
         await CloseAsync(CancellationToken.None);
     }
+
+    private static Task AvisarValidacionAsync(string mensaje)
+        => App.Services.GetRequiredService<IServicioAlerta>()
+            .MostrarAsync("Validación", mensaje, verBotonCancelar: false, confirmarText: "Aceptar");
 }

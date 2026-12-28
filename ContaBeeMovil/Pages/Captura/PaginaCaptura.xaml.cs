@@ -45,6 +45,20 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     private const string PrefUrgente       = "captura_urgente";
     private const string PrefEstiloHorarioNuevo = "dev_captura_estilo_horario_nuevo";
 
+    /// <summary>
+    /// Olvida lo que recordó el usuario que sale, para que el siguiente en este celular
+    /// no lo herede: estas opciones cambian el CFDI.
+    /// </summary>
+    public static void LimpiarPreferencias()
+    {
+        foreach (var clave in new[]
+                 {
+                     PrefFormaPago, PrefTarjeta, PrefUsoCfdi, PrefDesgIeps, PrefSoloEvidencia, PrefUrgente,
+                     PrefRecientesFormaPago, PrefRecientesTarjeta, PrefRecientesUsoCfdi
+                 })
+            Preferences.Default.Remove(clave);
+    }
+
     // ── Constructor ──────────────────────────────────────────────────────────
 
     public PaginaCaptura(IServicioCamara servicioCamara, IServicioAlerta servicioAlerta, IServicioToast servicioToast, IServicioSesion servicioSesion, IServicioTranscript servicioTranscript, IServicioProcesadorDocumento procesadorDocumento, IServicioHorarioCaptura servicioHorario, IServicioLogs logs)
@@ -143,7 +157,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         OnPropertyChanged(nameof(EsDev));
         NotificarCambioEstiloHorario();
 
-        PuedeSerUrgente = DateTime.Now.Hour < 20;
         AppState.Instance.PropertyChanged += OnAppStatePropertyChanged;
         SharedImageHandler.ImagenCompartidaRecibida += OnImagenCompartidaRecibida;
 
@@ -223,7 +236,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     /// puede seguir enviando —eso ya lo decidió— sino qué le compró esa marca, y la
     /// respuesta es el primer lugar en la cola al reanudar.
     /// <para>
-    /// Ojo con el cruce de horarios: Urgente se puede marcar hasta las 20:00
+    /// Ojo con el cruce de horarios: Urgente se puede marcar hasta las 20:00 centrales
     /// (<see cref="PuedeSerUrgente"/>) y la franja aparece desde las 18:00, así que entre
     /// esas dos horas conviven. Después de las 20:00 el chip ya no se puede marcar, pero
     /// si venía marcado de antes sigue en true y esta franja lo sigue diciendo — que es
@@ -426,6 +439,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     private void RefrescarHorario()
     {
         _estadoHorario = _servicioHorario.ObtenerEstado();
+        PuedeSerUrgente = _estadoHorario.AhoraCentral.Hour < 20;
         OnPropertyChanged(nameof(MensajeHorario));
         OnPropertyChanged(nameof(ResumenHorario));
         OnPropertyChanged(nameof(MensajeBreveHorario));
@@ -663,6 +677,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
             _esUrgente = value;
             Preferences.Default.Set(PrefUrgente, value);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(OpacidadUrgente));
             OnPropertyChanged(nameof(ResumenOpcionesAvanzadas));
             // [PROPUESTA franja] La franja de horario dice otra cosa con Urgente marcado.
             OnPropertyChanged(nameof(MensajeFranjaHorario));
@@ -683,7 +698,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
 
     // El chip no es un CheckBox, así que no hereda el atenuado de IsEnabled: se hace
     // a mano. El tap ya lo bloquea OnEsUrgenteTapped.
-    public double OpacidadUrgente => PuedeSerUrgente ? 1.0 : 0.4;
+    public double OpacidadUrgente => PuedeSerUrgente || EsUrgente ? 1.0 : 0.4;
 
     public bool MostrarCapturaRemota   => SoloEvidencia;
     public bool MostrarMontoTicketInput => SoloEvidencia && !CapturaRemota;
@@ -1104,6 +1119,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         // preferencia se restaura al entrar a la página.
         _esUrgente = Preferences.Default.Get(PrefUrgente, false);
         OnPropertyChanged(nameof(EsUrgente));
+        OnPropertyChanged(nameof(OpacidadUrgente));
         OnPropertyChanged(nameof(MensajeFranjaHorario));
 
         // DESPLEGADO por default, y colapsado sólo si el usuario lo colapsó alguna vez.
@@ -1332,7 +1348,8 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
 
     private void OnEsUrgenteTapped(object sender, TappedEventArgs e)
     {
-        if (!PuedeSerUrgente) return;
+        // Pasadas las 20:00 ya no se puede marcar, pero sí quitar lo que venía marcado.
+        if (!PuedeSerUrgente && !EsUrgente) return;
         EsUrgente = !EsUrgente;
     }
 
@@ -1579,7 +1596,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
                 Comentario = NotasAdicionales,
                 DesglosarIEPS = DesglosarIeps,
                 CapturaRemota = false,   // Checkbox oculto — siempre se envía false
-                Urgente = EsUrgente && DateTime.Now.Hour < 20,
+                Urgente = EsUrgente,
                 ProcesoAsociadoId = _procesoAsociadoId,
                 EsAutoservicio = UsarAutoservicio
             };
@@ -1587,6 +1604,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
             var loteResult = await _servicioTranscript.CrearLoteAsync(loteRequest);
             if (!loteResult.Ok)
             {
+                RegistrarFalloEnvio("crear lote", loteId, loteResult.Error);
                 // Sin loteId → no hay lote que completar
                 if (loteResult.Error?.HttpCode == System.Net.HttpStatusCode.PaymentRequired)
                 {
@@ -1613,6 +1631,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
                 var precargaResult = await _servicioTranscript.ObtenerPrecargaAsync(loteId.Value);
                 if (!precargaResult.Ok)
                 {
+                    RegistrarFalloEnvio("obtener precarga", loteId, precargaResult.Error);
                     await _servicioToast.MostrarAsync("Ha ocurrido un error. Inténtalo de nuevo más tarde.", ToastIcono.Error, ToastPosicion.Bottom);
                 }
                 else
@@ -1695,7 +1714,10 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
                                 precargaResult.Payload.SasToken, rutasPdf, progresoBlobCallback);
 
                             if (!subirResult.Ok)
+                            {
+                                RegistrarFalloEnvio("subir archivos", loteId, subirResult.Error);
                                 await _servicioToast.MostrarAsync("Ha ocurrido un error al intentar enviar su captura.", ToastIcono.Error, ToastPosicion.Bottom);
+                            }
                             else
                                 exitoso = true;
                         }
@@ -1703,8 +1725,9 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
                 }
             }
         }
-        catch
+        catch (Exception ex)
         {
+            _logs.Error($"[Captura] Error inesperado al enviar (lote {loteId}): {ex.GetType().Name}: {ex.Message}");
             await _servicioToast.MostrarAsync("Ha ocurrido un error. Inténtalo de nuevo más tarde.", ToastIcono.Error, ToastPosicion.Bottom);
         }
 
@@ -1717,6 +1740,9 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
                 cierreLote = new DtoCierreLote { Montos = (montosCierre ?? []).Take(cantidadEnviadaLote).ToList() };
 
             var completarResult = await _servicioTranscript.CompletarLoteAsync(loteId.Value, cierreLote);
+            if (!completarResult.Ok)
+                RegistrarFalloEnvio("completar lote", loteId, completarResult.Error);
+
             if (completarResult.Ok && exitoso)
             {
                 await Task.Delay(400); // Pausa breve para ver el 100 %
@@ -1754,6 +1780,9 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
 
         EstaEnviando = false;
     }
+
+    private void RegistrarFalloEnvio(string paso, long? loteId, Contabee.Api.ErrorProceso? error)
+        => _logs.Error($"[Captura] Falló el paso '{paso}' (lote {loteId}): HTTP {(int?)error?.HttpCode} {error?.Codigo} {error?.Mensaje}");
 
     private bool TryConstruirMontosCierre(out List<double> montos, out string mensajeError)
     {
