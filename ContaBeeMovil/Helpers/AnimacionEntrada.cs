@@ -19,7 +19,7 @@ namespace ContaBeeMovil.Helpers;
 /// </summary>
 internal static class AnimacionEntrada
 {
-    /// <summary>Igual al BaseSize del splash en el .csproj y a los maui_splash.xml de Android.</summary>
+    /// <summary>Igual al de los maui_splash.xml de Android y al de LaunchScreen.storyboard de iOS.</summary>
     private const int TamanoLogo = 180;
     private const int DuracionMs = 550;
     private const int RetrasoFondoMs = 150;
@@ -201,6 +201,7 @@ internal static class AnimacionEntrada
     private static UIWindow? _ventana;
     private static UIView? _capa;
     private static UIImageView? _logo;
+    private static UIColor? _color;
 
     private static bool HayCapa => _capa is not null;
 
@@ -210,10 +211,11 @@ internal static class AnimacionEntrada
         _preparada = true;
 
         _ventana = ventana;
+        // Se resuelve con el modo del iPhone, como el splash, y no con el elegido en la app.
+        _color = UIColor.SystemBackground.GetResolvedColor(ventana.Screen.TraitCollection);
         _capa = new UIView(ventana.Bounds)
         {
-            // Color del splash en el .csproj
-            BackgroundColor = UIColor.FromRGB(0xfc, 0xfc, 0xfc),
+            BackgroundColor = _color,
             AutoresizingMask = UIViewAutoresizing.FlexibleWidth | UIViewAutoresizing.FlexibleHeight,
             AccessibilityElementsHidden = true,
         };
@@ -260,7 +262,7 @@ internal static class AnimacionEntrada
         }, () => fin.TrySetResult());
 
         UIView.Animate((DuracionMs - RetrasoFondoMs) / 1000d, RetrasoFondoMs / 1000d, UIViewAnimationOptions.CurveEaseInOut,
-            () => capa.BackgroundColor = UIColor.FromRGBA(0xfc, 0xfc, 0xfc, 0), () => { });
+            () => capa.BackgroundColor = _color!.ColorWithAlpha(0), () => { });
 
         return fin.Task;
     }

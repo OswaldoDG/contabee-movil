@@ -97,8 +97,8 @@
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="0.63" Color="#fcfcfc" />
 
-		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#fcfcfc" BaseSize="180,180" />
+		<!-- Splash Screen. iOS usa Platforms/iOS/LaunchScreen.storyboard, que sí sigue el modo oscuro. -->
+		<MauiSplashScreen Condition="!$(TargetFramework.Contains('-ios'))" Include="Resources\Splash\splash.svg" Color="#fcfcfc" BaseSize="180,180" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" Exclude="Resources\Images\contabee.svg" />

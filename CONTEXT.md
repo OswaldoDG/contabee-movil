@@ -33,7 +33,7 @@
 - Urgente después de las 20:00, avisos de validación en comprobaciones y preferencias de captura al cambiar de usuario.
 - Con el servidor dormido (más de 5 minutos sin uso): precarga, caché y esqueletos; abrir sin internet y reconectar; Invitar y Eliminar cuenta; Acerca de.
 - Actualización en segundo plano: dejar la app más de 2 minutos y volver a cada pestaña (sin esqueleto y sin perder el scroll), Equipo al agregar o eliminar un usuario, Cupones y Mis Créditos sin internet, y la animación de créditos tras una compra.
-- Animación de entrada en iOS (abrir la app desde cero): sin sesión, el logo se encoge hasta su lugar en el login y aparecen el nombre y el panal; con sesión, crece y se desvanece hacia Inicio. En claro y en oscuro, sin brincos.
+- Animación de entrada en iOS (abrir la app desde cero): sin sesión, el logo se encoge hasta su lugar en el login y aparecen el nombre y el panal; con sesión, crece y se desvanece hacia Inicio. En claro y en oscuro (el splash ya sigue el modo del iPhone), sin brincos.
 - Captura con los dos tipos de crédito: elegir Autoservicio, tomar una foto y confirmar que sigue elegido.
 
 ## Pendiente en publicación
