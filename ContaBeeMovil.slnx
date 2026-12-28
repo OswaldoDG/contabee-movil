@@ -3,5 +3,6 @@
   <Project Path="ContaBeeMovil/ContaBeeMovil.csproj">
     <Deploy Solution="Debug|*" />
   </Project>
+  <Project Path="ContaBeeMovil.Tests/ContaBeeMovil.Tests.csproj" />
   <Project Path="ContaBeeShareExtension/ContaBeeShareExtension.csproj" />
 </Solution>

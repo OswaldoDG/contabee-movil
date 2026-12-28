@@ -42,15 +42,14 @@ public class ServicioReconciliacionIAP : IServicioReconciliacionIAP
     {
         if (_reconciliando) return;
 
-        var cuenta = AppState.Instance.CuentaFiscalActual;
-        if (cuenta is null || AppState.Instance.ModoOffline)
+        if (AppState.Instance.CuentaFiscalActual is null || AppState.Instance.ModoOffline)
             return;
 
         _reconciliando = true;
         try
         {
-            await ReintentarPendientesLocalesAsync(cuenta.CuentaFiscalId);
-            await RestaurarDesdeStoreAsync(cuenta.CuentaFiscalId);
+            await ReintentarPendientesLocalesAsync();
+            await RestaurarDesdeStoreAsync();
         }
         catch (Exception ex)
         {
@@ -60,6 +59,16 @@ public class ServicioReconciliacionIAP : IServicioReconciliacionIAP
         {
             _reconciliando = false;
         }
+    }
+
+    private static Guid? ResolverCuenta(string? guardada)
+    {
+        var cuentas = AppState.Instance.CuentasFiscales ?? [];
+        return CuentaDeCompra.Resolver(
+            Guid.TryParse(guardada, out var id) ? id : null,
+            AppState.Instance.CuentaFiscalActual?.CuentaFiscalId,
+            cuentas.Where(c => c.TipoCuenta == Contabee.Api.Crm.TipoCuenta.Primaria).Select(c => c.CuentaFiscalId).ToList(),
+            cuentas.Select(c => c.CuentaFiscalId).ToList());
     }
 
     // ── Cola local de compras pendientes ──────────────────────────────────────
@@ -98,7 +107,7 @@ public class ServicioReconciliacionIAP : IServicioReconciliacionIAP
         }
     }
 
-    private async Task ReintentarPendientesLocalesAsync(Guid cfidActual)
+    private async Task ReintentarPendientesLocalesAsync()
     {
         var pendientes = LeerPendientes();
         if (pendientes.Count == 0) return;
@@ -108,8 +117,13 @@ public class ServicioReconciliacionIAP : IServicioReconciliacionIAP
 
         foreach (var p in pendientes)
         {
-            if (!Guid.TryParse(p.Comprobante.CuentaFiscalId, out var cfid))
-                cfid = cfidActual;
+            if (ResolverCuenta(p.Comprobante.CuentaFiscalId) is not { } cfid)
+            {
+                _logs.Log($"ReconciliacionIAP: sin RFC propio para la compra, se mantiene en cola — {p.Comprobante.ProductoTiendaId}");
+                remanentes.Add(p);
+                continue;
+            }
+            p.Comprobante.CuentaFiscalId = cfid.ToString();
 
             var verificado = await _servicioEcommerce.VerificarCompraIAP(cfid, p.Comprobante);
             bool completado = verificado && await _servicioEcommerce.CompletarCompraIAP(cfid, p.Comprobante);
@@ -148,10 +162,12 @@ public class ServicioReconciliacionIAP : IServicioReconciliacionIAP
 
     // ── Restauración desde la tienda (GetPurchases) ───────────────────────────
 
-    private async Task RestaurarDesdeStoreAsync(Guid cfid)
+    private async Task RestaurarDesdeStoreAsync()
     {
+        // Las que siguen en la cola local ya se reintentaron con su RFC: no se mandan otra vez.
+        var enCola = LeerPendientes().Select(p => p.Comprobante.CompraId).ToHashSet();
         var pendientes = (await _servicioIAP.RestaurarComprasAsync())
-            .Where(c => c.State == PurchaseState.Purchased && c.IsAcknowledged != true)
+            .Where(c => c.State == PurchaseState.Purchased && c.IsAcknowledged != true && !enCola.Contains(c.TransactionIdentifier))
             .ToList();
 
         if (pendientes.Count == 0) return;
@@ -169,6 +185,13 @@ public class ServicioReconciliacionIAP : IServicioReconciliacionIAP
 
         foreach (var compra in pendientes)
         {
+            if (ResolverCuenta(Preferences.Default.Get(CuentaDeCompra.Clave(compra.ProductId), null as string)) is not { } cfid)
+            {
+                // No se encola: la tienda la vuelve a listar en la siguiente reconciliación.
+                _logs.Log($"ReconciliacionIAP: no se sabe a qué RFC acreditar {compra.ProductId} — se omite");
+                continue;
+            }
+
             var montoStore = preciosStore.TryGetValue(compra.ProductId, out var m) ? m : 0;
             var comprobante = await ConstruirComprobanteMinimoAsync(compra, cfid, dispositivoId, montoStore);
             if (comprobante is null)

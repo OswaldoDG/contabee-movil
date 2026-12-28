@@ -6,7 +6,7 @@ DEVICE_ID="32C711C8-A4F8-5D93-A343-BABA962AFC2F"
 BUNDLE_ID="mx.contabee.app"
 CODESIGN_KEY="Apple Development: Created via API (489HK3K7TX)"
 CODESIGN_PROVISION="VS: mx.contabee.app Development"
-PROJECT_DIR="$(dirname "$0")/ContaBeeMovil"
+PROJECT_DIR="$(dirname "$0")/../ContaBeeMovil"
 APP_PATH="$PROJECT_DIR/bin/Debug/net10.0-ios/ios-arm64/ContaBeeMovil.app"
 
 echo "🔨 Building..."

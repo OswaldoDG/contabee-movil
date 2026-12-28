@@ -195,13 +195,7 @@
 	  <MauiXaml Update="Views\FiltrosDevolucionesView.xaml">
 		<Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-    <MauiXaml Update="Pages\Camara\CamaraPage.xaml">
-		<Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
     <MauiXaml Update="Pages\Camara\QRPage.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </MauiXaml>
-    <MauiXaml Update="Pages\Camara\TomarFotoPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </MauiXaml>
     <MauiXaml Update="Pages\Cupones\PaginaCupones.xaml">

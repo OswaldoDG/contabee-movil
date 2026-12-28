@@ -525,7 +525,7 @@ public partial class TiendaPage : ContentPage
         SetCargando(true);
         try
         {
-            var resultado = await _servicioIAP.ComprarAsync(modelo.Clave);
+            var resultado = await _servicioIAP.ComprarAsync(modelo.Clave, cuenta.CuentaFiscalId);
             switch (resultado.Estado)
             {
                 case ResultadoCompra.Ok:
@@ -589,7 +589,7 @@ public partial class TiendaPage : ContentPage
         SetCargando(true);
         try
         {
-            var resultado = await _servicioIAP.ComprarAsync(productoId);
+            var resultado = await _servicioIAP.ComprarAsync(productoId, cuenta.CuentaFiscalId);
             switch (resultado.Estado)
             {
                 case ResultadoCompra.Ok:

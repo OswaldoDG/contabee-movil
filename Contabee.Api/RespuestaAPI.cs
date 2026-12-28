@@ -81,38 +81,6 @@ public class RespuestaPayload<T> : Respuesta
 }
 
 /// <summary>
-/// Respuesta serializada en formato JSON.
-/// </summary>
-public class RespuestaPayloadJson : Respuesta
-{
-    public RespuestaPayloadJson()
-    {
-        Ok = false;
-        HttpCode = HttpStatusCode.NotImplemented;
-    }
-
-    private string? _payload;
-
-    /// <summary>
-    /// Carga util de la respuesta, si se asigna un valor diferente de nulo se establece OK = true.
-    /// </summary>
-    public string? Payload
-    {
-        get
-        {
-            return _payload;
-        }
-
-        set
-        {
-            Ok = !string.IsNullOrEmpty(value);
-            _payload = value;
-        }
-    }
-}
-
-
-/// <summary>
 /// Define un error de validacion.
 /// </summary>
 public class ErrorProceso
