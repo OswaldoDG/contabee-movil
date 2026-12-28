@@ -29,6 +29,7 @@ namespace ContaBeeMovil
     public class MainActivity : MauiAppCompatActivity
     {
         private static bool _pendingWidgetNavigation = false;
+        private static UiNightMode? _temaGuardado;
 
         protected override void OnCreate(Bundle? savedInstanceState)
         {
@@ -67,6 +68,34 @@ namespace ContaBeeMovil
 
             Window!.SetBackgroundDrawable(new Android.Graphics.Drawables.ColorDrawable(
                 UIHelpers.GetColor("Background").ToPlatform()));
+        }
+
+        // Al salir y no al elegir el tema: Android responde con otro cambio de configuración, que
+        // trabaría la animación del menú.
+        protected override void OnPause()
+        {
+            base.OnPause();
+            GuardarTemaParaElSplash();
+        }
+
+        /// <summary>
+        /// Android pinta el splash antes de que corra la app. Desde Android 12 recuerda el tema que
+        /// se le indique aquí; sin él, usa el del celular aunque en la app se haya elegido el otro.
+        /// </summary>
+        private void GuardarTemaParaElSplash()
+        {
+            if (!OperatingSystem.IsAndroidVersionAtLeast(31)) return;
+
+            var modo = Microsoft.Maui.Controls.Application.Current?.UserAppTheme switch
+            {
+                AppTheme.Dark => UiNightMode.Yes,
+                AppTheme.Light => UiNightMode.No,
+                _ => UiNightMode.Auto, // sigue al celular
+            };
+            if (modo == _temaGuardado) return;
+
+            _temaGuardado = modo;
+            (GetSystemService(UiModeService) as UiModeManager)?.SetApplicationNightMode((int)modo);
         }
 
         private sealed class TemaOscuroDeLaApp : Java.Lang.Object, Kotlin.Jvm.Functions.IFunction1

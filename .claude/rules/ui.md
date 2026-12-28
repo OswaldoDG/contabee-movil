@@ -28,6 +28,7 @@ Los rellenos están en `FluentUIFilled`, con `FontFamily="FluentUIFilled"`.
 
 - `Helpers/AnimacionEntrada.cs` pone una capa idéntica al splash y luego lleva el logo al login o lo desvanece. El logo mide 180 en 4 lugares que deben coincidir: esa clase, los dos `maui_splash.xml` de Android y `LaunchScreen.storyboard` de iOS. En Android el logo es `contabee`, no `splash`: MAUI rellena de blanco el fondo de ese último.
 - Toda pantalla que pueda ser la primera al abrir la app llama a `AnimacionEntrada.TerminarAsync()` en `OnAppearing`.
+- El splash sigue el tema elegido en la app solo desde Android 12 (`GuardarTemaParaElSplash` en `MainActivity`). En iOS y Android anterior sigue el del celular: el sistema lo pinta antes de que corra la app y no hay forma de cambiarlo.
 - `Platforms/Android/Resources/values/styles.xml` no se compila (el `.csproj` lo excluye): el tema del splash es el de MAUI.
 
 ## XAML

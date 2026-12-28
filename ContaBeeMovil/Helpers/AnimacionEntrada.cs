@@ -128,7 +128,7 @@ internal static class AnimacionEntrada
         var lado = (int)(TamanoLogo * actividad.Resources!.DisplayMetrics!.Density);
 
         _fondo = new AView(actividad);
-        // Contexto de la aplicación: el splash usa el modo del celular, no el elegido en la app.
+        // Contexto de la aplicación: tiene el mismo modo, claro u oscuro, con el que Android pintó el splash.
         _fondo.SetBackgroundColor(new Android.Graphics.Color(AndroidX.Core.Content.ContextCompat.GetColor(
             Android.App.Application.Context, Recursos.Color.maui_splash_color)));
         _logo = new ImageView(actividad);
