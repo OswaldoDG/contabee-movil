@@ -31,7 +31,7 @@
                         <Label Grid.Column="0"
                                      Text="{x:Static f:FluentUIFilled.warning_20_filled}" FontFamily="FluentUIFilled"
                                      FontSize="18"
-                                     TextColor="{toolkit:AppThemeResource Icon}"
+                                     TextColor="{toolkit:AppThemeResource OnPrimary}"
                                      VerticalOptions="Center" />
                         <Label Grid.Column="1"
                        Text="No tienes créditos de captura disponibles."

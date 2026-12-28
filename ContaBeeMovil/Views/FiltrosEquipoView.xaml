@@ -103,7 +103,7 @@
                     </Border.GestureRecognizers>
                     <Label Text="{x:Static f:FluentUI.search_20_regular}" FontFamily="FluentUI"
                                  FontSize="20"
-                                 TextColor="{toolkit:AppThemeResource Icon}"
+                                 TextColor="{toolkit:AppThemeResource OnPrimary}"
                                  HorizontalOptions="Center"
                                  VerticalOptions="Center" />
                 </Border>
