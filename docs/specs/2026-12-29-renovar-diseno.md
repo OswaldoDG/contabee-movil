@@ -1,6 +1,6 @@
 # Renovar la imagen de la app (etapa B)
 
-**Estado:** aprobado el 2026-12-29. Etapa 1 lista.
+**Estado:** aprobado el 2026-12-29. Etapas 1 y 2 listas.
 
 ## Objetivo
 

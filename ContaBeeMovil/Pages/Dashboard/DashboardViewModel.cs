@@ -93,29 +93,27 @@ public class DashboardViewModel : INotifyPropertyChanged
     #region Properties
 
     public string MesAnioTexto =>
-        new DateTime(_anio, _mes, 1).ToString("MMMM yyyy",
-            new System.Globalization.CultureInfo("es-MX"));
-
-    public string MesNombreTexto =>
-        new DateTime(_anio, _mes, 1).ToString("MMMM",
-            new System.Globalization.CultureInfo("es-MX"));
-
-    public int UltimoDiaMes =>
-        DateTime.DaysInMonth(_anio, _mes);
+        UIHelpers.ToPascalCase(new DateTime(_anio, _mes, 1).ToString("MMMM yyyy",
+            new System.Globalization.CultureInfo("es-MX")));
 
     public double MaximoEjeX =>
         (double)DateTime.DaysInMonth(_anio, _mes);
 
-    public double MaximoEjeY =>
+    /// <summary>La gráfica lleva siempre 5 líneas, sin importar cuántas facturas haya en un día.</summary>
+    public double IntervaloEjeY =>
         _datosGrafica.Count > 0
-            ? Math.Max(5, (double)_datosGrafica.Max(d => Math.Max(d.Emitidas, d.Solicitadas)))
-            : 5;
+            ? Math.Max(1, Math.Ceiling(_datosGrafica.Max(d => Math.Max(d.Emitidas, d.Solicitadas)) / 5.0))
+            : 1;
+
+    public double MaximoEjeY => IntervaloEjeY * 5;
 
     public double TotalFacturado
     {
         get => _totalFacturado;
-        set { _totalFacturado = value; OnPropertyChanged(); }
+        set { _totalFacturado = value; OnPropertyChanged(); OnPropertyChanged(nameof(TotalEsLargo)); }
     }
+
+    public bool TotalEsLargo => _totalFacturado >= 1_000_000;
 
     public int CreditosRestantes
     {
@@ -277,8 +275,6 @@ public class DashboardViewModel : INotifyPropertyChanged
         _mes = DateTime.Now.Month;
         _anio = DateTime.Now.Year;
         OnPropertyChanged(nameof(MesAnioTexto));
-        OnPropertyChanged(nameof(MesNombreTexto));
-        OnPropertyChanged(nameof(UltimoDiaMes));
         OnPropertyChanged(nameof(MaximoEjeX));
         ((Command)MesSiguienteCommand).ChangeCanExecute();
         await CargarEstadisticasAsync(forzarActualizacion: true);
@@ -290,8 +286,6 @@ public class DashboardViewModel : INotifyPropertyChanged
         _mes = fecha.Month;
         _anio = fecha.Year;
         OnPropertyChanged(nameof(MesAnioTexto));
-        OnPropertyChanged(nameof(MesNombreTexto));
-        OnPropertyChanged(nameof(UltimoDiaMes));
         OnPropertyChanged(nameof(MaximoEjeX));
         ((Command)MesSiguienteCommand).ChangeCanExecute();
         await CargarEstadisticasAsync();
@@ -437,6 +431,7 @@ public class DashboardViewModel : INotifyPropertyChanged
         Declinadas        = r.Declinadas;
         Pendientes        = r.Pendientes;
         DatosGrafica      = BuildChartData(r.EmitidasDia, r.SolicitadasDia);
+        OnPropertyChanged(nameof(IntervaloEjeY));
         OnPropertyChanged(nameof(MaximoEjeY));
     }
 

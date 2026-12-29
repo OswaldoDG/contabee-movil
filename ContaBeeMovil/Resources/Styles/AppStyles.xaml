@@ -95,6 +95,12 @@
         <Setter Property="FontAttributes" Value="{OnPlatform Default=None, Android=Bold}" />
     </Style>
 
+    <!-- Solo para el total de Inicio -->
+    <Style x:Key="Cifra" TargetType="Label" BasedOn="{StaticResource Title1}">
+        <Setter Property="FontSize" Value="38" />
+        <Setter Property="LineHeight" Value="1.1" />
+    </Style>
+
     <!-- ========================================= -->
     <!-- ÍCONOS: los tamaños en que FluentUI los dibuja -->
     <!-- ========================================= -->
@@ -358,6 +364,20 @@
         <Setter Property="Background" Value="{toolkit:AppThemeResource CardBackground}"/>
         <Setter Property="StrokeThickness" Value="0"/>
         <Setter Property="Padding" Value="16"/>
+    </Style>
+
+    <!-- Cifra con su nombre dentro de una tarjeta, y la línea que la separa de la siguiente.
+         Es un Border para que la animación de créditos le pueda dibujar el contorno. -->
+    <Style x:Key="CeldaDato" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 12"/>
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="Padding" Value="8,4"/>
+    </Style>
+    <Style x:Key="SeparadorDatos" TargetType="BoxView">
+        <Setter Property="Color" Value="{toolkit:AppThemeResource Alternate}"/>
+        <Setter Property="WidthRequest" Value="1"/>
+        <Setter Property="Margin" Value="0,4"/>
+        <Setter Property="VerticalOptions" Value="Fill"/>
     </Style>
 
     <!-- Columna a la derecha de una tarjeta de lista (archivos, montos) -->

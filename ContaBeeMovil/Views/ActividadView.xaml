@@ -18,250 +18,268 @@
                      IsVisible="{Binding MostrarContenido}"
                      Background="{toolkit:AppThemeResource Background}">
             <ScrollView x:Name="MainScroll" VerticalScrollBarVisibility="Never">
-                <!-- Mide lo mismo que la pantalla: la gráfica toma el alto que sobra. El margen va aquí
-                     dentro para que las sombras no se corten. -->
-                <Grid RowDefinitions="Auto,Auto,Auto,Auto,*"
-                      RowSpacing="8"
-                      Padding="16,8"
-                      HeightRequest="{Binding Source={x:Reference MainScroll}, Path=Height}">
-
-                    <Border IsVisible="{Binding SinActividad}"
-                            Style="{StaticResource ElevatedCard}"
-                            Padding="12,8">
-                        <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
-                            <Label Text="{x:Static f:FluentUI.info_20_regular}"
-                                   Style="{StaticResource Icono20}"
-                                   TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                            <Label Text="Aún no tienes actividad registrada"
-                                   Style="{StaticResource Caption1}"
-                                   TextColor="{toolkit:AppThemeResource SecondaryText}"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                    </Border>
-
-                    <!-- Créditos disponibles. ResaltarCreditosAsync usa estos nombres para animarlos. -->
-                    <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                        <VerticalStackLayout Spacing="4">
-                            <Border x:Name="BorderCaptura"
-                                    Style="{StaticResource ElevatedCard}"
-                                    Padding="0">
-                                <Grid RowDefinitions="4,*">
-                                    <BoxView Color="{toolkit:AppThemeResource Captura}" />
-                                    <Label x:Name="LabelCaptura"
-                                           Grid.Row="1"
-                                           Text="{Binding CreditosCapturaDisponibles}"
-                                           Style="{StaticResource Title2}"
-                                           Padding="0,8"
-                                           HorizontalOptions="Center" />
-                                </Grid>
-                            </Border>
-                            <Label Text="Captura"
-                                   Style="{StaticResource Caption2}"
-                                   TextColor="{toolkit:AppThemeResource StatLabel}"
-                                   HorizontalOptions="Center" />
-                        </VerticalStackLayout>
-
-                        <!-- "+N" de la animación de compra -->
-                        <Label x:Name="BadgeCaptura"
-                               Style="{StaticResource Title2}"
-                               TextColor="{toolkit:AppThemeResource Success}"
-                               IsVisible="False"
-                               InputTransparent="True"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Start"
-                               ZIndex="10" />
-
-                        <VerticalStackLayout Grid.Column="1" Spacing="4">
-                            <Border x:Name="BorderAuto"
-                                    Style="{StaticResource ElevatedCard}"
-                                    Padding="0">
-                                <Grid RowDefinitions="4,*">
-                                    <BoxView Color="{toolkit:AppThemeResource AutoMarca}" />
-                                    <Label x:Name="LabelAuto"
-                                           Grid.Row="1"
-                                           Text="{Binding CreditosAutoDisponibles}"
-                                           Style="{StaticResource Title2}"
-                                           Padding="0,8"
-                                           HorizontalOptions="Center" />
-                                </Grid>
-                            </Border>
-                            <Label Text="Autoservicio"
-                                   Style="{StaticResource Caption2}"
-                                   TextColor="{toolkit:AppThemeResource StatLabel}"
-                                   HorizontalOptions="Center" />
-                        </VerticalStackLayout>
-
-                        <!-- "+N" de la animación de compra -->
-                        <Label x:Name="BadgeAuto" Grid.Column="1"
-                               Style="{StaticResource Title2}"
-                               TextColor="{toolkit:AppThemeResource Success}"
-                               IsVisible="False"
-                               InputTransparent="True"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Start"
-                               ZIndex="10" />
-
-                        <VerticalStackLayout Grid.Column="2" Spacing="4">
-                            <Border x:Name="BorderColab"
-                                    Style="{StaticResource ElevatedCard}"
-                                    Padding="0">
-                                <Grid RowDefinitions="4,*">
-                                    <BoxView Color="{toolkit:AppThemeResource ColabMarca}" />
-                                    <Label x:Name="LabelColab"
-                                           Grid.Row="1"
-                                           Text="{Binding CreditosColabDisponibles}"
-                                           Style="{StaticResource Title2}"
-                                           Padding="0,8"
-                                           HorizontalOptions="Center" />
-                                </Grid>
-                            </Border>
-                            <Label Text="Colaboración"
-                                   Style="{StaticResource Caption2}"
-                                   TextColor="{toolkit:AppThemeResource StatLabel}"
-                                   HorizontalOptions="Center" />
-                        </VerticalStackLayout>
-
-                        <!-- "+N" de la animación de compra -->
-                        <Label x:Name="BadgeColab" Grid.Column="2"
-                               Style="{StaticResource Title2}"
-                               TextColor="{toolkit:AppThemeResource Success}"
-                               IsVisible="False"
-                               InputTransparent="True"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Start"
-                               ZIndex="10" />
-                    </Grid>
+                <!-- La gráfica toma el alto que sobra; AjustarAlto le asegura un mínimo en pantallas chicas -->
+                <Grid x:Name="Contenido"
+                      RowDefinitions="Auto,Auto,*"
+                      RowSpacing="12"
+                      Padding="16,4,16,8">
 
                     <!-- Total facturado -->
-                    <Border Grid.Row="2"
-                            BackgroundColor="{toolkit:AppThemeResource Primary}"
-                            Padding="16,8">
-                        <Label Text="{Binding TotalFacturado, StringFormat='$ {0:N2}'}"
-                               Style="{StaticResource Title2}"
-                               TextColor="{toolkit:AppThemeResource OnPrimary}"
-                               HorizontalOptions="Center" />
+                    <Border x:Name="TarjetaTotal"
+                            Style="{StaticResource ElevatedCard}"
+                            Padding="8,16,8,12">
+                        <VerticalStackLayout>
+                            <Label Text="Total facturado"
+                                   Style="{StaticResource Caption1}"
+                                   TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                   Margin="8,0" />
+                            <Label Text="{Binding TotalFacturado, StringFormat='${0:N2}'}"
+                                   Style="{StaticResource Cifra}"
+                                   Margin="8,0,8,8">
+                                <Label.Triggers>
+                                    <!-- Con siete cifras o más ya no cabe en un renglón -->
+                                    <DataTrigger TargetType="Label" Binding="{Binding TotalEsLargo}" Value="True">
+                                        <Setter Property="Style" Value="{StaticResource Title1}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Grid ColumnDefinitions="*,1,*,1,*">
+                                <Border Style="{StaticResource CeldaDato}">
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding Emitidas}" Style="{StaticResource Title3}" />
+                                        <Label Text="Emitidas"
+                                               Style="{StaticResource Caption1}"
+                                               TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                               LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <BoxView Grid.Column="1" Style="{StaticResource SeparadorDatos}" />
+                                <Border Grid.Column="2" Style="{StaticResource CeldaDato}">
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding Declinadas}" Style="{StaticResource Title3}" />
+                                        <Label Text="Fallidas"
+                                               Style="{StaticResource Caption1}"
+                                               TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                               LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <BoxView Grid.Column="3" Style="{StaticResource SeparadorDatos}" />
+                                <Border Grid.Column="4" Style="{StaticResource CeldaDato}">
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding Pendientes}" Style="{StaticResource Title3}" />
+                                        <Label Text="Pendientes"
+                                               Style="{StaticResource Caption1}"
+                                               TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                               LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </Grid>
+                        </VerticalStackLayout>
                     </Border>
 
-                    <Grid Grid.Row="3" ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                    <!-- Créditos disponibles. ResaltarCreditosAsync usa estos nombres para animarlos;
+                         los Badge son el "+N" de la animación de compra. -->
+                    <Border x:Name="TarjetaCreditos"
+                            Grid.Row="1"
+                            Style="{StaticResource ElevatedCard}"
+                            Padding="8,16,8,12">
                         <VerticalStackLayout Spacing="4">
-                            <Border BackgroundColor="{toolkit:AppThemeResource DarkSurface}" Padding="8">
-                                <Label Text="{Binding Emitidas}"
+                            <Label Text="Créditos"
+                                   Style="{StaticResource Body2Strong}"
+                                   Margin="8,0" />
+                            <Grid ColumnDefinitions="*,1,*,1,*">
+                                <Border x:Name="BorderCaptura" Style="{StaticResource CeldaDato}">
+                                    <VerticalStackLayout>
+                                        <HorizontalStackLayout Spacing="8">
+                                            <Ellipse Fill="{toolkit:AppThemeResource Captura}"
+                                                     StrokeThickness="0"
+                                                     WidthRequest="10"
+                                                     HeightRequest="10"
+                                                     VerticalOptions="Center" />
+                                            <Label x:Name="LabelCaptura"
+                                                   Text="{Binding CreditosCapturaDisponibles}"
+                                                   Style="{StaticResource Title3}" />
+                                        </HorizontalStackLayout>
+                                        <Label Text="Captura"
+                                               Style="{StaticResource Caption1}"
+                                               TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                               LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Label x:Name="BadgeCaptura"
                                        Style="{StaticResource Title2}"
-                                       TextColor="White"
-                                       HorizontalOptions="Center" />
-                            </Border>
-                            <Label Text="Emitidas"
-                                   Style="{StaticResource Caption2}"
-                                   TextColor="{toolkit:AppThemeResource StatLabel}"
-                                   HorizontalOptions="Center" />
-                        </VerticalStackLayout>
-
-                        <VerticalStackLayout Grid.Column="1" Spacing="4">
-                            <Border BackgroundColor="{toolkit:AppThemeResource DarkSurface}" Padding="8">
-                                <Label Text="{Binding Declinadas}"
+                                       TextColor="{toolkit:AppThemeResource Success}"
+                                       IsVisible="False"
+                                       InputTransparent="True"
+                                       Margin="24,0,0,0"
+                                       HorizontalOptions="Start"
+                                       VerticalOptions="Start"
+                                       ZIndex="10" />
+                                <BoxView Grid.Column="1" Style="{StaticResource SeparadorDatos}" />
+                                <Border x:Name="BorderAuto" Grid.Column="2" Style="{StaticResource CeldaDato}">
+                                    <VerticalStackLayout>
+                                        <HorizontalStackLayout Spacing="8">
+                                            <Ellipse Fill="{toolkit:AppThemeResource AutoMarca}"
+                                                     StrokeThickness="0"
+                                                     WidthRequest="10"
+                                                     HeightRequest="10"
+                                                     VerticalOptions="Center" />
+                                            <Label x:Name="LabelAuto"
+                                                   Text="{Binding CreditosAutoDisponibles}"
+                                                   Style="{StaticResource Title3}" />
+                                        </HorizontalStackLayout>
+                                        <Label Text="Autoservicio"
+                                               Style="{StaticResource Caption1}"
+                                               TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                               LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Label x:Name="BadgeAuto"
+                                       Grid.Column="2"
                                        Style="{StaticResource Title2}"
-                                       TextColor="White"
-                                       HorizontalOptions="Center" />
-                            </Border>
-                            <Label Text="Fallidas"
-                                   Style="{StaticResource Caption2}"
-                                   TextColor="{toolkit:AppThemeResource StatLabel}"
-                                   HorizontalOptions="Center" />
-                        </VerticalStackLayout>
-
-                        <VerticalStackLayout Grid.Column="2" Spacing="4">
-                            <Border BackgroundColor="{toolkit:AppThemeResource DarkSurface}" Padding="8">
-                                <Label Text="{Binding Pendientes}"
+                                       TextColor="{toolkit:AppThemeResource Success}"
+                                       IsVisible="False"
+                                       InputTransparent="True"
+                                       Margin="24,0,0,0"
+                                       HorizontalOptions="Start"
+                                       VerticalOptions="Start"
+                                       ZIndex="10" />
+                                <BoxView Grid.Column="3" Style="{StaticResource SeparadorDatos}" />
+                                <Border x:Name="BorderColab" Grid.Column="4" Style="{StaticResource CeldaDato}">
+                                    <VerticalStackLayout>
+                                        <HorizontalStackLayout Spacing="8">
+                                            <Ellipse Fill="{toolkit:AppThemeResource ColabMarca}"
+                                                     StrokeThickness="0"
+                                                     WidthRequest="10"
+                                                     HeightRequest="10"
+                                                     VerticalOptions="Center" />
+                                            <Label x:Name="LabelColab"
+                                                   Text="{Binding CreditosColabDisponibles}"
+                                                   Style="{StaticResource Title3}" />
+                                        </HorizontalStackLayout>
+                                        <Label Text="Colaboración"
+                                               Style="{StaticResource Caption1}"
+                                               TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                               LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Label x:Name="BadgeColab"
+                                       Grid.Column="4"
                                        Style="{StaticResource Title2}"
-                                       TextColor="White"
-                                       HorizontalOptions="Center" />
-                            </Border>
-                            <Label Text="Pendientes"
-                                   Style="{StaticResource Caption2}"
-                                   TextColor="{toolkit:AppThemeResource StatLabel}"
-                                   HorizontalOptions="Center" />
+                                       TextColor="{toolkit:AppThemeResource Success}"
+                                       IsVisible="False"
+                                       InputTransparent="True"
+                                       Margin="24,0,0,0"
+                                       HorizontalOptions="Start"
+                                       VerticalOptions="Start"
+                                       ZIndex="10" />
+                            </Grid>
                         </VerticalStackLayout>
-                    </Grid>
+                    </Border>
 
-                    <Grid Grid.Row="4"
-                          IsVisible="{Binding SinActividad, Converter={toolkit:InvertedBoolConverter}}"
-                          RowDefinitions="Auto,Auto,*"
-                          RowSpacing="4"
-                          Margin="0,8,0,0">
+                    <Border Grid.Row="2" Style="{StaticResource ElevatedCard}">
+                        <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" RowSpacing="8">
 
-                        <Label Text="{Binding MesNombreTexto, StringFormat='Actividad {0}'}"
-                               Style="{StaticResource Body2Strong}"
-                               HorizontalOptions="Center" />
+                            <Label Text="Actividad" Style="{StaticResource Body2Strong}" VerticalOptions="Center" />
 
-                        <HorizontalStackLayout Grid.Row="1"
-                                               HorizontalOptions="Center"
-                                               Spacing="16">
-                            <HorizontalStackLayout Spacing="4">
-                                <Ellipse Fill="{toolkit:AppThemeResource Primary}"
-                                         StrokeThickness="0"
-                                         WidthRequest="10"
-                                         HeightRequest="10"
-                                         VerticalOptions="Center" />
-                                <Label Text="Emitidos"
-                                       Style="{StaticResource Caption2}"
-                                       TextColor="{toolkit:AppThemeResource SecondaryText}"
-                                       VerticalOptions="Center" />
+                            <HorizontalStackLayout Grid.Column="1"
+                                                   Spacing="12"
+                                                   IsVisible="{Binding SinActividad, Converter={toolkit:InvertedBoolConverter}}">
+                                <HorizontalStackLayout Spacing="4">
+                                    <Ellipse Fill="{toolkit:AppThemeResource Primary}"
+                                             StrokeThickness="0"
+                                             WidthRequest="10"
+                                             HeightRequest="10"
+                                             VerticalOptions="Center" />
+                                    <Label Text="Emitidos"
+                                           Style="{StaticResource Caption2}"
+                                           TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="4">
+                                    <Ellipse Fill="{toolkit:AppThemeResource GraficaSolicitados}"
+                                             StrokeThickness="0"
+                                             WidthRequest="10"
+                                             HeightRequest="10"
+                                             VerticalOptions="Center" />
+                                    <Label Text="Solicitados"
+                                           Style="{StaticResource Caption2}"
+                                           TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
                             </HorizontalStackLayout>
-                            <HorizontalStackLayout Spacing="4">
-                                <Ellipse Fill="{toolkit:AppThemeResource GraficaSolicitados}"
-                                         StrokeThickness="0"
-                                         WidthRequest="10"
-                                         HeightRequest="10"
-                                         VerticalOptions="Center" />
-                                <Label Text="Solicitados"
-                                       Style="{StaticResource Caption2}"
-                                       TextColor="{toolkit:AppThemeResource SecondaryText}"
-                                       VerticalOptions="Center" />
-                            </HorizontalStackLayout>
-                        </HorizontalStackLayout>
 
-                        <chart:SfCartesianChart Grid.Row="2" BackgroundColor="Transparent">
-                            <chart:SfCartesianChart.XAxes>
-                                <chart:NumericalAxis Minimum="1"
-                                                     Maximum="{Binding MaximoEjeX}"
-                                                     Interval="5"
-                                                     ShowMajorGridLines="False"
-                                                     EdgeLabelsDrawingMode="Center">
+                            <Label Grid.Row="1"
+                                   Grid.ColumnSpan="2"
+                                   Text="Aún no tienes actividad registrada"
+                                   Style="{StaticResource Caption1}"
+                                   TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                   HorizontalOptions="Center"
+                                   HorizontalTextAlignment="Center"
+                                   VerticalOptions="Center"
+                                   IsVisible="{Binding SinActividad}" />
+
+                            <chart:SfCartesianChart Grid.Row="1"
+                                                    Grid.ColumnSpan="2"
+                                                    IsVisible="{Binding SinActividad, Converter={toolkit:InvertedBoolConverter}}"
+                                                    BackgroundColor="Transparent">
+                                <chart:SfCartesianChart.XAxes>
+                                    <chart:NumericalAxis Minimum="1"
+                                                         Maximum="{Binding MaximoEjeX}"
+                                                         Interval="5"
+                                                         ShowMajorGridLines="False"
+                                                         EdgeLabelsDrawingMode="Shift">
+                                        <chart:NumericalAxis.AxisLineStyle>
+                                        <chart:ChartLineStyle Stroke="{toolkit:AppThemeResource Alternate}" StrokeWidth="1" />
+                                    </chart:NumericalAxis.AxisLineStyle>
+                                    <chart:NumericalAxis.MajorTickStyle>
+                                        <chart:ChartAxisTickStyle TickSize="0" />
+                                    </chart:NumericalAxis.MajorTickStyle>
                                     <chart:NumericalAxis.LabelStyle>
-                                        <chart:ChartAxisLabelStyle FontSize="{StaticResource LetraGrafica}"
-                                                                   TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                                    </chart:NumericalAxis.LabelStyle>
-                                </chart:NumericalAxis>
-                            </chart:SfCartesianChart.XAxes>
-                            <chart:SfCartesianChart.YAxes>
-                                <chart:NumericalAxis Minimum="0"
-                                                     Maximum="{Binding MaximoEjeY}"
-                                                     Interval="1"
-                                                     ShowMajorGridLines="True">
+                                            <chart:ChartAxisLabelStyle FontSize="{StaticResource LetraGrafica}"
+                                                                       TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                                        </chart:NumericalAxis.LabelStyle>
+                                    </chart:NumericalAxis>
+                                </chart:SfCartesianChart.XAxes>
+                                <chart:SfCartesianChart.YAxes>
+                                    <chart:NumericalAxis Minimum="0"
+                                                         Maximum="{Binding MaximoEjeY}"
+                                                         Interval="{Binding IntervaloEjeY}"
+                                                         ShowMajorGridLines="True">
+                                        <chart:NumericalAxis.AxisLineStyle>
+                                        <chart:ChartLineStyle Stroke="{toolkit:AppThemeResource Alternate}" StrokeWidth="1" />
+                                    </chart:NumericalAxis.AxisLineStyle>
+                                    <chart:NumericalAxis.MajorGridLineStyle>
+                                        <chart:ChartLineStyle Stroke="{toolkit:AppThemeResource Alternate}" StrokeWidth="1" />
+                                    </chart:NumericalAxis.MajorGridLineStyle>
+                                    <chart:NumericalAxis.MajorTickStyle>
+                                        <chart:ChartAxisTickStyle TickSize="0" />
+                                    </chart:NumericalAxis.MajorTickStyle>
                                     <chart:NumericalAxis.LabelStyle>
-                                        <chart:ChartAxisLabelStyle FontSize="{StaticResource LetraGrafica}"
-                                                                   TextColor="{toolkit:AppThemeResource SecondaryText}"
-                                                                   LabelFormat="0" />
-                                    </chart:NumericalAxis.LabelStyle>
-                                </chart:NumericalAxis>
-                            </chart:SfCartesianChart.YAxes>
+                                            <chart:ChartAxisLabelStyle FontSize="{StaticResource LetraGrafica}"
+                                                                       TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                                                       LabelFormat="0" />
+                                        </chart:NumericalAxis.LabelStyle>
+                                    </chart:NumericalAxis>
+                                </chart:SfCartesianChart.YAxes>
 
-                            <chart:ColumnSeries ItemsSource="{Binding DatosGrafica}"
-                                                XBindingPath="Dia"
-                                                YBindingPath="Emitidas"
-                                                Fill="{toolkit:AppThemeResource Primary}"
-                                                Width="0.4"
-                                                Spacing="0.1" />
+                                <chart:ColumnSeries ItemsSource="{Binding DatosGrafica}"
+                                                    XBindingPath="Dia"
+                                                    YBindingPath="Emitidas"
+                                                    Fill="{toolkit:AppThemeResource Primary}"
+                                                    Width="0.4"
+                                                    Spacing="0.1" />
 
-                            <chart:ColumnSeries ItemsSource="{Binding DatosGrafica}"
-                                                XBindingPath="Dia"
-                                                YBindingPath="Solicitadas"
-                                                Fill="{toolkit:AppThemeResource GraficaSolicitados}"
-                                                Width="0.4"
-                                                Spacing="0.1" />
-                        </chart:SfCartesianChart>
+                                <chart:ColumnSeries ItemsSource="{Binding DatosGrafica}"
+                                                    XBindingPath="Dia"
+                                                    YBindingPath="Solicitadas"
+                                                    Fill="{toolkit:AppThemeResource GraficaSolicitados}"
+                                                    Width="0.4"
+                                                    Spacing="0.1" />
+                            </chart:SfCartesianChart>
 
-                    </Grid>
+                        </Grid>
+                    </Border>
 
                 </Grid>
             </ScrollView>

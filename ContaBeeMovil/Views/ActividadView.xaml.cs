@@ -12,6 +12,10 @@ public partial class ActividadView : ContentView
     {
         InitializeComponent();
 
+        MainScroll.SizeChanged      += (_, _) => AjustarAlto();
+        TarjetaTotal.SizeChanged    += (_, _) => AjustarAlto();
+        TarjetaCreditos.SizeChanged += (_, _) => AjustarAlto();
+
         PullRefresh.HandlerChanged += (_, _) => AplicarColorRefresh();
 
         if (Application.Current != null)
@@ -19,6 +23,22 @@ public partial class ActividadView : ContentView
             Application.Current.RequestedThemeChanged += (_, _) =>
                 MainThread.BeginInvokeOnMainThread(AplicarColorRefresh);
         }
+    }
+
+    private const double AltoMinimoActividad = 240;
+
+    /// <summary>
+    /// El contenido mide lo mismo que la pantalla y la gráfica toma lo que sobra. Si sobra muy
+    /// poco (pantalla chica, letra grande), crece y la pantalla se desplaza.
+    /// </summary>
+    private void AjustarAlto()
+    {
+        if (MainScroll.Height <= 0) return;
+
+        var minimo = Contenido.Padding.VerticalThickness + 2 * Contenido.RowSpacing
+                     + TarjetaTotal.Height + TarjetaCreditos.Height + AltoMinimoActividad;
+        // Fuera del acomodo en curso: Android ignora un cambio de medida hecho a la mitad.
+        Dispatcher.Dispatch(() => Contenido.HeightRequest = Math.Max(MainScroll.Height, minimo));
     }
 
     public void ResaltarCreditos(params CreditoGanado[] creditos)
