@@ -23,6 +23,7 @@ public class ServicioSesion : IServicioSesion
     private const string CLAVE_EMAIL = "CredencialEmail";
     private const string CLAVE_EXPIRACION = "TokenExpiracion";
     private const string CLAVE_TOKEN_LOGINLESS = "TokenLoginLess";
+    private const string CLAVE_TARJETAS_LOGINLESS = "TarjetasLoginLess";
     // Espejo síncrono (Preferences) de la presencia del token loginless en
     // SecureStorage. Permite decidir la pantalla inicial en App.CreateWindow —que es
     // síncrono— sin tener que leer SecureStorage de forma asíncrona. Mismo patrón que
@@ -109,14 +110,8 @@ public class ServicioSesion : IServicioSesion
         // Para un usuario loginless conservamos el token: la asociación pudo haber
         // sido solo DESACTIVADA (reversible) y el token sigue siendo válido tras
         // reactivar, así que lo necesitamos para reanudar la sesión automáticamente.
-        if (!conservarLoginLess)
-        {
-            SecureStorage.Remove(CLAVE_TOKEN_LOGINLESS);
-            Preferences.Set(CLAVE_TIENE_TOKEN_LOGINLESS, false);
-            _appState.EsLoginLess = false;
-        }
         Preferences.Set("TieneSesion", false);
-        return Task.CompletedTask;
+        return conservarLoginLess ? Task.CompletedTask : LimpiaTokenLoginLessAsync();
     }
 
     public async Task GuardaEmailAsync(string email)
@@ -318,12 +313,19 @@ public class ServicioSesion : IServicioSesion
         }
     }
 
+    // El usuario sin contraseña no tiene correo guardado, o queda el de la cuenta anterior del
+    // dispositivo: su copia va aparte y se borra junto con su token.
+    private async Task<string?> ClaveTarjetasAsync()
+    {
+        if (!string.IsNullOrEmpty(await LeeTokenLoginLessAsync())) return CLAVE_TARJETAS_LOGINLESS;
+
+        var email = await LeeEmailAsync();
+        return string.IsNullOrEmpty(email) ? null : $"CLAVE_{email.Split('@')[0]}";
+    }
+
     public async Task GetTarjetasAsync()
     {
-        var email = await LeeEmailAsync();
-        if (string.IsNullOrEmpty(email)) return;
-
-        var clave = $"CLAVE_{email.Split('@')[0]}";
+        if (await ClaveTarjetasAsync() is not { } clave) return;
 
         // Caché primero: tras un arranque en frío (MIUI mata la app seguido) AppState está
         // vacío; se pinta la copia local al instante y el servidor la actualiza al responder.
@@ -395,10 +397,7 @@ public class ServicioSesion : IServicioSesion
 
     public async Task GuardarTarjetasAsync(List<TarjetaModel> tarjetas)
     {
-        var email = await LeeEmailAsync();
-        if (string.IsNullOrEmpty(email)) return;
-
-        var clave = $"CLAVE_{email.Split('@')[0]}";
+        if (await ClaveTarjetasAsync() is not { } clave) return;
 
         var respuesta = await _servicioCrm.GuardarMisTarjetasUsuario(tarjetas.Select(ToDto).ToList());
         if (respuesta.Ok)
@@ -700,6 +699,7 @@ public class ServicioSesion : IServicioSesion
 
     public Task GuardaTokenLoginLessAsync(string token)
     {
+        SecureStorage.Remove(CLAVE_TARJETAS_LOGINLESS); // el token nuevo puede ser de otro usuario
         Preferences.Set(CLAVE_TIENE_TOKEN_LOGINLESS, true);
         return GuardaContenidoClave(CLAVE_TOKEN_LOGINLESS, token);
     }
@@ -712,6 +712,7 @@ public class ServicioSesion : IServicioSesion
     public Task LimpiaTokenLoginLessAsync()
     {
         SecureStorage.Remove(CLAVE_TOKEN_LOGINLESS);
+        SecureStorage.Remove(CLAVE_TARJETAS_LOGINLESS);
         Preferences.Set(CLAVE_TIENE_TOKEN_LOGINLESS, false);
         _appState.EsLoginLess = false;
         return Task.CompletedTask;
@@ -723,12 +724,8 @@ public class ServicioSesion : IServicioSesion
         FiltrosComprobacionesView.LimpiarEstadoPersistido();
 
         // Borrar tarjetas del usuario del SecureStorage
-        var email = await LeeEmailAsync();
-        if (!string.IsNullOrEmpty(email))
-        {
-            var usuario = email.Split('@')[0];
-            _almacenamiento.EliminarSeguro($"CLAVE_{usuario}");
-        }
+        if (await ClaveTarjetasAsync() is { } clave)
+            _almacenamiento.EliminarSeguro(clave);
 
         // Borrar email del SecureStorage
         await LimpiaEmailAsync();
