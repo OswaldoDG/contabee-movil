@@ -1,3 +1,4 @@
+using CommunityToolkit.Maui.Extensions;
 using Contabee.Api.Transcript;
 using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services;
@@ -11,22 +12,6 @@ namespace ContaBeeMovil.Views;
 
 public partial class FiltrosFacturasView : ContentView
 {
-    private static readonly List<string> _meses =
-    [
-        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-    ];
-
-    private static readonly Dictionary<string, string> _mesesAbreviados = new()
-    {
-        ["Febrero"]    = "Feb",
-        ["Agosto"]     = "Ago",
-        ["Septiembre"] = "Sep",
-        ["Octubre"]    = "Oct",
-        ["Noviembre"]  = "Nov",
-        ["Diciembre"]  = "Dic"
-    };
-
     private static readonly List<string> _estados =
         ["Todos", "Nuevos", "En Proceso", "Reprogramados", "Finalizados", "Error"];
 
@@ -39,7 +24,7 @@ public partial class FiltrosFacturasView : ContentView
         ["Error"]        = nameof(EstadoFactura.FinalizadoError),
     };
 
-    private static readonly List<string> _envios =
+    internal static readonly List<string> Envios =
         ["Todos", "Foto", "Email"];
 
     private static readonly Dictionary<string, string> _envioEnum = new()
@@ -48,7 +33,7 @@ public partial class FiltrosFacturasView : ContentView
         ["Email"] = nameof(FuenteCaptura.Email),
     };
 
-    private static readonly List<string> _tipos =
+    internal static readonly List<string> Tipos =
         ["Todos", "Captura individual", "Comprobación", "Devolución"];
 
     private static readonly Dictionary<string, string> _tipoEnum = new()
@@ -58,15 +43,21 @@ public partial class FiltrosFacturasView : ContentView
         ["Devolución"]         = nameof(TipoProcesoCaptura.Devolucion),
     };
 
-    private static readonly List<string> _camposOrden =
-        ["Creacion", "Monto",];
+    // Cada campo va seguido de sus dos sentidos: el índice es campo * 2 + (ascendente ? 1 : 0),
+    // y los dos datos se guardan por separado, como antes de que fueran una sola lista.
+    private static readonly List<string> _ordenes =
+        ["Más recientes", "Más antiguas", "Monto mayor", "Monto menor"];
+
+    private static readonly string[] _camposOrden = ["FechaCreacion", "Total"];
 
     private readonly List<string> _creadoresIds = [];
+    private List<DateTime> _meses = [];
     private string? _emailSesion;
 
-    private bool _expandido = true;
-    private bool _ordenAscendente = false;
-    private bool _restaurando;
+    // Los que se eligen en FiltrosFacturasPopup
+    private int _envio;
+    private int _tipo;
+    private string _rfc = string.Empty;
 
     private const string PrefsKeyFiltros = "FiltrosFacturas_UltimaConsulta";
 
@@ -82,37 +73,10 @@ public partial class FiltrosFacturasView : ContentView
         set => SetValue(BuscarCommandProperty, value);
     }
 
-    public static readonly BindableProperty PeriodoTextoProperty =
-        BindableProperty.Create(
-            nameof(PeriodoTexto),
-            typeof(string),
-            typeof(FiltrosFacturasView),
-            defaultValue: string.Empty);
-
-    public string PeriodoTexto
-    {
-        get => (string)GetValue(PeriodoTextoProperty);
-        set => SetValue(PeriodoTextoProperty, value);
-    }
-
-    public static readonly BindableProperty PeriodoTextoCompletoProperty =
-        BindableProperty.Create(
-            nameof(PeriodoTextoCompleto),
-            typeof(string),
-            typeof(FiltrosFacturasView),
-            defaultValue: string.Empty);
-
-    public string PeriodoTextoCompleto
-    {
-        get => (string)GetValue(PeriodoTextoCompletoProperty);
-        set => SetValue(PeriodoTextoCompletoProperty, value);
-    }
-
     public FiltrosFacturasView()
     {
         InitializeComponent();
         InicializarSelectores();
-        ActualizarPeriodoTexto();
 
         AppState.Instance.PropertyChanged += (_, e) =>
         {
@@ -133,47 +97,45 @@ public partial class FiltrosFacturasView : ContentView
 
     private void InicializarSelectores()
     {
-        int anioActual = DateTime.Now.Year;
-        var anios = Enumerable.Range(anioActual - 1, 2).Reverse().Select(a => a.ToString()).ToList();
-
-        SelectorAnio.Elementos = anios;
-        SelectorAnio.ElementoSeleccionado = anioActual.ToString();
-
-        SelectorMes.Elementos = _meses;
-        SelectorMes.IndiceSeleccionado = DateTime.Now.Month - 1;
+        CargarMeses(DateTime.Now);
 
         SelectorEstado.Elementos = _estados;
         SelectorEstado.IndiceSeleccionado = 0;
 
         CargarCreadores();
 
-        SelectorEnvio.Elementos = _envios;
-        SelectorEnvio.IndiceSeleccionado = 0;
-
-        SelectorTipo.Elementos = _tipos;
-        SelectorTipo.IndiceSeleccionado = 0;
-
-        SelectorOrden.Elementos = _camposOrden;
+        SelectorOrden.Elementos = _ordenes;
         SelectorOrden.IndiceSeleccionado = 0;
 
-        SelectorOrden.IndiceCambiado += (_, _) =>
-        {
-            if (!_restaurando) EjecutarBusqueda(BusquedaActual);
-        };
+        // Solo avisan cuando elige el usuario, no cuando se restaura lo guardado
+        SelectorMes.IndiceCambiado     += (_, _) => EjecutarBusqueda();
+        SelectorEstado.IndiceCambiado  += (_, _) => EjecutarBusqueda();
+        SelectorCreador.IndiceCambiado += (_, _) => EjecutarBusqueda();
+        SelectorOrden.IndiceCambiado   += (_, _) => EjecutarBusqueda();
+    }
+
+    // La lista se rehace cada vez: la app puede seguir abierta cuando cambia el mes.
+    private void CargarMeses(DateTime elegido)
+    {
+        _meses = MesesFiltro.Disponibles(DateTime.Now);
+        SelectorMes.Elementos = _meses.Select(MesesFiltro.Texto).ToList();
+        SelectorMes.IndiceSeleccionado =
+            Math.Max(0, _meses.FindIndex(m => m.Year == elegido.Year && m.Month == elegido.Month));
     }
 
     private void GuardarEstado()
     {
+        var mes = _meses[SelectorMes.IndiceSeleccionado];
         var estado = new FiltrosPersistidos(
-            SelectorAnio.ElementoSeleccionado as string,
-            SelectorMes.IndiceSeleccionado,
+            mes.Year.ToString(),
+            mes.Month - 1,
             SelectorEstado.IndiceSeleccionado,
             SelectorCreador.IndiceSeleccionado,
-            SelectorEnvio.IndiceSeleccionado,
-            SelectorTipo.IndiceSeleccionado,
-            EntryRfc.Text,
-            SelectorOrden.IndiceSeleccionado,
-            _ordenAscendente
+            _envio,
+            _tipo,
+            _rfc,
+            SelectorOrden.IndiceSeleccionado / 2,
+            SelectorOrden.IndiceSeleccionado % 2 == 1
         );
         Preferences.Default.Set(PrefsKeyFiltros, JsonConvert.SerializeObject(estado));
     }
@@ -183,55 +145,24 @@ public partial class FiltrosFacturasView : ContentView
         CargarCreadores();
 
         var json = Preferences.Default.Get(PrefsKeyFiltros, string.Empty);
-        if (string.IsNullOrEmpty(json)) return;
-
-        var estado = JsonConvert.DeserializeObject<FiltrosPersistidos>(json);
-        if (estado is null) return;
-
-        _restaurando = true;
-        try
+        if (string.IsNullOrEmpty(json) || JsonConvert.DeserializeObject<FiltrosPersistidos>(json) is not { } estado)
         {
-            if (estado.Anio is not null)
-                SelectorAnio.ElementoSeleccionado = estado.Anio;
-
-            if (estado.MesIndex >= 0)
-                SelectorMes.IndiceSeleccionado = estado.MesIndex;
-
-            if (estado.EstadoIndex >= 0)
-                SelectorEstado.IndiceSeleccionado = estado.EstadoIndex;
-
-            if (estado.CreadorIndex >= 0
-                && SelectorCreador.Elementos is { Count: > 0 } c
-                && estado.CreadorIndex < c.Count)
-                SelectorCreador.IndiceSeleccionado = estado.CreadorIndex;
-
-            if (estado.EnvioIndex >= 0)
-                SelectorEnvio.IndiceSeleccionado = estado.EnvioIndex;
-
-            if (estado.TipoIndex >= 0)
-                SelectorTipo.IndiceSeleccionado = estado.TipoIndex;
-
-            EntryRfc.Text = estado.Rfc ?? string.Empty;
-
-            if (estado.OrdenIndex >= 0)
-                SelectorOrden.IndiceSeleccionado = estado.OrdenIndex;
-
-            if (_ordenAscendente != estado.OrdenAscendente)
-            {
-                _ordenAscendente = estado.OrdenAscendente;
-                IconOrden.Text = _ordenAscendente
-                    ? FluentUI.arrow_up_20_regular
-                    : FluentUI.arrow_down_20_regular;
-            }
-
-            ActualizarPeriodoTexto();
-            ActualizarIndicadorFiltros();
+            CargarMeses(DateTime.Now);
+            return;
         }
-        finally
-        {
-            _restaurando = false;
-        }
+
+        CargarMeses(MesesFiltro.LeerGuardado(estado.Anio, estado.MesIndex, DateTime.Now));
+        SelectorEstado.IndiceSeleccionado = IndiceValido(estado.EstadoIndex, _estados.Count);
+        SelectorCreador.IndiceSeleccionado = IndiceValido(estado.CreadorIndex, _creadoresIds.Count);
+        SelectorOrden.IndiceSeleccionado =
+            IndiceValido(estado.OrdenIndex * 2 + (estado.OrdenAscendente ? 1 : 0), _ordenes.Count);
+        _envio = IndiceValido(estado.EnvioIndex, Envios.Count);
+        _tipo = IndiceValido(estado.TipoIndex, Tipos.Count);
+        _rfc = estado.Rfc ?? string.Empty;
+        ActualizarBotonFiltros();
     }
+
+    private static int IndiceValido(int indice, int cantidad) => indice >= 0 && indice < cantidad ? indice : 0;
 
     public Busqueda BusquedaActual
     {
@@ -252,146 +183,72 @@ public partial class FiltrosFacturasView : ContentView
             if (cuentaFiscalId.HasValue)
                 filtros.Add(new Filtro { Propiedad = "CuentaFiscalId", Operador = Operador.Igual, Valores = [cuentaFiscalId.Value.ToString()] });
 
-            if (SelectorAnio.ElementoSeleccionado is string anioStr && int.TryParse(anioStr, out int anio) && SelectorMes.IndiceSeleccionado >= 0)
-            {
-                int mes = SelectorMes.IndiceSeleccionado + 1;
-                var (inicio, fin) = RangosFecha.RangoUtcDelMes(anio, mes);
-                filtros.Add(new Filtro { Propiedad = "FechaCreacion", Operador = Operador.Entre, Valores = [inicio, fin] });
-            }
+            var mes = _meses[SelectorMes.IndiceSeleccionado];
+            var (inicio, fin) = RangosFecha.RangoUtcDelMes(mes.Year, mes.Month);
+            filtros.Add(new Filtro { Propiedad = "FechaCreacion", Operador = Operador.Entre, Valores = [inicio, fin] });
 
-            if (SelectorEstado.IndiceSeleccionado > 0 && SelectorEstado.ElementoSeleccionado is string estado
-                && _estadoEnum.TryGetValue(estado, out string? estadoVal))
+            if (_estadoEnum.TryGetValue(_estados[SelectorEstado.IndiceSeleccionado], out string? estadoVal))
                 filtros.Add(new Filtro { Propiedad = "Estado", Operador = Operador.Igual, Valores = [estadoVal] });
 
-            if (SelectorEnvio.IndiceSeleccionado > 0 && SelectorEnvio.ElementoSeleccionado is string envio
-                && _envioEnum.TryGetValue(envio, out string? envioVal))
+            if (_envioEnum.TryGetValue(Envios[_envio], out string? envioVal))
                 filtros.Add(new Filtro { Propiedad = "FuenteCaptura", Operador = Operador.Igual, Valores = [envioVal] });
 
-            if (SelectorTipo.IndiceSeleccionado > 0 && SelectorTipo.ElementoSeleccionado is string tipo
-                && _tipoEnum.TryGetValue(tipo, out string? tipoVal))
+            if (_tipoEnum.TryGetValue(Tipos[_tipo], out string? tipoVal))
                 filtros.Add(new Filtro { Propiedad = "Tipo", Operador = Operador.Igual, Valores = [tipoVal] });
 
-            if (!string.IsNullOrWhiteSpace(EntryRfc.Text))
-                filtros.Add(new Filtro { Propiedad = "RfcEmisor", Operador = Operador.Contiene, Valores = [EntryRfc.Text.Trim()] });
+            if (_rfc.Length > 0)
+                filtros.Add(new Filtro { Propiedad = "RfcEmisor", Operador = Operador.Contiene, Valores = [_rfc] });
 
             return new Busqueda
             {
                 Filtros = filtros,
-                OrdernarDesc = !_ordenAscendente,
-                OrdenarPropiedad = MapearCampoOrden(SelectorOrden.ElementoSeleccionado as string ?? "Creacion"),
+                OrdernarDesc = SelectorOrden.IndiceSeleccionado % 2 == 0,
+                OrdenarPropiedad = _camposOrden[SelectorOrden.IndiceSeleccionado / 2],
                 Paginado = new Paginado { Pagina = 1, TamanoPagina = 10 },
                 Contar = true
             };
         }
     }
 
+    /// <summary>Quita todos los filtros, vuelve al mes actual y busca. El orden elegido se conserva.</summary>
     public void IrARecientes()
     {
-        var filtros = new List<Filtro>();
-
-        var cuentaFiscalId = AppState.Instance.CuentaFiscalActual?.CuentaFiscalId;
-        if (cuentaFiscalId.HasValue)
-            filtros.Add(new Filtro { Propiedad = "CuentaFiscalId", Operador = Operador.Igual, Valores = [cuentaFiscalId.Value.ToString()] });
-
-        var hoy = DateTime.Now;
-        SelectorAnio.ElementoSeleccionado = hoy.Year.ToString();
-        SelectorMes.IndiceSeleccionado = hoy.Month - 1;
-        var (inicio, fin) = RangosFecha.RangoUtcDelMes(hoy.Year, hoy.Month);
-        filtros.Add(new Filtro { Propiedad = "FechaCreacion", Operador = Operador.Entre, Valores = [inicio, fin] });
-
+        CargarMeses(DateTime.Now);
         SelectorEstado.IndiceSeleccionado  = 0;
         SelectorCreador.IndiceSeleccionado = 0;
-        SelectorEnvio.IndiceSeleccionado   = 0;
-        SelectorTipo.IndiceSeleccionado    = 0;
-        EntryRfc.Text                      = string.Empty;
-
-        var busqueda = new Busqueda
-        {
-            Filtros = filtros,
-            OrdernarDesc = !_ordenAscendente,
-            OrdenarPropiedad = MapearCampoOrden(SelectorOrden.ElementoSeleccionado as string ?? "Creacion"),
-            Paginado = new Paginado { Pagina = 1, TamanoPagina = 10 },
-            Contar = true
-        };
-        EjecutarBusqueda(busqueda);
+        _envio = 0;
+        _tipo = 0;
+        _rfc = string.Empty;
+        EjecutarBusqueda();
     }
 
-    private void OnBuscarTapped(object sender, TappedEventArgs e)
+    private void EjecutarBusqueda()
     {
-        EjecutarBusqueda(BusquedaActual);
-    }
-
-    private void EjecutarBusqueda(Busqueda busqueda)
-    {
-        ActualizarPeriodoTexto();
-        ActualizarIndicadorFiltros();
+        ActualizarBotonFiltros();
         GuardarEstado();
+        var busqueda = BusquedaActual;
         if (BuscarCommand?.CanExecute(busqueda) == true)
             BuscarCommand.Execute(busqueda);
     }
 
-    private async void OnToggleExpandir(object sender, TappedEventArgs e)
+    private async void OnAbrirFiltros(object sender, TappedEventArgs e)
     {
-        _expandido = !_expandido;
-
-        IconExpandir.Text = _expandido
-            ? FluentUI.chevron_up_20_regular
-            : FluentUI.chevron_down_20_regular;
-
-        if (_expandido)
-        {
-            PanelFiltros.IsVisible = true;
-            BtnBuscar.IsVisible = true;
-            await PanelFiltros.FadeToAsync(1, 200);
-        }
-        else
-        {
-            await PanelFiltros.FadeToAsync(0, 150);
-            PanelFiltros.IsVisible = false;
-            BtnBuscar.IsVisible = false;
-        }
-        ActualizarIndicadorFiltros();
+        var ventana = new FiltrosFacturasPopup(_envio, _tipo, _rfc,
+            alBuscar: (envio, tipo, rfc) =>
+            {
+                (_envio, _tipo, _rfc) = (envio, tipo, rfc);
+                EjecutarBusqueda();
+            },
+            alLimpiar: IrARecientes);
+        await Shell.Current.ShowPopupAsync(ventana);
     }
 
-    private void OnLimpiarFiltrosYActualizar(object sender, TappedEventArgs e)
+    // Se ve como un chip con valor si algo de la ventana está filtrando
+    private void ActualizarBotonFiltros()
     {
-        var hoy = DateTime.Now;
-        SelectorAnio.ElementoSeleccionado = hoy.Year.ToString();
-        SelectorMes.IndiceSeleccionado = hoy.Month - 1;
-
-        SelectorEstado.IndiceSeleccionado  = 0;
-        SelectorCreador.IndiceSeleccionado = 0;
-        SelectorEnvio.IndiceSeleccionado   = 0;
-        SelectorTipo.IndiceSeleccionado    = 0;
-        EntryRfc.Text                      = string.Empty;
-
-        EjecutarBusqueda(BusquedaActual);
-    }
-
-    private bool TieneFiltrosExtra()
-    {
-        return SelectorEstado.IndiceSeleccionado > 0
-            || SelectorCreador.IndiceSeleccionado > 0
-            || SelectorEnvio.IndiceSeleccionado > 0
-            || SelectorTipo.IndiceSeleccionado > 0
-            || !string.IsNullOrWhiteSpace(EntryRfc.Text);
-    }
-
-    private void ActualizarIndicadorFiltros()
-    {
-        // El amarillo va de fondo y no en el ícono: sobre blanco no se distingue.
-        var activo = TieneFiltrosExtra();
-        BtnFiltroActivo.BackgroundColor = activo ? UIHelpers.GetColor("Primary") : Colors.Transparent;
-        UIHelpers.AsignarColor(IconFiltro, Label.TextColorProperty, activo ? "OnPrimary" : "SecondaryText");
-    }
-
-    private void OnToggleOrden(object sender, TappedEventArgs e)
-    {
-        _ordenAscendente = !_ordenAscendente;
-        IconOrden.Text = _ordenAscendente
-            ? FluentUI.arrow_up_20_regular
-            : FluentUI.arrow_down_20_regular;
-        EjecutarBusqueda(BusquedaActual);
+        bool encendido = _envio > 0 || _tipo > 0 || _rfc.Length > 0;
+        UIHelpers.AsignarColor(FondoFiltros, BackgroundColorProperty, encendido ? "PrimaryText" : "CardBackground");
+        UIHelpers.AsignarColor(IconoFiltros, Label.TextColorProperty, encendido ? "Background" : "PrimaryText");
     }
 
     private void CargarCreadores()
@@ -402,6 +259,9 @@ public partial class FiltrosFacturasView : ContentView
         var usuarioSesionId = _emailSesion != null
             ? usuarios.FirstOrDefault(u => string.Equals(u.Email, _emailSesion, StringComparison.OrdinalIgnoreCase))?.Id
             : null;
+
+        // El chip está a la vista: si la lista se recarga, no debe perder a quien se eligió.
+        var elegido = _creadoresIds.ElementAtOrDefault(SelectorCreador.IndiceSeleccionado);
 
         _creadoresIds.Clear();
         var elementosCreador = new List<string> { "Todos" };
@@ -430,7 +290,7 @@ public partial class FiltrosFacturasView : ContentView
         }
 
         SelectorCreador.Elementos = elementosCreador;
-        SelectorCreador.IndiceSeleccionado = 0;
+        SelectorCreador.IndiceSeleccionado = Math.Max(0, _creadoresIds.IndexOf(elegido ?? string.Empty));
     }
 
     private static string ObtenerEtiquetaTipo(Contabee.Api.Identidad.TipoCuentaUsuario tipoCuenta) => tipoCuenta switch
@@ -440,34 +300,6 @@ public partial class FiltrosFacturasView : ContentView
         Contabee.Api.Identidad.TipoCuentaUsuario.LoginLessCliente => "Sin contraseña",
         _                                                          => "Colaborador"
     };
-
-    private static string MapearCampoOrden(string campo) => campo switch
-    {
-        "Creacion" => "FechaCreacion",
-        "Monto"    => "Total",
-        _          => campo
-    };
-
-    private void ActualizarPeriodoTexto()
-    {
-        if (SelectorAnio.ElementoSeleccionado is string anioStr
-            && SelectorMes.IndiceSeleccionado >= 0
-            && SelectorMes.IndiceSeleccionado < _meses.Count)
-        {
-            string mes = _meses[SelectorMes.IndiceSeleccionado];
-            string mesParaMostrar = _mesesAbreviados.GetValueOrDefault(mes, mes);
-            PeriodoTexto = $"{mesParaMostrar} {anioStr}";
-            PeriodoTextoCompleto = $"Comprobantes {mesParaMostrar} {anioStr}";
-        }
-        else
-        {
-            var hoy = DateTime.Now;
-            string mes = _meses[hoy.Month - 1];
-            string mesParaMostrar = _mesesAbreviados.GetValueOrDefault(mes, mes);
-            PeriodoTexto = $"{mesParaMostrar} {hoy.Year}";
-            PeriodoTextoCompleto = $"Comprobantes {mesParaMostrar} {hoy.Year}";
-        }
-    }
 
     private record FiltrosPersistidos(
         string? Anio,

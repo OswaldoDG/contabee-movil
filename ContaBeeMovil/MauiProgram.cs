@@ -55,7 +55,9 @@ namespace ContaBeeMovil
             builder.UseMauiApp<App>();
             builder.UseSkiaSharp();
             builder.UseBarcodeReader();
-            builder.UseMauiCommunityToolkit();
+            // La sombra de una ventana es la de TarjetaPopup; la del toolkit es negra y muy grande.
+            builder.UseMauiCommunityToolkit(opciones =>
+                opciones.SetPopupOptionsDefaults(new DefaultPopupOptionsSettings { Shadow = null }));
             builder.ConfigureSyncfusionToolkit();
             builder.ConfigureDeviceIdProvider();
             builder.UseOcr();

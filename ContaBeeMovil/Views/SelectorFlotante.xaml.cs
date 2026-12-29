@@ -39,6 +39,16 @@ public partial class SelectorFlotante : ContentView
         BindableProperty.Create(nameof(AnchoDropdownExpandido), typeof(bool), typeof(SelectorFlotante),
             defaultValue: false);
 
+    // Forma de los filtros de una lista (estilo ChipFiltro): se pone oscuro si tiene un valor elegido.
+    public static readonly BindableProperty ChipProperty =
+        BindableProperty.Create(nameof(Chip), typeof(bool), typeof(SelectorFlotante),
+            defaultValue: false, propertyChanged: OnFormaChanged);
+
+    // Un chip con ícono no muestra el texto ni la flecha (botón de ordenar).
+    public static readonly BindableProperty IconoProperty =
+        BindableProperty.Create(nameof(Icono), typeof(string), typeof(SelectorFlotante),
+            defaultValue: null, propertyChanged: OnFormaChanged);
+
     public string Titulo
     {
         get => (string)GetValue(TituloProperty);
@@ -85,6 +95,18 @@ public partial class SelectorFlotante : ContentView
     {
         get => (bool)GetValue(AnchoDropdownExpandidoProperty);
         set => SetValue(AnchoDropdownExpandidoProperty, value);
+    }
+
+    public bool Chip
+    {
+        get => (bool)GetValue(ChipProperty);
+        set => SetValue(ChipProperty, value);
+    }
+
+    public string? Icono
+    {
+        get => (string?)GetValue(IconoProperty);
+        set => SetValue(IconoProperty, value);
     }
 
     // Índice tras el cual se dibuja una línea divisoria en el dropdown (-1 = ninguna).
@@ -181,7 +203,7 @@ public partial class SelectorFlotante : ContentView
             contenido = lista;
         }
 
-        await OverlayFlotante.MostrarEnPagina(Trigger, contenido, Math.Max(Trigger.Width, 150), AnchoDropdownExpandido);
+        await OverlayFlotante.MostrarEnPagina(Trigger, contenido, Math.Max(Trigger.Width, Chip ? 200 : 150), AnchoDropdownExpandido);
     }
 
     private void SeleccionarIndice(int indice)
@@ -209,17 +231,41 @@ public partial class SelectorFlotante : ContentView
         var elementos = Elementos;
         var indice = IndiceSeleccionado;
 
-        if (elementos is not null && indice >= 0 && indice < elementos.Count && indice != IndicePlaceholder)
+        bool conValor = elementos is not null && indice >= 0 && indice < elementos.Count && indice != IndicePlaceholder;
+        LabelTexto.Text = conValor ? elementos![indice]?.ToString() ?? string.Empty : Titulo;
+
+        if (!Chip)
         {
-            LabelTexto.Text = elementos[indice]?.ToString() ?? string.Empty;
-            LabelTexto.SetDynamicResource(Label.TextColorProperty, "PrimaryText");
+            UIHelpers.AsignarColor(LabelTexto, Label.TextColorProperty, conValor ? "PrimaryText" : "SecondaryText");
+            return;
         }
-        else
-        {
-            LabelTexto.Text = Titulo;
-            LabelTexto.SetDynamicResource(Label.TextColorProperty, "SecondaryText");
-        }
+
+        bool encendido = conValor && Icono is null;
+        UIHelpers.AsignarColor(Trigger, BackgroundColorProperty, encendido ? "PrimaryText" : "CardBackground");
+        UIHelpers.AsignarColor(LabelTexto, Label.TextColorProperty, encendido ? "Background" : "PrimaryText");
+        UIHelpers.AsignarColor(Flecha, Label.TextColorProperty,
+            encendido ? "Background" : Icono is null ? "SecondaryText" : "PrimaryText");
     }
+
+    private void AplicarForma()
+    {
+        if (!Chip) return;
+
+        bool soloIcono = Icono is not null;
+        UIHelpers.AsignarEstilo(Trigger, soloIcono ? "BotonFiltroFondo" : "ChipFiltroFondo");
+        UIHelpers.AsignarEstilo(LabelTexto, "Caption1");
+        UIHelpers.AsignarEstilo(Flecha, soloIcono ? "Icono20" : "Icono16");
+        LabelTexto.IsVisible = !soloIcono;
+        LabelTexto.MaximumWidthRequest = 160; // un nombre largo no debe llenar toda la fila
+        Flecha.Text = Icono ?? Fonts.FluentUI.chevron_down_16_regular;
+        Flecha.HorizontalOptions = LayoutOptions.Center;
+        Grid.SetColumn(Flecha, soloIcono ? 0 : 1);
+        Grid.SetColumnSpan(Flecha, soloIcono ? 2 : 1);
+        ActualizarTexto();
+    }
+
+    private static void OnFormaChanged(BindableObject bindable, object oldValue, object newValue)
+        => ((SelectorFlotante)bindable).AplicarForma();
 
     private static void OnAparienciaChanged(BindableObject bindable, object oldValue, object newValue)
     {

@@ -2,9 +2,12 @@ using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Extensions;
 using CommunityToolkit.Maui.Views;
 using Contabee.Api.abstractions;
+using Contabee.Api.Transcript;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Pages.VisorPdf;
 using ContaBeeMovil.Services.Dev;
 using ContaBeeMovil.Services.Notifications;
+using System.Globalization;
 
 namespace ContaBeeMovil.Views;
 
@@ -20,7 +23,66 @@ public partial class LoteCapturaCardView : ContentView
         CanBeDismissedByTappingOutsideOfPopup = false
     };
 
+    private static readonly CultureInfo _mexico = new("es-MX");
+
     public LoteCapturaCardView() => InitializeComponent();
+
+    protected override void OnBindingContextChanged()
+    {
+        base.OnBindingContextChanged();
+        if (BindingContext is not ContaBeeMovil.Pages.FacturacionPage.ItemConConsecutivo { Datos: var factura })
+            return;
+
+        var estado = (int)factura.Estado; // hasta 2, sin empezar; 3 y 4, en proceso; 5, lista; 6, con error
+        bool lista = estado == 5, fallo = estado == 6;
+
+        var uso = (UsoCfdiProvider.GetUsoCfdi().FirstOrDefault(u => u.Codigo == factura.ClaveUsoCfdi)?.Descripcion
+            ?? factura.ClaveUsoCfdi)?.TrimEnd('.');
+
+        // Sin monto todavía, el dato principal es el uso; en qué va ya lo dice la etiqueta.
+        LabelTitulo.Text = lista ? factura.Total?.ToString("C2", _mexico) ?? "Sin monto"
+            : fallo ? MotivoDelFallo(factura)
+            : string.IsNullOrWhiteSpace(uso) ? "Factura" : uso;
+        UIHelpers.AsignarEstilo(LabelTitulo, lista ? "Title3" : "Body1Strong");
+
+        LabelEstado.Text = lista ? "Facturada" : fallo ? "No se pudo" : estado <= 2 ? "Pendiente" : "En proceso";
+        UIHelpers.AsignarEstilo(LabelEstado, lista ? "EtiquetaTextoOk" : fallo ? "EtiquetaTextoError" : "EtiquetaTexto");
+        UIHelpers.AsignarEstilo(EtiquetaEstado, lista ? "EtiquetaOk" : fallo ? "EtiquetaError" : "Etiqueta");
+
+        LabelEmisor.Text = factura.RfcEmisor;
+        LabelEmisor.IsVisible = !string.IsNullOrWhiteSpace(factura.RfcEmisor);
+
+        LabelUso.Text = uso;
+        LabelUso.IsVisible = lista && !string.IsNullOrWhiteSpace(uso);
+
+        LabelPago.Text = FormaPagoProvider.Resumen(factura.ClaveFormaPago, factura.TerminacionMedioPago);
+        IconoPago.Text = IconoDePago(factura.ClaveFormaPago);
+        IconoPago.IsVisible = IconoPago.Text is not null;
+    }
+
+    // Solo las formas de pago frecuentes; las demás llevan nada más su nombre.
+    private static string? IconoDePago(string? clave) => clave switch
+    {
+        "1"                 => Fonts.FluentUI.money_16_regular,
+        "3"                 => Fonts.FluentUI.building_bank_16_regular,
+        "4" or "28" or "29" => Fonts.FluentUI.payment_16_regular,
+        "5" or "6"          => Fonts.FluentUI.wallet_16_regular,
+        _                   => null
+    };
+
+    private static string MotivoDelFallo(ElementoPaginaCapturaDespliegue factura) => factura.Motivo switch
+    {
+        MotivoEstado.ImagenDeficiente         => "La foto no se lee bien",
+        MotivoEstado.ImagenErronea            => "La imagen no es un ticket",
+        MotivoEstado.Abuso                    => "Abuso detectado",
+        MotivoEstado.MaximoIntentosSuperado   => "Máximo de intentos superado",
+        MotivoEstado.ReprogramacionFueraRango => "Fuera de intervalo",
+        MotivoEstado.PortalPrivado            => "El portal requiere suscripción",
+        MotivoEstado.Extemporaneo             => "Fuera de intervalo",
+        MotivoEstado.ErrorPortal              => "El portal no permite facturarlo",
+        MotivoEstado.OtroError when !string.IsNullOrWhiteSpace(factura.MensajeError) => factura.MensajeError,
+        _                                     => "No pudo procesarse"
+    };
 
     private async void OnDescargarPdf(object sender, TappedEventArgs e)
         => await DescargarYCompartir("pdf", BtnPdf, SpinnerPdf);
@@ -29,7 +91,7 @@ public partial class LoteCapturaCardView : ContentView
         => await DescargarYCompartir("xml", BtnXml, SpinnerXml);
 
     private async void OnDescargarImagen(object sender, TappedEventArgs e)
-        => await DescargarYCompartir("imagen", BtnCamaraLeft, SpinnerCamaraLeft);
+        => await DescargarYCompartir("imagen", BtnFoto, SpinnerFoto);
 
     private async Task DescargarYCompartir(string tipo, Border btn, ActivityIndicator spinner)
     {

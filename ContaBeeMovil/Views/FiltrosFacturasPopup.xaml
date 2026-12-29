@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               xmlns:views="clr-namespace:ContaBeeMovil.Views"
+               xmlns:f="clr-namespace:Fonts"
+               x:Class="ContaBeeMovil.Views.FiltrosFacturasPopup"
+               BackgroundColor="Transparent">
+
+    <Border x:Name="ContenedorPopup" Style="{StaticResource TarjetaPopup}">
+        <VerticalStackLayout Spacing="12">
+
+            <!-- El margen alinea la X, no su área de toque, con los campos -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,-8,-12,-8">
+                <Label Text="Más filtros" Style="{StaticResource Title3}" VerticalOptions="Center" />
+                <Border Grid.Column="1"
+                        Style="{StaticResource BotonIcono}"
+                        SemanticProperties.Description="Cerrar">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnCerrar" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{x:Static f:FluentUI.dismiss_20_regular}" Style="{StaticResource CircleIconLabel}" />
+                </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <views:SelectorFlotante x:Name="SelectorEnvio" Titulo="Envío" IndicePlaceholder="0" />
+                <views:SelectorFlotante x:Name="SelectorTipo" Grid.Column="1" Titulo="Tipo" IndicePlaceholder="0" />
+            </Grid>
+
+            <!-- Con el recuadro de los selectores, no el de un formulario: así no resalta entre ellos -->
+            <Border Style="{StaticResource Selector}" HeightRequest="{StaticResource AltoCampo}">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border"
+                                 Binding="{Binding Source={x:Reference EntryRfc}, Path=IsFocused}"
+                                 Value="True">
+                        <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Entry x:Name="EntryRfc"
+                       Style="{StaticResource EntradaFiltro}"
+                       Placeholder="RFC contiene"
+                       ReturnType="Search"
+                       Completed="OnBuscar" />
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,8,0,0">
+                <Button Text="Limpiar"
+                        Style="{StaticResource SecondaryButton}"
+                        Clicked="OnLimpiar" />
+                <Button Grid.Column="1"
+                        Text="Buscar"
+                        Style="{StaticResource PrimaryButton}"
+                        Clicked="OnBuscar" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </Border>
+
+</toolkit:Popup>

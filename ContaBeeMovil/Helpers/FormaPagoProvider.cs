@@ -8,6 +8,19 @@ public class FormaPago
 
 public static class FormaPagoProvider
 {
+    /// <summary>
+    /// Texto corto para la tarjeta de una factura; con tarjeta de pago, lleva sus últimos dígitos.
+    /// "0000" es lo que envía la captura cuando no se eligió tarjeta: no se muestra.
+    /// </summary>
+    public static string Resumen(string? clave, string? terminacion)
+    {
+        var tarjeta = clave switch { "4" => "Crédito", "28" => "Débito", _ => null };
+        if (tarjeta is not null)
+            return string.IsNullOrWhiteSpace(terminacion) || terminacion == "0000" ? tarjeta : $"{tarjeta} •• {terminacion}";
+
+        return clave == "3" ? "Transferencia" : GetFormasPago().FirstOrDefault(f => f.Codigo == clave)?.Descripcion ?? string.Empty;
+    }
+
     public static List<FormaPago> GetFormasPago() =>
     [
         new FormaPago { Codigo = "1",  Descripcion = "Efectivo" },

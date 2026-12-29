@@ -64,11 +64,11 @@
     <!-- Error es para texto e íconos; ErrorRelleno, para fondos con texto blanco. -->
     <toolkit:AppThemeColor x:Key="Error"        Light="#c23f3f" Dark="#e57373" />
     <toolkit:AppThemeColor x:Key="ErrorRelleno" Light="#c23f3f" Dark="#c23f3f" />
-    <!-- Etiqueta de un estado con error: fondo suave y letra del mismo tono -->
+    <!-- Etiqueta de un estado: fondo suave y letra del mismo tono -->
+    <toolkit:AppThemeColor x:Key="EstadoOk"         Light="#e0f0ec" Dark="#1d3a34" />
+    <toolkit:AppThemeColor x:Key="EstadoOkTexto"    Light="#22594e" Dark="#8fdccb" />
     <toolkit:AppThemeColor x:Key="EstadoError"      Light="#fbe5e5" Dark="#482323" />
     <toolkit:AppThemeColor x:Key="EstadoErrorTexto" Light="#a32f2f" Dark="#ffb0b0" />
-    <!-- Factura pendiente o en proceso: fondo con texto blanco -->
-    <toolkit:AppThemeColor x:Key="Pendiente"    Light="#606060" Dark="#606060" />
     <toolkit:AppThemeColor x:Key="GraficaSolicitados" Light="#E65100" Dark="#ff8a4c" />
     <toolkit:AppThemeColor x:Key="Warning" Light="#e5c93d" Dark="#f1d859" />
     <toolkit:AppThemeColor x:Key="Info"    Light="#ffffff" Dark="#ffffff" />

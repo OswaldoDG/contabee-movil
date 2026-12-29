@@ -85,6 +85,13 @@
                 <Editor AutoSize="TextChanges" />
             </sf:SfTextInputLayout>
             <views:SelectorFlotante x:Name="Selector" Titulo="Elige una opción" />
+            <HorizontalStackLayout Spacing="8">
+                <views:SelectorFlotante x:Name="ChipConValor" Style="{StaticResource ChipFiltro}" />
+                <views:SelectorFlotante x:Name="ChipSinValor" Style="{StaticResource ChipFiltro}" Titulo="Filtro" />
+                <views:SelectorFlotante x:Name="ChipOrden"
+                                        Style="{StaticResource BotonFiltro}"
+                                        Icono="{x:Static f:FluentUI.arrow_sort_20_regular}" />
+            </HorizontalStackLayout>
             <HorizontalStackLayout>
                 <views:Casilla IsChecked="True" />
                 <Label Text="Casilla" Style="{StaticResource Body1}" VerticalOptions="Center" />
@@ -134,6 +141,9 @@
                     </Border>
                     <Border Style="{StaticResource EtiquetaColab}" Margin="0,0,8,8">
                         <Label Text="Colaboración" Style="{StaticResource EtiquetaTextoBlanco}" />
+                    </Border>
+                    <Border Style="{StaticResource EtiquetaOk}" Margin="0,0,8,8">
+                        <Label Text="Facturada" Style="{StaticResource EtiquetaTextoOk}" />
                     </Border>
                     <Border Style="{StaticResource EtiquetaError}" Margin="0,0,8,8">
                         <Label Text="Rechazada" Style="{StaticResource EtiquetaTextoError}" />

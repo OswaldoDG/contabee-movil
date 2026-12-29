@@ -236,6 +236,23 @@
         <Setter Property="Padding" Value="0"/>
     </Style>
 
+    <!-- Ícono que se toca dentro de una tarjeta, sin círculo. Desactivado se atenúa, pero no se mueve. -->
+    <Style x:Key="BotonIcono" TargetType="Border" BasedOn="{StaticResource CircleIconButton}">
+        <Setter Property="BackgroundColor" Value="Transparent"/>
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal"/>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.3"/>
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
     <!-- La acción principal del grupo. Su ícono lleva TextColor OnPrimary. -->
     <Style x:Key="CircleIconButtonPrimary" TargetType="Border" BasedOn="{StaticResource CircleIconButton}">
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}"/>
@@ -380,6 +397,12 @@
         <Setter Property="VerticalOptions" Value="Fill"/>
     </Style>
 
+    <!-- Tarjeta de una lista. El margen de abajo separa de la siguiente, y el de arriba lo dan los filtros. -->
+    <Style x:Key="TarjetaLista" TargetType="Border" BasedOn="{StaticResource ElevatedCard}">
+        <Setter Property="Margin" Value="12,0,12,12"/>
+        <Setter Property="Padding" Value="16,12,8,4"/>
+    </Style>
+
     <!-- Columna a la derecha de una tarjeta de lista (archivos, montos) -->
     <Style x:Key="ColumnaTarjeta" TargetType="Border">
         <Setter Property="StrokeShape" Value="Rectangle"/>
@@ -482,8 +505,8 @@
     <!-- ETIQUETA (estado, tipo de crédito)        -->
     <!-- ========================================= -->
     <!-- Border con uno de estos estilos y dentro un Label:
-         EtiquetaTexto en la neutra, EtiquetaTextoAmarillo en Captura, EtiquetaTextoError en Error y
-         EtiquetaTextoBlanco en Auto y Colab. -->
+         EtiquetaTexto en la neutra, EtiquetaTextoAmarillo en Captura, EtiquetaTextoOk en Ok,
+         EtiquetaTextoError en Error y EtiquetaTextoBlanco en Auto y Colab. -->
     <Style x:Key="Etiqueta" TargetType="Border">
         <Setter Property="StrokeShape" Value="RoundRectangle 13"/>
         <Setter Property="StrokeThickness" Value="0"/>
@@ -506,6 +529,9 @@
     <Style x:Key="EtiquetaColab" TargetType="Border" BasedOn="{StaticResource Etiqueta}">
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Colab}"/>
     </Style>
+    <Style x:Key="EtiquetaOk" TargetType="Border" BasedOn="{StaticResource Etiqueta}">
+        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource EstadoOk}"/>
+    </Style>
     <Style x:Key="EtiquetaError" TargetType="Border" BasedOn="{StaticResource Etiqueta}">
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource EstadoError}"/>
     </Style>
@@ -515,6 +541,9 @@
     </Style>
     <Style x:Key="EtiquetaTextoAmarillo" TargetType="Label" BasedOn="{StaticResource EtiquetaTexto}">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}"/>
+    </Style>
+    <Style x:Key="EtiquetaTextoOk" TargetType="Label" BasedOn="{StaticResource EtiquetaTexto}">
+        <Setter Property="TextColor" Value="{toolkit:AppThemeResource EstadoOkTexto}"/>
     </Style>
     <Style x:Key="EtiquetaTextoError" TargetType="Label" BasedOn="{StaticResource EtiquetaTexto}">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource EstadoErrorTexto}"/>
@@ -537,6 +566,29 @@
     <!-- Igual que un campo de texto. Los filtros de las listas y la captura lo bajan a 44 en su propia vista. -->
     <Style TargetType="views:SelectorFlotante">
         <Setter Property="HeightRequest" Value="{StaticResource AltoCampo}"/>
+    </Style>
+
+    <!-- Filtros de una lista: el mismo selector con forma de chip. Mide 36 y se toca en 44.
+         BotonFiltro es solo un ícono (ordenar); BotonFiltroFondo sirve también para abrir la ventana. -->
+    <Style x:Key="ChipFiltro" TargetType="views:SelectorFlotante">
+        <Setter Property="Chip" Value="True"/>
+        <Setter Property="HeightRequest" Value="44"/>
+    </Style>
+    <Style x:Key="BotonFiltro" TargetType="views:SelectorFlotante" BasedOn="{StaticResource ChipFiltro}">
+        <Setter Property="WidthRequest" Value="44"/>
+    </Style>
+    <Style x:Key="ChipFiltroFondo" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 18"/>
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource CardBackground}"/>
+        <Setter Property="Padding" Value="12,0,8,0"/>
+        <Setter Property="HeightRequest" Value="36"/>
+        <Setter Property="VerticalOptions" Value="Center"/>
+    </Style>
+    <Style x:Key="BotonFiltroFondo" TargetType="Border" BasedOn="{StaticResource ChipFiltroFondo}">
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="WidthRequest" Value="36"/>
+        <Setter Property="HorizontalOptions" Value="Center"/>
     </Style>
 
     <!-- Entry dentro de un Border con Selector, con la letra de SelectorFlotante -->
@@ -618,12 +670,6 @@
         <Setter Property="CornerRadius" Value="5"/>
         <Setter Property="Opacity" Value="0.14"/>
     </Style>
-    <Style x:Key="CirculoEsqueleto" TargetType="BoxView" BasedOn="{StaticResource BarraEsqueleto}">
-        <Setter Property="WidthRequest" Value="40"/>
-        <Setter Property="HeightRequest" Value="40"/>
-        <Setter Property="CornerRadius" Value="20"/>
-        <Setter Property="VerticalOptions" Value="Start"/>
-    </Style>
 
     <!-- ========================================= -->
     <!-- DIVIDER                                   -->
@@ -641,9 +687,9 @@
 
     <!-- Contenedor del FAB — posición y margin se definen inline por página -->
     <Style x:Key="FabBorder" TargetType="Border">
-        <Setter Property="WidthRequest" Value="48"/>
-        <Setter Property="HeightRequest" Value="48"/>
-        <Setter Property="StrokeShape" Value="RoundRectangle 12"/>
+        <Setter Property="WidthRequest" Value="56"/>
+        <Setter Property="HeightRequest" Value="56"/>
+        <Setter Property="StrokeShape" Value="RoundRectangle 18"/>
         <Setter Property="StrokeThickness" Value="0"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}"/>

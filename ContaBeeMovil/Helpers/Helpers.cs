@@ -43,6 +43,13 @@ public static class UIHelpers
             control.SetAppThemeColor(propiedad, color.Light, color.Dark);
     }
 
+    /// <summary>Pone un estilo de AppStyles.xaml a un control que ya tiene otro.</summary>
+    public static void AsignarEstilo(VisualElement control, string clave)
+    {
+        if (Application.Current?.Resources.TryGetValue(clave, out var valor) == true && valor is Style estilo)
+            control.Style = estilo;
+    }
+
     /// <summary>Ancho común de las ventanas (estilo TarjetaPopup): 88% de la pantalla, hasta 500.</summary>
     public static void AjustarAnchoPopup(View contenedor)
     {

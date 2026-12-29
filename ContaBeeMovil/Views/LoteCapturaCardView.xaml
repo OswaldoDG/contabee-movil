@@ -4,167 +4,125 @@
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:f="clr-namespace:Fonts"
              xmlns:converters="clr-namespace:ContaBeeMovil.Converters"
-             xmlns:transcript="clr-namespace:Contabee.Api.Transcript;assembly=Contabee.Api"
-             x:Class="ContaBeeMovil.Views.LoteCapturaCardView"
-             Padding="0">
+             x:Class="ContaBeeMovil.Views.LoteCapturaCardView">
 
     <ContentView.Resources>
-        <converters:EstadoBadgeTextoConverter x:Key="BadgeTexto" />
-        <converters:EstadoBadgeColorConverter x:Key="BadgeColor" />
-        <converters:EstadoBadgeTextColorConverter x:Key="BadgeTextColor" />
-        <converters:UsoCfdiOErrorConverter x:Key="UsoCfdiOError" />
         <converters:NombreInicialesConverter x:Key="NombreIniciales" />
-        <converters:FormaPagoConTerminacionConverter x:Key="FormaPagoConTerminacion" />
-        <converters:StringNotEmptyToVisibilityConverter x:Key="StringNotEmpty" />
         <converters:DateTimeToLocalStringConverter x:Key="FechaLocal" />
     </ContentView.Resources>
 
-    <Border Style="{StaticResource ElevatedCard}"
-            Margin="8,4"
-            Padding="0">
+    <!-- Lo que depende del estado de la factura lo pone el código -->
+    <Border Style="{StaticResource TarjetaLista}">
+        <VerticalStackLayout Spacing="4">
 
-        <Grid ColumnDefinitions="52,*,52">
+            <!-- Monto (o el uso si aún no hay, o por qué falló) y estado -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,0,8,0">
+                <Label x:Name="LabelTitulo"
+                       MaxLines="2"
+                       LineBreakMode="TailTruncation"
+                       VerticalOptions="Center" />
+                <Border x:Name="EtiquetaEstado" Grid.Column="1" VerticalOptions="Start">
+                    <Label x:Name="LabelEstado" />
+                </Border>
+            </Grid>
 
-            <!-- Consecutivo, iniciales de quien la creó y foto del ticket -->
-            <Grid RowDefinitions="*,*,Auto" Padding="4,8">
+            <Label x:Name="LabelEmisor"
+                   Style="{StaticResource Body2}"
+                   LineBreakMode="TailTruncation"
+                   Margin="0,0,8,0" />
+
+            <Label x:Name="LabelUso"
+                   Style="{StaticResource Caption1}"
+                   TextColor="{toolkit:AppThemeResource SecondaryText}"
+                   LineBreakMode="TailTruncation"
+                   Margin="0,0,8,0" />
+
+            <!-- Fecha y forma de pago -->
+            <Grid ColumnDefinitions="Auto,Auto,*" Padding="0,0,8,0">
+                <Label Text="{Binding Datos.FechaCreacion, Converter={StaticResource FechaLocal}}"
+                       Style="{StaticResource Caption1}"
+                       TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                <Label x:Name="IconoPago"
+                       Grid.Column="1"
+                       Style="{StaticResource Icono16}"
+                       TextColor="{toolkit:AppThemeResource SecondaryText}"
+                       Margin="12,0,-8,0" />
+                <Label x:Name="LabelPago"
+                       Grid.Column="2"
+                       Style="{StaticResource Caption1}"
+                       TextColor="{toolkit:AppThemeResource SecondaryText}"
+                       LineBreakMode="TailTruncation"
+                       Margin="12,0,0,0" />
+            </Grid>
+
+            <!-- Posición en los resultados, iniciales de quien la creó, y sus archivos -->
+            <Grid ColumnDefinitions="Auto,*,44,44,44">
                 <Label Text="{Binding Consecutivo}"
                        Style="{StaticResource Body2Strong}"
-                       HorizontalOptions="Center"
                        VerticalOptions="Center" />
-
-                <Label Grid.Row="1"
+                <Label Grid.Column="1"
                        Text="{Binding Datos.NombreCreador, Converter={StaticResource NombreIniciales}}"
-                       Style="{StaticResource Body2Strong}"
-                       HorizontalOptions="Center"
+                       Style="{StaticResource Caption1}"
+                       TextColor="{toolkit:AppThemeResource SecondaryText}"
+                       LineBreakMode="TailTruncation"
+                       Margin="12,0,0,0"
                        VerticalOptions="Center" />
 
-                <Border x:Name="BtnCamaraLeft"
-                        Grid.Row="2"
-                        Style="{StaticResource CircleIconButton}"
-                        StrokeThickness="0">
+                <Border x:Name="BtnFoto"
+                        Grid.Column="2"
+                        Style="{StaticResource BotonIcono}"
+                        SemanticProperties.Description="Foto del ticket">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnDescargarImagen" />
                     </Border.GestureRecognizers>
-                    <Label Text="{x:Static f:FluentUIFilled.camera_20_filled}"
-                           Style="{StaticResource CircleIconLabel}"
-                           FontFamily="FluentUIFilled" />
+                    <Label Text="{x:Static f:FluentUI.camera_20_regular}"
+                           Style="{StaticResource Icono20}"
+                           HorizontalOptions="Center" />
                 </Border>
-                <ActivityIndicator x:Name="SpinnerCamaraLeft"
-                                   Grid.Row="2"
+                <ActivityIndicator x:Name="SpinnerFoto"
+                                   Grid.Column="2"
+                                   IsVisible="False"
+                                   WidthRequest="20" HeightRequest="20"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+
+                <Border x:Name="BtnPdf"
+                        Grid.Column="3"
+                        Style="{StaticResource BotonIcono}"
+                        IsEnabled="{Binding Datos.TienePdf}"
+                        SemanticProperties.Description="PDF">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnDescargarPdf" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{x:Static f:FluentUI.document_pdf_20_regular}"
+                           Style="{StaticResource Icono20}"
+                           HorizontalOptions="Center" />
+                </Border>
+                <ActivityIndicator x:Name="SpinnerPdf"
+                                   Grid.Column="3"
+                                   IsVisible="False"
+                                   WidthRequest="20" HeightRequest="20"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+
+                <Border x:Name="BtnXml"
+                        Grid.Column="4"
+                        Style="{StaticResource BotonIcono}"
+                        IsEnabled="{Binding Datos.TieneXml}"
+                        SemanticProperties.Description="XML">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnDescargarXml" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{x:Static f:FluentUI.document_20_regular}"
+                           Style="{StaticResource Icono20}"
+                           HorizontalOptions="Center" />
+                </Border>
+                <ActivityIndicator x:Name="SpinnerXml"
+                                   Grid.Column="4"
                                    IsVisible="False"
                                    WidthRequest="20" HeightRequest="20"
                                    HorizontalOptions="Center" VerticalOptions="Center" />
             </Grid>
 
-            <!-- Datos de la factura -->
-            <VerticalStackLayout Grid.Column="1"
-                                 Spacing="4"
-                                 Padding="8"
-                                 VerticalOptions="Center">
-
-                <!-- Fecha y forma de pago -->
-                <FlexLayout Wrap="Wrap"
-                            AlignItems="Center"
-                            JustifyContent="SpaceBetween">
-                    <Border Style="{StaticResource EtiquetaBorde}" Margin="0,0,8,4">
-                        <Label Text="{Binding Datos.FechaCreacion, Converter={StaticResource FechaLocal}}"
-                               Style="{StaticResource EtiquetaTexto}" />
-                    </Border>
-                    <Border Style="{StaticResource EtiquetaBorde}" Margin="0,0,0,4">
-                        <Label Style="{StaticResource EtiquetaTexto}">
-                            <Label.Text>
-                                <MultiBinding Converter="{StaticResource FormaPagoConTerminacion}">
-                                    <Binding Path="Datos.ClaveFormaPago" />
-                                    <Binding Path="Datos.TerminacionMedioPago" />
-                                </MultiBinding>
-                            </Label.Text>
-                        </Label>
-                    </Border>
-                </FlexLayout>
-
-                <!-- Estado o monto -->
-                <Border Style="{StaticResource Etiqueta}"
-                        BackgroundColor="{Binding Datos, Converter={StaticResource BadgeColor}}"
-                        Margin="0,0,0,4">
-                    <Label Text="{Binding Datos, Converter={StaticResource BadgeTexto}}"
-                           TextColor="{Binding Datos, Converter={StaticResource BadgeTextColor}}"
-                           Style="{StaticResource Body2Strong}"
-                           HorizontalTextAlignment="Center"
-                           LineBreakMode="TailTruncation" />
-                </Border>
-
-                <!-- Uso del CFDI, o el error si falló -->
-                <Border Style="{StaticResource EtiquetaBorde}">
-                    <Label Text="{Binding Datos, Converter={StaticResource UsoCfdiOError}}"
-                           Style="{StaticResource EtiquetaTexto}"
-                           LineBreakMode="TailTruncation" />
-                </Border>
-
-                <!-- RFC del emisor -->
-                <Border Style="{StaticResource EtiquetaBorde}"
-                        IsVisible="{Binding Datos.RfcEmisor, Converter={StaticResource StringNotEmpty}}">
-                    <Label Text="{Binding Datos.RfcEmisor}"
-                           Style="{StaticResource EtiquetaTexto}" />
-                </Border>
-
-            </VerticalStackLayout>
-
-            <!-- PDF y XML -->
-            <Border Grid.Column="2" Style="{StaticResource ColumnaTarjeta}">
-                <VerticalStackLayout Spacing="8" VerticalOptions="Center">
-                    <Grid>
-                        <Border x:Name="BtnPdf"
-                                Style="{StaticResource CircleIconButton}"
-                                StrokeThickness="0"
-                                IsEnabled="{Binding Datos.TienePdf}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnDescargarPdf" />
-                            </Border.GestureRecognizers>
-                            <Label Text="{x:Static f:FluentUIFilled.document_pdf_20_filled}"
-                                   Style="{StaticResource CircleIconLabel}"
-                                   FontFamily="FluentUIFilled"
-                                   TextColor="{toolkit:AppThemeResource Icon}">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding Datos.TienePdf}" Value="False">
-                                        <Setter Property="Opacity" Value="0.35" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
-                        </Border>
-                        <ActivityIndicator x:Name="SpinnerPdf"
-                                           IsVisible="False"
-                                           WidthRequest="20" HeightRequest="20"
-                                           HorizontalOptions="Center" VerticalOptions="Center" />
-                    </Grid>
-                    <Grid>
-                        <Border x:Name="BtnXml"
-                                Style="{StaticResource CircleIconButton}"
-                                StrokeThickness="0"
-                                IsEnabled="{Binding Datos.TieneXml}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnDescargarXml" />
-                            </Border.GestureRecognizers>
-                            <Label Text="{x:Static f:FluentUIFilled.document_20_filled}"
-                                   Style="{StaticResource CircleIconLabel}"
-                                   FontFamily="FluentUIFilled"
-                                   TextColor="{toolkit:AppThemeResource Icon}">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding Datos.TieneXml}" Value="False">
-                                        <Setter Property="Opacity" Value="0.35" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
-                        </Border>
-                        <ActivityIndicator x:Name="SpinnerXml"
-                                           IsVisible="False"
-                                           WidthRequest="20" HeightRequest="20"
-                                           HorizontalOptions="Center" VerticalOptions="Center" />
-                    </Grid>
-                </VerticalStackLayout>
-            </Border>
-
-        </Grid>
-
+        </VerticalStackLayout>
     </Border>
 
 </ContentView>

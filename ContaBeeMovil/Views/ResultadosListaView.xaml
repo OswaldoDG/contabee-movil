@@ -13,7 +13,12 @@
                         Grid.Row="0"
                         BackgroundColor="{toolkit:AppThemeResource Background}"
                         SelectionMode="Single"
-                        SelectionChanged="OnItemSelectionChanged"/>
+                        SelectionChanged="OnItemSelectionChanged">
+            <!-- Para que el botón flotante no tape la última tarjeta -->
+            <CollectionView.Footer>
+                <ContentView HeightRequest="24" />
+            </CollectionView.Footer>
+        </CollectionView>
 
         <!-- Con desplazamiento: en los detalles, la lista puede medir menos que el mensaje -->
         <ScrollView x:Name="SinResultados" IsVisible="False">
@@ -35,7 +40,7 @@
                 Grid.Row="1"
                 Style="{StaticResource BarraInferior}"
                 IsVisible="False">
-            <Grid ColumnDefinitions="*,Auto,*" Padding="8,4">
+            <Grid ColumnDefinitions="*,Auto,*" Padding="16,0,8,0">
 
                 <!-- Total encontrados -->
                 <Label x:Name="LabelTotal"
@@ -46,7 +51,7 @@
 
                 <!-- Página actual, entre anterior y siguiente -->
                 <HorizontalStackLayout Grid.Column="1" Spacing="8">
-                    <Border x:Name="BtnAnterior" Style="{StaticResource CircleIconButton}">
+                    <Border x:Name="BtnAnterior" Style="{StaticResource BotonIcono}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnAnteriorTapped" />
                         </Border.GestureRecognizers>
@@ -60,7 +65,7 @@
                            HorizontalTextAlignment="Center"
                            MinimumWidthRequest="24" />
 
-                    <Border x:Name="BtnSiguiente" Style="{StaticResource CircleIconButton}">
+                    <Border x:Name="BtnSiguiente" Style="{StaticResource BotonIcono}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSiguienteTapped" />
                         </Border.GestureRecognizers>

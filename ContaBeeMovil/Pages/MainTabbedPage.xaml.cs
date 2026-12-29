@@ -54,12 +54,6 @@ public partial class MainTabbedPage : ContentPage
         _equipoView         = _equipoPage.Content;
 
         MonthNavBar.BindingContext = _dashboardPage.BindingContext;
-        _facturacionPage.Filtros.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(Views.FiltrosFacturasView.PeriodoTexto) && _currentIndex == 1)
-                LabelTitulo.Text = _facturacionPage.Filtros.PeriodoTexto;
-        };
-
         _comprobacionesPage.Filtros.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(Views.FiltrosComprobacionesView.PeriodoTexto) && _currentIndex == 3)
@@ -371,7 +365,7 @@ public partial class MainTabbedPage : ContentPage
             case 1:
                 PageContainer.Content = _facturacionView;
                 PageContainer.BindingContext = _facturacionPage.BindingContext;
-                LabelTitulo.Text = _facturacionPage.Filtros.PeriodoTexto;
+                LabelTitulo.Text = "Facturación";
                 break;
 
             case 2:

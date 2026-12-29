@@ -1,6 +1,6 @@
 # Renovar la imagen de la app (etapa B)
 
-**Estado:** aprobado el 2026-12-29. Etapas 1 y 2 listas.
+**Estado:** aprobado el 2026-12-29. Etapas 1 y 2 listas; la 3, en curso (Facturación lista).
 
 ## Objetivo
 
@@ -114,7 +114,7 @@ Primero el monto y el estado; después, el resto en texto normal, sin cajas. No 
 | Tarjeta | Primera línea | Después |
 |---|---|---|
 | Factura | Monto · estado | RFC del emisor; uso de CFDI; fecha y forma de pago; número e iniciales de quien la creó, con los botones de foto, PDF y XML |
-| Factura en proceso | "Buscando tu factura" · "En proceso" | Los datos que ya se tienen |
+| Factura en proceso | Uso de CFDI · "Pendiente" o "En proceso" | Los datos que ya se tienen |
 | Factura con error | Motivo · "No se pudo" | Los datos que ya se tienen |
 | Devolución | Monto solicitado · estado | Descripción; fecha y creador; número |
 | Comprobación | Monto depositado · estado | Monto comprobado; receptor; descripción; creación y vencimiento; número |

@@ -7,25 +7,25 @@
 
     <!-- Tarjetas grises con la forma de un resultado, pulsando mientras carga la lista -->
     <VerticalStackLayout x:Name="Esqueleto"
-                         Spacing="8"
-                         Padding="8,4,8,0"
                          InputTransparent="True">
         <BindableLayout.ItemTemplate>
             <DataTemplate x:DataType="sys:Int32">
-                <Border Style="{StaticResource ElevatedCard}">
-                    <Grid ColumnDefinitions="40,*" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
-                        <BoxView Grid.RowSpan="3"
-                                 Style="{StaticResource CirculoEsqueleto}" />
-                        <BoxView Grid.Column="1" Grid.Row="0"
-                                 Style="{StaticResource BarraEsqueleto}"
-                                 HorizontalOptions="Fill" Margin="0,0,60,0" />
-                        <BoxView Grid.Column="1" Grid.Row="1"
-                                 Style="{StaticResource BarraEsqueleto}"
-                                 HorizontalOptions="Fill" Margin="0,0,120,0" />
-                        <BoxView Grid.Column="1" Grid.Row="2"
-                                 Style="{StaticResource BarraEsqueleto}"
-                                 WidthRequest="70" HorizontalOptions="End" />
-                    </Grid>
+                <Border Style="{StaticResource TarjetaLista}" Padding="16">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <BoxView Style="{StaticResource BarraEsqueleto}"
+                                     HeightRequest="18"
+                                     WidthRequest="120"
+                                     HorizontalOptions="Start" />
+                            <BoxView Grid.Column="1"
+                                     Style="{StaticResource BarraEsqueleto}"
+                                     HeightRequest="18"
+                                     WidthRequest="72" />
+                        </Grid>
+                        <BoxView Style="{StaticResource BarraEsqueleto}" Margin="0,0,140,0" />
+                        <BoxView Style="{StaticResource BarraEsqueleto}" Margin="0,0,80,0" />
+                        <BoxView Style="{StaticResource BarraEsqueleto}" Margin="0,0,200,0" />
+                    </VerticalStackLayout>
                 </Border>
             </DataTemplate>
         </BindableLayout.ItemTemplate>

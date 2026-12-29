@@ -148,6 +148,13 @@ internal static class OverlayFlotante
             x += actual.X;
             y += actual.Y;
             actual = actual.Parent as VisualElement;
+
+            // X e Y no cuentan lo que ya se desplazó el contenido
+            if (actual is ScrollView scroll)
+            {
+                x -= scroll.ScrollX;
+                y -= scroll.ScrollY;
+            }
         }
 
         return new Point(x, y);

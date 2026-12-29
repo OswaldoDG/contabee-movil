@@ -1,133 +1,49 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:f="clr-namespace:Fonts"
              xmlns:views="clr-namespace:ContaBeeMovil.Views"
              x:Class="ContaBeeMovil.Views.FiltrosFacturasView">
 
-    <!-- Más bajos que en un formulario: el panel abierto le quita lugar a la lista -->
-    <ContentView.Resources>
-        <Style TargetType="views:SelectorFlotante">
-            <Setter Property="HeightRequest" Value="44" />
-        </Style>
-    </ContentView.Resources>
+    <Grid ColumnDefinitions="*,Auto,Auto" Padding="12,0,8,8">
 
-    <Border Style="{StaticResource FiltersStyle}">
+        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="8">
+                <views:SelectorFlotante x:Name="SelectorMes"
+                                        Style="{StaticResource ChipFiltro}"
+                                        Titulo="Mes" />
+                <views:SelectorFlotante x:Name="SelectorEstado"
+                                        Style="{StaticResource ChipFiltro}"
+                                        Titulo="Estado"
+                                        IndicePlaceholder="0" />
+                <views:SelectorFlotante x:Name="SelectorCreador"
+                                        Style="{StaticResource ChipFiltro}"
+                                        Titulo="Creador"
+                                        IndicePlaceholder="0" />
+            </HorizontalStackLayout>
+        </ScrollView>
 
-        <VerticalStackLayout Spacing="8">
+        <views:SelectorFlotante x:Name="SelectorOrden"
+                                Grid.Column="1"
+                                Style="{StaticResource BotonFiltro}"
+                                Icono="{x:Static f:FluentUI.arrow_sort_20_regular}"
+                                SemanticProperties.Description="Ordenar" />
 
-            <VerticalStackLayout x:Name="PanelFiltros" Spacing="8">
+        <Grid Grid.Column="2"
+              WidthRequest="44"
+              HeightRequest="44"
+              SemanticProperties.Description="Más filtros">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnAbrirFiltros" />
+            </Grid.GestureRecognizers>
+            <Border x:Name="FondoFiltros" Style="{StaticResource BotonFiltroFondo}">
+                <Label x:Name="IconoFiltros"
+                       Text="{x:Static f:FluentUI.filter_20_regular}"
+                       Style="{StaticResource Icono20}"
+                       HorizontalOptions="Center" />
+            </Border>
+        </Grid>
 
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                    <views:SelectorFlotante x:Name="SelectorAnio"
-                                            Grid.Column="0"
-                                            Titulo="Año" />
-                    <views:SelectorFlotante x:Name="SelectorMes"
-                                            Grid.Column="1"
-                                            Titulo="Mes" />
-                </Grid>
-
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                    <views:SelectorFlotante x:Name="SelectorEstado"
-                                            Grid.Column="0"
-                                            Titulo="Estado"
-                                            IndicePlaceholder="0" />
-                    <views:SelectorFlotante x:Name="SelectorCreador"
-                                            Grid.Column="1"
-                                            Titulo="Creador"
-                                            IndicePlaceholder="0" />
-                </Grid>
-
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                    <views:SelectorFlotante x:Name="SelectorEnvio"
-                                            Grid.Column="0"
-                                            Titulo="Envío"
-                                            IndicePlaceholder="0" />
-                    <views:SelectorFlotante x:Name="SelectorTipo"
-                                            Grid.Column="1"
-                                            Titulo="Tipo"
-                                            IndicePlaceholder="0" />
-                </Grid>
-
-                <!-- Con el recuadro de los selectores, no el de un formulario: así no resalta entre ellos -->
-                <Border Style="{StaticResource Selector}" HeightRequest="44">
-                    <Border.Triggers>
-                        <DataTrigger TargetType="Border"
-                                     Binding="{Binding Source={x:Reference EntryRfc}, Path=IsFocused}"
-                                     Value="True">
-                            <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
-                        </DataTrigger>
-                    </Border.Triggers>
-                    <Entry x:Name="EntryRfc" Style="{StaticResource EntradaFiltro}" Placeholder="RFC contiene" />
-                </Border>
-
-            </VerticalStackLayout>
-
-            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto"
-                  ColumnSpacing="8"
-                  VerticalOptions="Center">
-
-                <views:SelectorFlotante x:Name="SelectorOrden"
-                                        Grid.Column="0"
-                                        HorizontalOptions="Fill"
-                                        VerticalOptions="Center" />
-
-                <Border Grid.Column="1"
-                        Style="{StaticResource CircleIconButton}"
-                        HorizontalOptions="Center"
-                        VerticalOptions="Center">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnToggleOrden" />
-                    </Border.GestureRecognizers>
-                    <Label x:Name="IconOrden"
-                                 Style="{StaticResource CircleIconLabel}"
-                                 Text="{x:Static f:FluentUI.arrow_down_20_regular}" FontFamily="FluentUI" />
-                </Border>
-
-                <!-- Embudo: limpiar filtros -->
-                <Border x:Name="BtnFiltroActivo"
-                        Grid.Column="2"
-                        Style="{StaticResource CircleIconButton}"
-                        HorizontalOptions="Center"
-                        VerticalOptions="Center">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnLimpiarFiltrosYActualizar" />
-                    </Border.GestureRecognizers>
-                    <Label x:Name="IconFiltro"
-                                 Style="{StaticResource CircleIconLabel}"
-                                 Text="{x:Static f:FluentUI.filter_20_regular}" />
-                </Border>
-
-                <!-- Buscar: se oculta cuando está colapsado -->
-                <Border x:Name="BtnBuscar"
-                        Grid.Column="3"
-                        Style="{StaticResource CircleIconButtonPrimary}"
-                        VerticalOptions="Center">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnBuscarTapped" />
-                    </Border.GestureRecognizers>
-                    <Label Text="{x:Static f:FluentUI.search_20_regular}"
-                           Style="{StaticResource CircleIconLabel}"
-                           TextColor="{toolkit:AppThemeResource OnPrimary}" />
-                </Border>
-
-                <Border Grid.Column="4"
-                        Style="{StaticResource CircleIconButton}"
-                        HorizontalOptions="Center"
-                        VerticalOptions="Center">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnToggleExpandir" />
-                    </Border.GestureRecognizers>
-                    <Label x:Name="IconExpandir"
-                                 Style="{StaticResource CircleIconLabel}"
-                                 Text="{x:Static f:FluentUI.chevron_up_20_regular}" FontFamily="FluentUI" />
-                </Border>
-
-            </Grid>
-
-        </VerticalStackLayout>
-
-    </Border>
+    </Grid>
 
 </ContentView>

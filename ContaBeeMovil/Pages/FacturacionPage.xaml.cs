@@ -91,9 +91,6 @@ public partial class FacturacionPage : ContentPage
 
     public bool SinCreditos => !TieneCreditos;
 
-    /// <summary>Panel de filtros expuesto para sincronización de título desde MainTabbedPage.</summary>
-    public FiltrosFacturasView Filtros => PanelFiltros;
-
     // ── Comandos ─────────────────────────────────────────────────────────────────
 
     public ICommand BuscarFacturasCommand { get; }
@@ -268,9 +265,10 @@ public partial class FacturacionPage : ContentPage
         if (AppState.Instance.ModoOffline || AppState.Instance.CuentaFiscalActual is null) return;
 
         _logs.Log("[FacturacionPage] Precarga");
-        PanelFiltros.RestaurarEstado();
+        // Antes de restaurar: sin la lista de usuarios, el filtro de creador guardado se perdería.
         if (AppState.Instance.MisUsuarios is null || AppState.Instance.MisUsuarios.Count == 0)
             await _servicioSesion.GetMisUsuariosAsync();
+        PanelFiltros.RestaurarEstado();
         await OnBuscarFacturas(PanelFiltros.BusquedaActual);
     }
 

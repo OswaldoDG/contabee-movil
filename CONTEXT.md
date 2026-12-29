@@ -13,7 +13,7 @@
 ### Emparejar el diseño (en `release2.5`)
 - Etapa A: mismos tamaños, colores y componentes en toda la app, sin cambiar el estilo. Spec aprobado: `docs/specs/2026-12-28-emparejar-diseno.md`.
 - Las 6 etapas están integradas, sin publicar.
-- Etapa B, renovar la imagen: en `feat/renovar-diseno`. Spec aprobado: `docs/specs/2026-12-29-renovar-diseno.md`. Etapas 1 (base) y 2 (Inicio) listas en Android; falta verlas en iOS y probar la animación de créditos tras una compra. Siguen listas, menú y perfil, y acceso y captura.
+- Etapa B, renovar la imagen: en `feat/renovar-diseno`. Spec aprobado: `docs/specs/2026-12-29-renovar-diseno.md`. Etapas 1 (base) y 2 (Inicio) listas en Android; falta verlas en iOS y probar la animación de créditos tras una compra. Etapa 3 en curso: Facturación lista; siguen Devoluciones, Comprobaciones y Equipo. Después, menú y perfil, y acceso y captura.
 
 ### Restauración de compras
 - La app acreditaba al RFC seleccionado y no al que compró. Corregido y con pruebas de la regla.
@@ -52,6 +52,7 @@ Anotado entre julio y octubre de 2026; confirma antes de asumir que sigue igual.
 - `ServicioDevolucion.ActualizaEstadoDevolucion`: `Admitida` pone fecha de cierre y no debería.
 - `ServicioComprobacion.ActualizaEstado`: sobrescribe la fecha "Vence" que capturó el usuario.
 - `TareasPeriodicasTranscript.PriorizarUrgentesAsync`: pone la fecha actual a los urgentes, pero la cola atiende primero la más antigua, así que los manda al final. El pod lo hace al revés (`Urgente = 0`). Revisado en código el 2026-12-28; falta confirmarlo con el servidor.
+- `ExtensionesBusquedaLotes.BusquedaLotesSQL`: devuelve `TerminacionMedioPago` siempre vacío, porque `tscript$VistaLotePaginas` no trae esa columna. La tarjeta de factura ya muestra los dígitos en cuanto lleguen. Revisado en código el 2026-12-29.
 - Los filtros por enumeración con varios valores se ignoran sin avisar.
 - Precios que parecen mal capturados: `AUTOSERVICIO50` en Google, `COLABORACION250` y `BIENVENIDA15`.
 

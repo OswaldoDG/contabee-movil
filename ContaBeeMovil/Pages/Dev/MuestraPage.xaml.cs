@@ -15,6 +15,8 @@ public partial class MuestraPage : ContentPage
         _servicioAlerta = servicioAlerta;
         _servicioToast = servicioToast;
         Selector.Elementos = new List<string> { "Primera opción", "Segunda opción", "Tercera opción" };
+        ChipConValor.Elementos = ChipSinValor.Elementos = ChipOrden.Elementos = Selector.Elementos;
+        ChipConValor.IndiceSeleccionado = 0;
     }
 
     private async void OnBotonCargaClicked(object? sender, EventArgs e)
