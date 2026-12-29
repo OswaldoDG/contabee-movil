@@ -1,6 +1,6 @@
 # Renovar la imagen de la app (etapa B)
 
-**Estado:** aprobado el 2026-12-29. Etapas 1, 2 y 3 listas; la 4, en curso.
+**Estado:** aprobado el 2026-12-29. Etapas 1 a 4 listas; la 5, en curso.
 
 ## Objetivo
 
@@ -41,17 +41,18 @@ Se compararon con bocetos de Inicio, Facturación y Mi cuenta, en claro y en osc
 
 | Clave | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `Background` | `#fefdfc` → `#f6f6f5` | `#141414` → `#121212` | Fondo de toda pantalla, encabezado y barra de pestañas |
+| `Background` | `#fefdfc` → `#eeeeec` | `#141414` → `#121212` | Fondo de toda pantalla, encabezado y barra de pestañas |
 | `CardBackground` | `#ffffff` | `#1E1E1E` → `#212121` | Tarjetas, ventanas y campos |
-| `Alternate` | `#f2f1f0` → `#ececea` | `#3a3a3a` → `#333333` | Botones de ícono, controles de opciones y estados neutros |
+| `Alternate` | `#f2f1f0` → `#e0e0dd` | `#3a3a3a` → `#333333` | Botones de ícono, controles de opciones y estados neutros |
 | `GraficaSolicitados` | `#E65100` | `#E65100` → `#ff8a4c` | Línea y leyenda de la gráfica |
 | `AutoMarca` (nueva) | `#2456C9` | `#6f97f5` | Punto que identifica al crédito de Autoservicio |
 | `ColabMarca` (nueva) | `#0B7D6A` | `#35b8a0` | Punto que identifica al crédito de Colaboración |
 | `EstadoOk` / `EstadoOkTexto` (nuevas) | `#e0f0ec` / `#22594e` | `#1d3a34` / `#8fdccb` | Estado terminado |
 | `EstadoError` / `EstadoErrorTexto` (nuevas) | `#fbe5e5` / `#a32f2f` | `#482323` / `#ffb0b0` | Estado con error |
 
+- En claro, `Background` empezó en `#f6f6f5`, pero las tarjetas se perdían. Con `#eeeeec` se separan igual que en oscuro; `Alternate`, `SecondaryText`, `Accent1`, `Disabled` y `Error` se oscurecieron en la misma proporción.
 - Los demás colores no cambian. `Auto` y `Colab` siguen igual porque llevan texto blanco encima; por eso las marcas son claves aparte.
-- Contraste calculado de los textos sobre el fondo, la tarjeta y los estados: mínimo 4.7. Sobre `Alternate` el texto va en `PrimaryText`; el gris secundario ahí se queda en 4.3.
+- Contraste calculado de los textos sobre el fondo, la tarjeta y los estados: mínimo 4.6. Sobre `Alternate` el texto va en `PrimaryText`; el gris secundario ahí se queda en 4.2.
 - **El amarillo señala lo que se toca o lo que está activo:** botón principal, botón flotante, pestaña actual, opción elegida e interruptor encendido. También identifica al crédito de Captura. Se quita de las franjas y los adornos.
 - `AppBarPrimary` desaparece: el encabezado usa `Background`.
 

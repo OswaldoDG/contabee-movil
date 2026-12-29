@@ -13,20 +13,18 @@
              Shell.TabBarIsVisible="False">
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="8">
+        <VerticalStackLayout Padding="16,8,16,24" Spacing="12">
 
             <Border Style="{StaticResource ElevatedCard}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnVersionTapped" />
                 </Border.GestureRecognizers>
-                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="12">
-                    <BoxView Style="{StaticResource Franja}" />
-                    <Image Grid.Column="1"
-                           Source="logo512.png"
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Image Source="logo512.png"
                            WidthRequest="40"
                            HeightRequest="40"
                            VerticalOptions="Center" />
-                    <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="2">
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
                         <Label Text="Contabee" Style="{StaticResource Body1Strong}" />
                         <Label x:Name="LabelVersion"
                                Style="{StaticResource Caption1}"
@@ -35,78 +33,76 @@
                 </Grid>
             </Border>
 
-            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.arrow_sync_20_filled}"
-                              Titulo="Buscar actualizaciones"
-                              Tapped="OnBuscarActualizacionTapped">
-                <views:FilaOpcion.Extra>
-                    <Grid>
-                        <ActivityIndicator x:Name="LoaderActualizacion"
-                                           IsRunning="True"
-                                           IsVisible="False"
-                                           Color="{toolkit:AppThemeResource Primary}"
-                                           WidthRequest="20"
-                                           HeightRequest="20" />
-                        <Label x:Name="IconoActualizacion"
-                               Text="{x:Static f:FluentUI.chevron_right_20_regular}"
-                               Style="{StaticResource Icono20}"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                    </Grid>
-                </views:FilaOpcion.Extra>
-            </views:FilaOpcion>
-
-            <views:FilaOpcion x:Name="FilaDispositivo"
-                              Icono="{x:Static f:FluentUIFilled.phone_20_filled}"
-                              Titulo="ID del dispositivo" />
-
-            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.wifi_1_20_filled}"
-                              Titulo="Conectado a internet">
-                <views:FilaOpcion.Extra>
-                    <Label x:Name="IconoInternet" Style="{StaticResource Icono20}" FontFamily="FluentUIFilled" />
-                </views:FilaOpcion.Extra>
-            </views:FilaOpcion>
-
-            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.cloud_20_filled}"
-                              Titulo="Servicios Contabee">
-                <views:FilaOpcion.Extra>
-                    <Grid>
-                        <ActivityIndicator x:Name="LoaderServicios"
-                                           IsRunning="True"
-                                           Color="{toolkit:AppThemeResource Primary}"
-                                           WidthRequest="20"
-                                           HeightRequest="20" />
-                        <Label x:Name="IconoServicios"
-                               Style="{StaticResource Icono20}"
-                               FontFamily="FluentUIFilled"
-                               IsVisible="False" />
-                    </Grid>
-                </views:FilaOpcion.Extra>
-            </views:FilaOpcion>
-
-            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.settings_20_filled}"
-                              Titulo="Carga actual">
-                <views:FilaOpcion.Extra>
-                    <Grid>
-                        <ActivityIndicator x:Name="LoaderCargaActual"
-                                           IsRunning="True"
-                                           Color="{toolkit:AppThemeResource Primary}"
-                                           WidthRequest="20"
-                                           HeightRequest="20" />
-                        <Label x:Name="LabelCargaActual" Style="{StaticResource Body1Strong}" IsVisible="False" />
-                    </Grid>
-                </views:FilaOpcion.Extra>
-            </views:FilaOpcion>
-
-            <!-- Logs (siempre visible) -->
-            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.bug_20_filled}"
-                              Titulo="Logs"
-                              Tapped="OnLogsTapped" />
-
-            <!-- Muestra de diseño (solo modo desarrollador) -->
-            <views:FilaOpcion x:Name="TarjetaMuestra"
-                              IsVisible="False"
-                              Icono="{x:Static f:FluentUIFilled.color_20_filled}"
-                              Titulo="Muestra de diseño"
-                              Tapped="OnMuestraTapped" />
+            <Border Style="{StaticResource GrupoFilas}">
+                <VerticalStackLayout Style="{StaticResource FilasDeGrupo}">
+                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.arrow_sync_20_filled}"
+                                      Titulo="Buscar actualizaciones"
+                                      Tapped="OnBuscarActualizacionTapped">
+                        <views:FilaOpcion.Extra>
+                            <Grid>
+                                <ActivityIndicator x:Name="LoaderActualizacion"
+                                                   IsRunning="True"
+                                                   IsVisible="False"
+                                                   Color="{toolkit:AppThemeResource Primary}"
+                                                   WidthRequest="20"
+                                                   HeightRequest="20" />
+                                <Label x:Name="IconoActualizacion"
+                                       Text="{x:Static f:FluentUI.chevron_right_20_regular}"
+                                       Style="{StaticResource Icono20}"
+                                       TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                            </Grid>
+                        </views:FilaOpcion.Extra>
+                    </views:FilaOpcion>
+                    <views:FilaOpcion x:Name="FilaDispositivo"
+                                      Icono="{x:Static f:FluentUIFilled.phone_20_filled}"
+                                      Titulo="ID del dispositivo" />
+                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.wifi_1_20_filled}"
+                                      Titulo="Conectado a internet">
+                        <views:FilaOpcion.Extra>
+                            <Label x:Name="IconoInternet" Style="{StaticResource Icono20}" FontFamily="FluentUIFilled" />
+                        </views:FilaOpcion.Extra>
+                    </views:FilaOpcion>
+                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.cloud_20_filled}"
+                                      Titulo="Servicios Contabee">
+                        <views:FilaOpcion.Extra>
+                            <Grid>
+                                <ActivityIndicator x:Name="LoaderServicios"
+                                                   IsRunning="True"
+                                                   Color="{toolkit:AppThemeResource Primary}"
+                                                   WidthRequest="20"
+                                                   HeightRequest="20" />
+                                <Label x:Name="IconoServicios"
+                                       Style="{StaticResource Icono20}"
+                                       FontFamily="FluentUIFilled"
+                                       IsVisible="False" />
+                            </Grid>
+                        </views:FilaOpcion.Extra>
+                    </views:FilaOpcion>
+                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.settings_20_filled}"
+                                      Titulo="Carga actual">
+                        <views:FilaOpcion.Extra>
+                            <Grid>
+                                <ActivityIndicator x:Name="LoaderCargaActual"
+                                                   IsRunning="True"
+                                                   Color="{toolkit:AppThemeResource Primary}"
+                                                   WidthRequest="20"
+                                                   HeightRequest="20" />
+                                <Label x:Name="LabelCargaActual" Style="{StaticResource Body1Strong}" IsVisible="False" />
+                            </Grid>
+                        </views:FilaOpcion.Extra>
+                    </views:FilaOpcion>
+                    <!-- Logs (siempre visible) -->
+                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.bug_20_filled}"
+                                      Titulo="Logs"
+                                      Tapped="OnLogsTapped" />
+                    <!-- Muestra de diseño (solo modo desarrollador) -->
+                    <views:FilaOpcion x:Name="TarjetaMuestra"
+                                      IsVisible="False"
+                                      Icono="{x:Static f:FluentUIFilled.color_20_filled}"
+                                      Titulo="Muestra de diseño"
+                                      Tapped="OnMuestraTapped" />
+                </VerticalStackLayout>
+            </Border>
 
         </VerticalStackLayout>
     </ScrollView>

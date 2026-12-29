@@ -186,9 +186,9 @@ public partial class TiendaPage : ContentPage
             .ToList();
 
         // ── Créditos por categoría (captura / colaboración / autoservicio) ──
-        await CargarCategoriaCreditosAsync(catalogo, "CREDITOS",      "credcaptura", "CREDITOS_CAPTURA",      "Captura",      "captura");
-        await CargarCategoriaCreditosAsync(catalogo, "CREDITOSCOLAB", "credcolab",   "CREDITOS_COLABORACION", "Colaboración", "colaboracion");
-        await CargarCategoriaCreditosAsync(catalogo, "CREDITOSAUTO",  "credauto",    "CREDITOS_AUTOSERVICIO", "Autoservicio", "autoservicio");
+        await CargarCategoriaCreditosAsync(catalogo, "CREDITOS",      "credcaptura", "CREDITOS_CAPTURA",      "captura");
+        await CargarCategoriaCreditosAsync(catalogo, "CREDITOSCOLAB", "credcolab",   "CREDITOS_COLABORACION", "colaboracion");
+        await CargarCategoriaCreditosAsync(catalogo, "CREDITOSAUTO",  "credauto",    "CREDITOS_AUTOSERVICIO", "autoservicio");
 
         ActualizarUI();
     }
@@ -226,7 +226,7 @@ public partial class TiendaPage : ContentPage
 
     private async Task CargarCategoriaCreditosAsync(
         ICollection<DtoCategoriasProducto> catalogo,
-        string backendClave, string propiedadFiltro, string tabClave, string nombreTipo, string imagenCategoria)
+        string backendClave, string propiedadFiltro, string tabClave, string imagenCategoria)
     {
         var categoria = catalogo.FirstOrDefault(c => c.Clave == backendClave);
         if (categoria?.Productos is null) return;
@@ -253,8 +253,7 @@ public partial class TiendaPage : ContentPage
             ? productosStore.Select(sp => new ProductoIAPModel
             {
                 Clave              = sp.ProductId,
-                Nombre             = sp.Name.Contains('(') ? sp.Name[..sp.Name.IndexOf('(')].Trim() : sp.Name,
-                Unidades           = ObtenerUnidades(sp.ProductId),
+                Nombre             = NombrePorUnidades(ObtenerUnidades(sp.ProductId)),
                 PrecioTexto        = sp.LocalizedPrice,
                 PrecioValor        = sp.MicrosPrice / 1_000_000.0,
                 DisponibleEnTienda = true,
@@ -270,8 +269,7 @@ public partial class TiendaPage : ContentPage
                 return new ProductoIAPModel
                 {
                     Clave              = $"contabee.{backendClave.ToLower()}.{p.Clave.ToLower()}",
-                    Nombre             = $"Paquete {unidades} Créditos {nombreTipo}",
-                    Unidades           = unidades,
+                    Nombre             = NombrePorUnidades(unidades),
                     PrecioTexto        = $"${precio.Precio:N2} MXN",
                     PrecioValor        = precio.Precio,
                     DisponibleEnTienda = false,
@@ -565,6 +563,9 @@ public partial class TiendaPage : ContentPage
             return $"{imagenCategoria}{unidades}.jpeg";
         return _imagenFallback.TryGetValue(imagenCategoria, out var fallback) ? fallback : "captura15.jpeg";
     }
+
+    // El tipo ya lo dice la pestaña, y los nombres de las tiendas no están escritos igual.
+    private static string NombrePorUnidades(string unidades) => $"{unidades} créditos";
 
     private string ObtenerUnidades(string iapId) =>
         BuscarProductoEnCatalogo(iapId)

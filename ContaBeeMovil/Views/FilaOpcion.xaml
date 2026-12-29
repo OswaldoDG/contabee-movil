@@ -1,32 +1,31 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<Border xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-        xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-        xmlns:f="clr-namespace:Fonts"
-        x:Class="ContaBeeMovil.Views.FilaOpcion"
-        Style="{StaticResource ElevatedCard}"
-        Padding="12">
+<Grid xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+      xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+      xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+      xmlns:f="clr-namespace:Fonts"
+      x:Class="ContaBeeMovil.Views.FilaOpcion"
+      BackgroundColor="{toolkit:AppThemeResource CardBackground}"
+      ColumnDefinitions="Auto,*,Auto"
+      ColumnSpacing="12"
+      Padding="16,12"
+      MinimumHeightRequest="48">
 
-    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
-        <BoxView x:Name="FranjaFila" Style="{StaticResource Franja}" />
-        <Label x:Name="LblIcono"
-               Grid.Column="1"
-               Style="{StaticResource Icono20}"
-               FontFamily="FluentUIFilled" />
-        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="2">
-            <Label x:Name="LblTitulo" Style="{StaticResource Body1}" />
-            <Label x:Name="LblDetalle"
-                   Style="{StaticResource Caption1}"
-                   TextColor="{toolkit:AppThemeResource SecondaryText}"
-                   IsVisible="False" />
-        </VerticalStackLayout>
-        <Label x:Name="Flecha"
-               Grid.Column="3"
-               Text="{x:Static f:FluentUI.chevron_right_20_regular}"
-               Style="{StaticResource Icono20}"
+    <Label x:Name="LblIcono"
+           Style="{StaticResource Icono20}"
+           FontFamily="FluentUIFilled" />
+    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+        <Label x:Name="LblTitulo" Style="{StaticResource Body1}" />
+        <Label x:Name="LblDetalle"
+               Style="{StaticResource Caption1}"
                TextColor="{toolkit:AppThemeResource SecondaryText}"
                IsVisible="False" />
-        <ContentView x:Name="Final" Grid.Column="3" VerticalOptions="Center" />
-    </Grid>
+    </VerticalStackLayout>
+    <Label x:Name="Flecha"
+           Grid.Column="2"
+           Text="{x:Static f:FluentUI.chevron_right_20_regular}"
+           Style="{StaticResource Icono20}"
+           TextColor="{toolkit:AppThemeResource SecondaryText}"
+           IsVisible="False" />
+    <ContentView x:Name="Final" Grid.Column="2" VerticalOptions="Center" />
 
-</Border>
+</Grid>

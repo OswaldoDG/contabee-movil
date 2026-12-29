@@ -24,7 +24,7 @@
     <!-- ========================================= -->
     <toolkit:AppThemeColor x:Key="Primary"   Light="#fec001" Dark="#fec001" />
     <toolkit:AppThemeColor x:Key="Secondary" Light="#ce8509" Dark="#ce8509" />
-    <toolkit:AppThemeColor x:Key="Alternate" Light="#ececea" Dark="#333333" />
+    <toolkit:AppThemeColor x:Key="Alternate" Light="#e0e0dd" Dark="#333333" />
 
     <!-- ========================================= -->
     <!-- CRÉDITO COLORS                            -->
@@ -41,7 +41,7 @@
     <!-- TEXT COLORS                               -->
     <!-- ========================================= -->
     <toolkit:AppThemeColor x:Key="PrimaryText"   Light="#1e1e1e" Dark="#fefdfc" />
-    <toolkit:AppThemeColor x:Key="SecondaryText" Light="#6e6e6e" Dark="#b0b0b0" />
+    <toolkit:AppThemeColor x:Key="SecondaryText" Light="#686868" Dark="#b0b0b0" />
     <toolkit:AppThemeColor x:Key="OnPrimary"     Light="#1e1e1e" Dark="#1e1e1e" />
 
     <!-- ========================================= -->
@@ -49,12 +49,12 @@
     <!-- También está escrito en: colors.xml (values y values-night), MauiSplashScreen del .csproj -->
     <!-- y StatusBarBehavior de PaginaLogin y PaginaCargando. Cámbialos juntos.     -->
     <!-- ========================================= -->
-    <toolkit:AppThemeColor x:Key="Background" Light="#f6f6f5" Dark="#121212" />
+    <toolkit:AppThemeColor x:Key="Background" Light="#eeeeec" Dark="#121212" />
 
     <!-- ========================================= -->
     <!-- ACCENT COLORS                             -->
     <!-- ========================================= -->
-    <toolkit:AppThemeColor x:Key="Accent1" Light="#d8d9db" Dark="#4a4a4a" />
+    <toolkit:AppThemeColor x:Key="Accent1" Light="#cdced0" Dark="#4a4a4a" />
     <toolkit:AppThemeColor x:Key="Accent3" Light="#fefdfc" Dark="#d8d9db" />
 
     <!-- ========================================= -->
@@ -62,7 +62,7 @@
     <!-- ========================================= -->
     <toolkit:AppThemeColor x:Key="Success" Light="#2e7566" Dark="#59b6a3" />
     <!-- Error es para texto e íconos; ErrorRelleno, para fondos con texto blanco. -->
-    <toolkit:AppThemeColor x:Key="Error"        Light="#c23f3f" Dark="#e57373" />
+    <toolkit:AppThemeColor x:Key="Error"        Light="#bb3a3a" Dark="#e57373" />
     <toolkit:AppThemeColor x:Key="ErrorRelleno" Light="#c23f3f" Dark="#c23f3f" />
     <!-- Etiqueta de un estado: fondo suave y letra del mismo tono -->
     <toolkit:AppThemeColor x:Key="EstadoOk"         Light="#e0f0ec" Dark="#1d3a34" />
@@ -78,7 +78,7 @@
     <!-- ========================================= -->
     <toolkit:AppThemeColor x:Key="Shadow"          Light="#5e000000" Dark="#b3000000"  />
     <toolkit:AppThemeColor x:Key="Icon"            Light="#000000"   Dark="#f2f1f0"  />
-    <toolkit:AppThemeColor x:Key="Disabled"        Light="#e3e3e5"   Dark="#3a3a3a"  />
+    <toolkit:AppThemeColor x:Key="Disabled"        Light="#d9d9db"   Dark="#3a3a3a"  />
     <toolkit:AppThemeColor x:Key="CardBackground"  Light="#ffffff"   Dark="#212121" />
     <toolkit:AppThemeColor x:Key="Overlay"         Light="#66000000" Dark="#99000000" />
     <toolkit:AppThemeColor x:Key="StatLabel"       Light="#000000"   Dark="#fec001"  />

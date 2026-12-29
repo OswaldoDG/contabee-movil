@@ -3,12 +3,14 @@ using ContaBeeMovil.Helpers;
 namespace ContaBeeMovil.Views;
 
 /// <summary>
-/// Fila de menú en tarjeta: ícono relleno, título y, si hacen falta, un detalle y un control a la derecha.
+/// Fila de menú: ícono relleno, título y, si hacen falta, un detalle y un control a la derecha.
+/// Va dentro de una tarjeta con el estilo GrupoFilas, junto con las demás de su sección.
 /// La flecha aparece sola en las filas que se tocan y no traen <see cref="Extra"/>.
 /// </summary>
-public partial class FilaOpcion : Border
+public partial class FilaOpcion : Grid
 {
     private EventHandler<TappedEventArgs>? _tapped;
+    private bool _secundaria;
 
     public FilaOpcion() => InitializeComponent();
 
@@ -51,9 +53,26 @@ public partial class FilaOpcion : Border
         set
         {
             if (!value) return;
-            UIHelpers.AsignarColor(FranjaFila, BoxView.ColorProperty, "Error");
             foreach (var etiqueta in new[] { LblIcono, LblTitulo, Flecha })
                 UIHelpers.AsignarColor(etiqueta, Label.TextColorProperty, "Error");
+        }
+    }
+
+    /// <summary>Opción poco usada: más chica, en gris, sin flecha y sin tarjeta. Va en un VerticalStackLayout sin estilo.</summary>
+    public bool Secundaria
+    {
+        get => _secundaria;
+        set
+        {
+            _secundaria = value;
+            if (!value) return;
+            Padding = new Thickness(16, 8);
+            MinimumHeightRequest = 44;
+            UIHelpers.AsignarColor(this, BackgroundColorProperty, "Background");
+            UIHelpers.AsignarEstilo(LblTitulo, "Body2");
+            foreach (var etiqueta in new[] { LblIcono, LblTitulo })
+                UIHelpers.AsignarColor(etiqueta, Label.TextColorProperty, "SecondaryText");
+            ActualizarFlecha();
         }
     }
 
@@ -75,5 +94,5 @@ public partial class FilaOpcion : Border
         remove => _tapped -= value;
     }
 
-    private void ActualizarFlecha() => Flecha.IsVisible = _tapped is not null && Extra is null;
+    private void ActualizarFlecha() => Flecha.IsVisible = _tapped is not null && Extra is null && !_secundaria;
 }

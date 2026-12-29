@@ -20,7 +20,7 @@
                    VerticalOptions="Center" />
             <Button Grid.Column="1"
                     Text="Ver detalles"
-                    Style="{StaticResource PrimaryButton}"
+                    Style="{StaticResource SecondaryButton}"
                     HeightRequest="40"
                     Padding="12,0"
                     VerticalOptions="Center"
@@ -66,7 +66,7 @@
                                         <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
                                     </DataTrigger>
                                     <DataTrigger TargetType="Label" Binding="{Binding EsSeleccionada}" Value="False">
-                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
+                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}" />
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>
@@ -93,46 +93,42 @@
             </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="local:ProductoIAPModel">
-                    <Grid Padding="4">
-                        <Border Style="{StaticResource ElevatedCard}" Padding="0">
-                            <VerticalStackLayout Spacing="8">
-                                <Image Source="{Binding Imagen}"
-                                       HeightRequest="80"
-                                       Aspect="AspectFill"
-                                       HorizontalOptions="Fill" />
-                                <Label Text="{Binding Nombre}"
-                                       Style="{StaticResource Body2Strong}"
-                                       HorizontalTextAlignment="Center"
-                                       MaxLines="2"
-                                       Margin="8,0" />
-                                <Button Text="Comprar"
-                                        IsEnabled="{Binding DisponibleEnTienda}"
-                                        Style="{StaticResource PrimaryButton}"
-                                        Padding="4,0"
-                                        Margin="8,0,8,8"
-                                        CommandParameter="{Binding .}"
-                                        Clicked="OnComprarClicked">
-                                    <Button.Triggers>
-                                        <DataTrigger TargetType="Button"
-                                                     Binding="{Binding DisponibleEnTienda}"
-                                                     Value="False">
-                                            <Setter Property="Text" Value="Próximamente" />
-                                        </DataTrigger>
-                                    </Button.Triggers>
-                                </Button>
-                            </VerticalStackLayout>
-                        </Border>
-                        <Border Style="{StaticResource Etiqueta}"
-                                BackgroundColor="{toolkit:AppThemeResource DarkSurface}"
-                                HorizontalOptions="End"
-                                VerticalOptions="Start"
-                                ZIndex="10"
-                                IsVisible="{Binding DisponibleEnTienda}">
-                            <Label Text="{Binding PrecioTexto}"
-                                   Style="{StaticResource Body1Strong}"
-                                   TextColor="{toolkit:AppThemeResource Primary}" />
-                        </Border>
-                    </Grid>
+                    <Border Style="{StaticResource ElevatedCard}" Padding="0" Margin="4">
+                        <Grid RowDefinitions="Auto,*,Auto,Auto">
+                            <Image Source="{Binding Imagen}"
+                                   HeightRequest="80"
+                                   Aspect="AspectFill"
+                                   HorizontalOptions="Fill" />
+                            <!-- Ocupa lo que sobra: así "Comprar" queda a la misma altura que en la tarjeta de al lado -->
+                            <Label Grid.Row="1"
+                                   Text="{Binding Nombre}"
+                                   Style="{StaticResource Body2}"
+                                   LineBreakMode="TailTruncation"
+                                   Margin="12,8,12,0" />
+                            <Label Grid.Row="2"
+                                   Text="{Binding PrecioTexto}"
+                                   IsVisible="{Binding DisponibleEnTienda}"
+                                   Style="{StaticResource Title3}"
+                                   LineBreakMode="TailTruncation"
+                                   Margin="12,0" />
+                            <Button Grid.Row="3"
+                                    Text="Comprar"
+                                    IsEnabled="{Binding DisponibleEnTienda}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Padding="4,0"
+                                    Margin="12,8,12,12"
+                                    CommandParameter="{Binding .}"
+                                    Clicked="OnComprarClicked">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button"
+                                                 Binding="{Binding DisponibleEnTienda}"
+                                                 Value="False">
+                                        <Setter Property="Text" Value="Próximamente" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+                    </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>

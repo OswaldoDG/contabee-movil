@@ -25,10 +25,12 @@
             </Grid>
 
             <!-- Los tres tipos de créditos -->
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+            <Grid ColumnDefinitions="*,1,*,1,*">
                 <views:SaldoCreditoView x:Name="SaldoCaptura" Tipo="Captura" ClaveColor="Captura" />
-                <views:SaldoCreditoView x:Name="SaldoColab" Grid.Column="1" Tipo="Colaboración" ClaveColor="ColabMarca" />
+                <BoxView Grid.Column="1" Style="{StaticResource SeparadorDatos}" />
                 <views:SaldoCreditoView x:Name="SaldoAuto" Grid.Column="2" Tipo="Autoservicio" ClaveColor="AutoMarca" />
+                <BoxView Grid.Column="3" Style="{StaticResource SeparadorDatos}" />
+                <views:SaldoCreditoView x:Name="SaldoColab" Grid.Column="4" Tipo="Colaboración" ClaveColor="ColabMarca" />
             </Grid>
 
             <Button Text="Cerrar"

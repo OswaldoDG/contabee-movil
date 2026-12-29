@@ -38,78 +38,63 @@
                            Style="{StaticResource Body1Strong}" />
                 </VerticalStackLayout>
             </Grid>
-            <BoxView Grid.Row="0"
-                     VerticalOptions="End"
-                     Style="{StaticResource Divider}" />
 
             <!-- ── BODY ── -->
             <ScrollView Grid.Row="1">
-                <VerticalStackLayout Padding="16,12" Spacing="8">
+                <VerticalStackLayout Padding="16,4,16,12" Spacing="12">
 
-                    <views:FilaOpcion x:Name="TiendaCard"
-                                      Icono="{x:Static f:FluentUIFilled.shopping_bag_20_filled}"
-                                      Titulo="Tienda"
-                                      Tapped="OnTiendaClicked" />
-                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.payment_20_filled}"
-                                      Titulo="Tarjetas"
-                                      Tapped="OnTarjetasClicked" />
-                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.tag_20_filled}"
-                                      Titulo="RFCs"
-                                      Tapped="OnRFCsClicked" />
-                    <views:FilaOpcion x:Name="CuponesCard"
-                                      Icono="{x:Static f:FluentUIFilled.ticket_diagonal_20_filled}"
-                                      Titulo="Cupones"
-                                      Tapped="OnCuponesClicked" />
-                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.settings_20_filled}"
-                                      Titulo="Mi cuenta"
-                                      Tapped="OnConfiguracionClicked" />
-                    <views:FilaOpcion x:Name="VincularmeCard"
-                                      Icono="{x:Static f:FluentUIFilled.person_link_20_filled}"
-                                      Titulo="Vincularme"
-                                      Tapped="OnVincularmeClicked" />
+                    <Border Style="{StaticResource GrupoFilas}">
+                        <VerticalStackLayout Style="{StaticResource FilasDeGrupo}">
+                            <views:FilaOpcion x:Name="TiendaCard"
+                                              Icono="{x:Static f:FluentUIFilled.shopping_bag_20_filled}"
+                                              Titulo="Tienda"
+                                              Tapped="OnTiendaClicked" />
+                            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.payment_20_filled}"
+                                              Titulo="Tarjetas"
+                                              Tapped="OnTarjetasClicked" />
+                            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.tag_20_filled}"
+                                              Titulo="RFCs"
+                                              Tapped="OnRFCsClicked" />
+                            <views:FilaOpcion x:Name="CuponesCard"
+                                              Icono="{x:Static f:FluentUIFilled.ticket_diagonal_20_filled}"
+                                              Titulo="Cupones"
+                                              Tapped="OnCuponesClicked" />
+                            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.settings_20_filled}"
+                                              Titulo="Mi cuenta"
+                                              Tapped="OnConfiguracionClicked" />
+                            <views:FilaOpcion x:Name="VincularmeCard"
+                                              Icono="{x:Static f:FluentUIFilled.person_link_20_filled}"
+                                              Titulo="Vincularme"
+                                              Tapped="OnVincularmeClicked" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Las menos usadas, con menos peso para que no compitan con las de arriba -->
+                    <VerticalStackLayout>
+                        <views:FilaOpcion Secundaria="True"
+                                          x:Name="BuzonItem"
+                                          Icono="{x:Static f:FluentUIFilled.mail_20_filled}"
+                                          Titulo="Buzón de sugerencias"
+                                          Tapped="OnBuzonClicked" />
+                        <views:FilaOpcion Secundaria="True"
+                                          x:Name="InvitarItem"
+                                          Icono="{x:Static f:FluentUIFilled.person_add_20_filled}"
+                                          Titulo="Invitar"
+                                          Tapped="OnInvitarClicked" />
+                        <views:FilaOpcion Secundaria="True"
+                                          Icono="{OnPlatform Android={x:Static f:FluentUIFilled.share_android_16_filled}, iOS={x:Static f:FluentUIFilled.share_ios_20_filled}}"
+                                          Titulo="Compartir Contabee"
+                                          Tapped="OnCompartirClicked" />
+                        <views:FilaOpcion Secundaria="True"
+                                          Icono="{x:Static f:FluentUIFilled.info_20_filled}"
+                                          Titulo="Acerca de"
+                                          Tapped="OnAcercaDeClicked" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </ScrollView>
 
             <!-- ── FOOTER ── -->
             <VerticalStackLayout Grid.Row="2" Padding="16,8,16,24">
-                <Grid x:Name="BuzonItem" ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="4,0" MinimumHeightRequest="44">
-                    <Grid.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnBuzonClicked" />
-                    </Grid.GestureRecognizers>
-                    <Label Text="{x:Static f:FluentUIFilled.mail_20_filled}" Style="{StaticResource Icono20}" FontFamily="FluentUIFilled" />
-                    <Label Grid.Column="1" Text="Buzón de sugerencias" Style="{StaticResource Body1}" VerticalOptions="Center" />
-                </Grid>
-                <Grid x:Name="InvitarItem" ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="4,0" MinimumHeightRequest="44">
-                    <Grid.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnInvitarClicked" />
-                    </Grid.GestureRecognizers>
-                    <Label Text="{x:Static f:FluentUIFilled.person_add_20_filled}" Style="{StaticResource Icono20}" FontFamily="FluentUIFilled" />
-                    <Label Grid.Column="1" Text="Invitar" Style="{StaticResource Body1}" VerticalOptions="Center" />
-                </Grid>
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="4,0" MinimumHeightRequest="44">
-                    <Grid.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnCompartirClicked" />
-                    </Grid.GestureRecognizers>
-                    <Label Style="{StaticResource Icono20}" FontFamily="FluentUIFilled">
-                        <Label.Text>
-                            <OnPlatform x:TypeArguments="x:String">
-                                <On Platform="Android" Value="{x:Static f:FluentUIFilled.share_android_16_filled}" />
-                                <On Platform="iOS" Value="{x:Static f:FluentUIFilled.share_ios_20_filled}" />
-                            </OnPlatform>
-                        </Label.Text>
-                    </Label>
-                    <Label Grid.Column="1" Text="Compartir Contabee" Style="{StaticResource Body1}" VerticalOptions="Center" />
-                </Grid>
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="4,0" MinimumHeightRequest="44">
-                    <Grid.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnAcercaDeClicked" />
-                    </Grid.GestureRecognizers>
-                    <Label Text="{x:Static f:FluentUIFilled.info_20_filled}" Style="{StaticResource Icono20}" FontFamily="FluentUIFilled" />
-                    <Label Grid.Column="1" Text="Acerca de" Style="{StaticResource Body1}" VerticalOptions="Center" />
-                </Grid>
-
-                <BoxView Style="{StaticResource Divider}" />
-
                 <!-- Toggle tema oscuro/claro. La bolita siempre va iluminada: aquí ningún lado es "apagado" -->
                 <HorizontalStackLayout Spacing="16" HorizontalOptions="Center" Margin="0,4">
                     <Label Text="{x:Static f:FluentUIFilled.weather_sunny_20_filled}"
@@ -128,7 +113,7 @@
 
                 <Button x:Name="BtnCerrarSesion"
                         Text="Cerrar sesión"
-                        Style="{StaticResource PrimaryButton}"
+                        Style="{StaticResource SecondaryButton}"
                         Margin="0,4,0,0"
                         Clicked="OnCerrarSesionClicked" />
             </VerticalStackLayout>

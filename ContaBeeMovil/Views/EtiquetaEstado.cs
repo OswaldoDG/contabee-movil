@@ -2,7 +2,7 @@ using ContaBeeMovil.Helpers;
 
 namespace ContaBeeMovil.Views;
 
-/// <summary>Estado de una factura, devolución o comprobación: verde si terminó bien, rojo si no, y neutra si sigue abierta.</summary>
+/// <summary>Estado de una factura, devolución, comprobación o cupón: verde si terminó bien, rojo si no, y neutra si sigue abierta.</summary>
 public class EtiquetaEstado : Border
 {
     public static readonly BindableProperty EstadoProperty =
@@ -27,9 +27,9 @@ public class EtiquetaEstado : Border
     {
         var (fondo, letra) = Estado switch
         {
-            "Facturada" or "Aceptada" or "Cerrada"     => ("EtiquetaOk", "EtiquetaTextoOk"),
-            "No se pudo" or "Declinada" or "Cancelada" => ("EtiquetaError", "EtiquetaTextoError"),
-            _                                          => ("Etiqueta", "EtiquetaTexto")
+            "Facturada" or "Aceptada" or "Cerrada" or "Aplicado" => ("EtiquetaOk", "EtiquetaTextoOk"),
+            "No se pudo" or "Declinada" or "Cancelada"           => ("EtiquetaError", "EtiquetaTextoError"),
+            _                                                    => ("Etiqueta", "EtiquetaTexto")
         };
         UIHelpers.AsignarEstilo(this, fondo);
         UIHelpers.AsignarEstilo(_texto, letra);

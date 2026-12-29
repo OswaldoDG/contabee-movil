@@ -99,29 +99,36 @@
 
             <Label Text="Tarjetas y etiquetas" Style="{StaticResource SectionHeader}" />
 
-            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.key_20_filled}"
-                              Titulo="Fila que se toca"
-                              Detalle="Con detalle"
-                              Tapped="OnAvisoClicked" />
-            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.settings_20_filled}" Titulo="Fila con interruptor">
-                <views:FilaOpcion.Extra>
-                    <Switch />
-                </views:FilaOpcion.Extra>
-            </views:FilaOpcion>
-            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.delete_20_filled}" Titulo="Fila de peligro" Peligro="True" />
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                <views:SaldoCreditoView Tipo="Captura" ClaveColor="Captura" Cantidad="12" />
-                <views:SaldoCreditoView Grid.Column="1" Tipo="Colaboración" ClaveColor="ColabMarca" Cantidad="5" />
-                <views:SaldoCreditoView Grid.Column="2" Tipo="Autoservicio" ClaveColor="AutoMarca" />
-            </Grid>
+            <Border Style="{StaticResource GrupoFilas}">
+                <VerticalStackLayout Style="{StaticResource FilasDeGrupo}">
+                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.key_20_filled}"
+                                      Titulo="Fila que se toca"
+                                      Detalle="Con detalle"
+                                      Tapped="OnAvisoClicked" />
+                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.settings_20_filled}" Titulo="Fila con interruptor">
+                        <views:FilaOpcion.Extra>
+                            <Switch />
+                        </views:FilaOpcion.Extra>
+                    </views:FilaOpcion>
+                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.delete_20_filled}" Titulo="Fila de peligro" Peligro="True" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource ElevatedCard}" Padding="8,12">
+                <Grid ColumnDefinitions="*,1,*,1,*">
+                    <views:SaldoCreditoView Tipo="Captura" ClaveColor="Captura" Cantidad="12" />
+                    <BoxView Grid.Column="1" Style="{StaticResource SeparadorDatos}" />
+                    <views:SaldoCreditoView Grid.Column="2" Tipo="Autoservicio" ClaveColor="AutoMarca" />
+                    <BoxView Grid.Column="3" Style="{StaticResource SeparadorDatos}" />
+                    <views:SaldoCreditoView Grid.Column="4" Tipo="Colaboración" ClaveColor="ColabMarca" Cantidad="5" />
+                </Grid>
+            </Border>
             <Border Style="{StaticResource ElevatedCard}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                    <BoxView Style="{StaticResource Franja}" />
-                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="4">
                         <Label Text="Papelería del Centro" Style="{StaticResource Body1Strong}" LineBreakMode="TailTruncation" />
                         <Label Text="Vence 15/1/27 · 3 archivos" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                     </VerticalStackLayout>
-                    <Border Grid.Column="2" Style="{StaticResource Etiqueta}" VerticalOptions="Start">
+                    <Border Grid.Column="1" Style="{StaticResource Etiqueta}" VerticalOptions="Start">
                         <Label Text="Pendiente" Style="{StaticResource EtiquetaTexto}" />
                     </Border>
                 </Grid>

@@ -13,7 +13,7 @@
 ### Emparejar el diseño (en `release2.5`)
 - Etapa A: mismos tamaños, colores y componentes en toda la app, sin cambiar el estilo. Spec aprobado: `docs/specs/2026-12-28-emparejar-diseno.md`.
 - Las 6 etapas están integradas, sin publicar.
-- Etapa B, renovar la imagen: en `feat/renovar-diseno`. Spec aprobado: `docs/specs/2026-12-29-renovar-diseno.md`. Etapas 1 (base), 2 (Inicio) y 3 (listas y detalles) listas en Android; falta verlas en iOS y probar la animación de créditos tras una compra. Etapa 4 en curso: menú, perfil, tienda y cupones. Después, acceso, captura y ventanas.
+- Etapa B, renovar la imagen: en `feat/renovar-diseno`. Spec aprobado: `docs/specs/2026-12-29-renovar-diseno.md`. Etapas 1 (base), 2 (Inicio), 3 (listas y detalles) y 4 (menú, perfil, tienda y cupones) listas en Android; falta verlas en iOS y probar la animación de créditos tras una compra. Etapa 5 en curso, la última: acceso, captura y ventanas. En iOS, revisar que "Comprar" quede alineado en la Tienda.
 
 ### Restauración de compras
 - La app acreditaba al RFC seleccionado y no al que compró. Corregido y con pruebas de la regla.

@@ -137,13 +137,6 @@
         <Setter Property="Padding" Value="{OnIdiom 15, Desktop=20}"/>
     </Style>
 
-    <Style TargetType="Border" x:Key="FiltersStyle">
-        <Setter Property="StrokeShape" Value="Rectangle"/>
-        <Setter Property="Background" Value="{toolkit:AppThemeResource Background}"/>
-        <Setter Property="StrokeThickness" Value="0"/>
-        <Setter Property="Padding" Value="8"/>
-    </Style>
-
     <!-- ========================================= -->
     <!-- TEXT INPUT LAYOUT                         -->
     <!-- ========================================= -->
@@ -359,10 +352,8 @@
     <!-- SECTION HEADER                            -->
     <!-- ========================================= -->
     <Style x:Key="SectionHeader" TargetType="Label">
-        <Setter Property="FontSize" Value="13"/>
-        <Setter Property="TextTransform" Value="Uppercase"/>
-        <Setter Property="CharacterSpacing" Value="1.5"/>
-        <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}"/>
         <Setter Property="FontFamily" Value="{OnPlatform WinUI=SegoeSemibold, iOS=.SFUI-SemiBold, MacCatalyst=.SFUI-SemiBold, Default=''}"/>
         <Setter Property="FontAttributes" Value="{OnPlatform Default=None, Android=Bold}"/>
         <Setter Property="Margin" Value="0,8,0,4"/>
@@ -378,6 +369,16 @@
         <Setter Property="Padding" Value="16"/>
     </Style>
 
+    <!-- Tarjeta que junta las FilaOpcion de una sección. La línea entre filas es el fondo del contenido, que se
+         asoma por el espacio de 1: así, al ocultar una fila, su línea también desaparece. -->
+    <Style x:Key="GrupoFilas" TargetType="Border" BasedOn="{StaticResource ElevatedCard}">
+        <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style x:Key="FilasDeGrupo" TargetType="VerticalStackLayout">
+        <Setter Property="Spacing" Value="1"/>
+        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Alternate}"/>
+    </Style>
+
     <!-- Cifra con su nombre dentro de una tarjeta, y la línea que la separa de la siguiente.
          Es un Border para que la animación de créditos le pueda dibujar el contorno. -->
     <Style x:Key="CeldaDato" TargetType="Border">
@@ -390,6 +391,15 @@
         <Setter Property="WidthRequest" Value="1"/>
         <Setter Property="Margin" Value="0,4"/>
         <Setter Property="VerticalOptions" Value="Fill"/>
+    </Style>
+
+    <!-- Punto con el color de un tipo de crédito -->
+    <Style x:Key="PuntoColor" TargetType="BoxView">
+        <Setter Property="WidthRequest" Value="10"/>
+        <Setter Property="HeightRequest" Value="10"/>
+        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="BackgroundColor" Value="Transparent"/>
+        <Setter Property="VerticalOptions" Value="Center"/>
     </Style>
 
     <!-- Tarjeta de una lista. El margen de abajo separa de la siguiente, y el de arriba lo dan los filtros. -->

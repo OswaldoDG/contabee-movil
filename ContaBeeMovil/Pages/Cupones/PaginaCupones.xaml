@@ -24,34 +24,30 @@
         <!-- Banner global: sin cuenta fiscal seleccionada (gestiona su propia visibilidad) -->
         <views:BannerCuentaFiscalView />
 
-        <!-- Mismo panel que los filtros de las listas -->
-        <Border Grid.Row="1" Style="{StaticResource FiltersStyle}">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <Border Style="{StaticResource Selector}" HeightRequest="44">
-                    <Border.Triggers>
-                        <DataTrigger TargetType="Border"
-                                     Binding="{Binding Source={x:Reference EntryCodigo}, Path=IsFocused}"
-                                     Value="True">
-                            <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
-                        </DataTrigger>
-                    </Border.Triggers>
-                    <Entry x:Name="EntryCodigo"
-                           Style="{StaticResource EntradaFiltro}"
-                           Placeholder="Código"
-                           Text="{Binding CodigoCupon}"
-                           ReturnType="Search" />
-                </Border>
-                <Button Grid.Column="1"
-                        Text="Buscar"
-                        Command="{Binding BuscarCuponCommand}"
-                        Style="{StaticResource PrimaryButton}"
-                        HeightRequest="44"
-                        Padding="24,0" />
-            </Grid>
-        </Border>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="12,4,12,12">
+            <Border Style="{StaticResource Selector}" HeightRequest="44">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border"
+                                 Binding="{Binding Source={x:Reference EntryCodigo}, Path=IsFocused}"
+                                 Value="True">
+                        <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Entry x:Name="EntryCodigo"
+                       Style="{StaticResource EntradaFiltro}"
+                       Placeholder="Código"
+                       Text="{Binding CodigoCupon}"
+                       ReturnType="Search" />
+            </Border>
+            <Button Grid.Column="1"
+                    Text="Buscar"
+                    Command="{Binding BuscarCuponCommand}"
+                    Style="{StaticResource PrimaryButton}"
+                    HeightRequest="44"
+                    Padding="24,0" />
+        </Grid>
 
         <CollectionView Grid.Row="2"
-                        Margin="0,4"
                         ItemsSource="{Binding Cupones}"
                         SelectionMode="None">
             <CollectionView.EmptyView>
@@ -64,21 +60,13 @@
 
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Border Style="{StaticResource ElevatedCard}" Margin="8,4">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                            <BoxView Style="{StaticResource Franja}" />
-
-                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                    <Border Style="{StaticResource TarjetaLista}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout VerticalOptions="Center" Spacing="4">
                                 <Label Text="{Binding Nombre}"
                                        Style="{StaticResource Body1Strong}"
                                        LineBreakMode="TailTruncation"
-                                       MaxLines="1" />
-                                <Label IsVisible="{Binding Aplicado}"
-                                       Text="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.TextoCuentaFiscalAplicacion}"
-                                       Style="{StaticResource Caption1Strong}"
-                                       TextColor="{toolkit:AppThemeResource StatLabel}"
-                                       LineBreakMode="TailTruncation"
-                                       MaxLines="1" />
+                                       MaxLines="2" />
                                 <Label Style="{StaticResource Caption1}"
                                        TextColor="{toolkit:AppThemeResource SecondaryText}"
                                        LineBreakMode="WordWrap"
@@ -91,9 +79,19 @@
                                         </FormattedString>
                                     </Label.FormattedText>
                                 </Label>
+                                <Label IsVisible="{Binding Aplicado}"
+                                       Style="{StaticResource Caption1}"
+                                       LineBreakMode="TailTruncation">
+                                    <Label.Text>
+                                        <MultiBinding StringFormat="En {0} el {1:d/M/yyyy}">
+                                            <Binding Source="{RelativeSource AncestorType={x:Type ContentPage}}" Path="BindingContext.TextoCuentaFiscalAplicacion" />
+                                            <Binding Path="Fecha" />
+                                        </MultiBinding>
+                                    </Label.Text>
+                                </Label>
                             </VerticalStackLayout>
 
-                            <Button Grid.Column="2"
+                            <Button Grid.Column="1"
                                     Text="Aplicar"
                                     IsVisible="{Binding Aplicado, Converter={StaticResource InvertedBoolConverter}}"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AplicarCuponCommand}"
@@ -102,12 +100,10 @@
                                     Padding="16,0"
                                     VerticalOptions="Center" />
 
-                            <Label Grid.Column="2"
-                                   IsVisible="{Binding Aplicado}"
-                                   Text="{Binding Fecha, StringFormat='{0:dd/MM/yy}'}"
-                                   Style="{StaticResource Caption1}"
-                                   TextColor="{toolkit:AppThemeResource SecondaryText}"
-                                   VerticalOptions="Center" />
+                            <views:EtiquetaEstado Grid.Column="1"
+                                                  Estado="Aplicado"
+                                                  IsVisible="{Binding Aplicado}"
+                                                  VerticalOptions="Start" />
                         </Grid>
                     </Border>
                 </DataTemplate>

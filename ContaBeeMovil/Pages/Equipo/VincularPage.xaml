@@ -104,17 +104,20 @@
                         <views:PasoView Numero="1" Texto="La otra persona debe haber ingresado a la aplicación con su email y contraseña." />
                         <views:PasoView Numero="2" Texto="La otra persona debe activar el menú de la app, presionar sobre la opción Vincularme y dejar su pantalla activa durante el resto del proceso." />
                         <!-- Así se ve la opción en el menú de la otra persona; aquí no hace nada -->
-                        <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.person_link_20_filled}"
-                                          Titulo="Vincularme"
-                                          Margin="36,0,0,0"
-                                          InputTransparent="True"
-                                          AutomationProperties.ExcludedWithChildren="True">
-                            <views:FilaOpcion.Extra>
-                                <Label Text="{x:Static f:FluentUI.chevron_right_20_regular}"
-                                       Style="{StaticResource Icono20}"
-                                       TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                            </views:FilaOpcion.Extra>
-                        </views:FilaOpcion>
+                        <Border Style="{StaticResource GrupoFilas}"
+                                Margin="36,0,0,0"
+                                InputTransparent="True"
+                                AutomationProperties.ExcludedWithChildren="True">
+                            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.person_link_20_filled}"
+                                              Titulo="Vincularme"
+                                              BackgroundColor="{toolkit:AppThemeResource Background}">
+                                <views:FilaOpcion.Extra>
+                                    <Label Text="{x:Static f:FluentUI.chevron_right_20_regular}"
+                                           Style="{StaticResource Icono20}"
+                                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                                </views:FilaOpcion.Extra>
+                            </views:FilaOpcion>
+                        </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout Spacing="16" IsVisible="{Binding NoEsConCuenta}">

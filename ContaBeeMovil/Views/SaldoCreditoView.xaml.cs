@@ -3,7 +3,7 @@ using ContaBeeMovil.Helpers;
 namespace ContaBeeMovil.Views;
 
 /// <summary>Créditos disponibles de un tipo. Muestra "—" mientras no se le da una cantidad.</summary>
-public partial class SaldoCreditoView : VerticalStackLayout
+public partial class SaldoCreditoView : Border
 {
     public SaldoCreditoView() => InitializeComponent();
 

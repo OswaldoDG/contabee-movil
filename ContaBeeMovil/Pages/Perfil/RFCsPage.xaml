@@ -15,14 +15,19 @@
     <Grid>
         <RefreshView x:Name="RefreshCuentas"
                      Refreshing="RefreshCuentas_Refreshing">
-        <CollectionView x:Name="ListaCuentas" Margin="16"
+        <CollectionView x:Name="ListaCuentas" Margin="16,4,16,0"
                         SelectionMode="None">
             <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
             </CollectionView.ItemsLayout>
+            <!-- Para que el botón flotante no tape la última tarjeta -->
+            <CollectionView.Footer>
+                <ContentView HeightRequest="88" />
+            </CollectionView.Footer>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <SwipeView>
+                    <!-- El fondo va aquí y en el contenido: si solo va aquí, MAUI lo copia una vez y no cambia con el tema -->
+                    <SwipeView BackgroundColor="{toolkit:AppThemeResource Background}">
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroupList>
                                 <VisualStateGroup x:Name="CommonStates">
@@ -50,36 +55,36 @@
                             </SwipeItems>
                         </SwipeView.LeftItems>
 
-                        <Border Style="{StaticResource ElevatedCard}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding OpenCommand}" />
-                            </Border.GestureRecognizers>
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                <BoxView Style="{StaticResource Franja}" />
-                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                                    <Label Text="{Binding Nombre}"
-                                           Style="{StaticResource Body1Strong}"
-                                           IsVisible="{Binding TieneNombre}" />
-                                    <Label Text="{Binding Rfc}"
-                                           Style="{StaticResource Caption1Strong}"
-                                           TextColor="{toolkit:AppThemeResource StatLabel}" />
-                                    <Label Text="{Binding Regimen}"
-                                           Style="{StaticResource Caption1}"
-                                           LineBreakMode="TailTruncation"
-                                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                                </VerticalStackLayout>
-                                <Label Grid.Column="2"
-                                             Text="{x:Static f:FluentUI.chevron_right_20_regular}"
-                                             Style="{StaticResource Icono20}"
-                                             TextColor="{toolkit:AppThemeResource SecondaryText}"
-                                             IsVisible="{Binding EsPrimaria}" />
-                                <Label Grid.Column="2"
-                                             Text="{x:Static f:FluentUIFilled.person_20_filled}" FontFamily="FluentUIFilled"
-                                             Style="{StaticResource Icono20}"
-                                             TextColor="{toolkit:AppThemeResource SecondaryText}"
-                                             IsVisible="{Binding EsSecundaria}" />
-                            </Grid>
-                        </Border>
+                        <Grid BackgroundColor="{toolkit:AppThemeResource Background}">
+                            <Border Style="{StaticResource ElevatedCard}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                        <Label Text="{Binding Nombre}"
+                                               Style="{StaticResource Body1Strong}"
+                                               IsVisible="{Binding TieneNombre}" />
+                                        <Label Text="{Binding Rfc}"
+                                               Style="{StaticResource Caption1Strong}" />
+                                        <Label Text="{Binding Regimen}"
+                                               Style="{StaticResource Caption1}"
+                                               LineBreakMode="TailTruncation"
+                                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="1"
+                                                 Text="{x:Static f:FluentUI.chevron_right_20_regular}"
+                                                 Style="{StaticResource Icono20}"
+                                                 TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                                 IsVisible="{Binding EsPrimaria}" />
+                                    <Label Grid.Column="1"
+                                                 Text="{x:Static f:FluentUIFilled.person_20_filled}" FontFamily="FluentUIFilled"
+                                                 Style="{StaticResource Icono20}"
+                                                 TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                                 IsVisible="{Binding EsSecundaria}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
                     </SwipeView>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
@@ -93,7 +98,7 @@
         <!-- FAB agregar -->
         <Border x:Name="BtnAgregar"
                 Style="{StaticResource FabBorder}"
-                Margin="0,0,16,28">
+                Margin="0,0,16,16">
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Tapped="BtnAgregar_Clicked" />
             </Border.GestureRecognizers>

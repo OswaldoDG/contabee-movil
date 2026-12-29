@@ -1,33 +1,20 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-                     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-                     x:Class="ContaBeeMovil.Views.SaldoCreditoView"
-                     Spacing="4">
+<Border xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+        xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+        x:Class="ContaBeeMovil.Views.SaldoCreditoView"
+        Style="{StaticResource CeldaDato}">
 
-    <Label x:Name="LblTipo"
-           Style="{StaticResource Caption1Strong}"
-           TextColor="{toolkit:AppThemeResource SecondaryText}"
-           HorizontalOptions="Center"
-           HorizontalTextAlignment="Center" />
+    <VerticalStackLayout>
+        <HorizontalStackLayout Spacing="8">
+            <!-- El color del tipo va en el punto: como número, el amarillo no se lee en claro ni el azul en oscuro -->
+            <BoxView x:Name="Marca" Style="{StaticResource PuntoColor}" />
+            <Label x:Name="LblCantidad" Text="—" Style="{StaticResource Title3}" />
+        </HorizontalStackLayout>
+        <Label x:Name="LblTipo"
+               Style="{StaticResource Caption1}"
+               TextColor="{toolkit:AppThemeResource SecondaryText}"
+               LineBreakMode="TailTruncation" />
+    </VerticalStackLayout>
 
-    <Border Style="{StaticResource ElevatedCard}" Padding="4,12">
-        <VerticalStackLayout Spacing="4">
-            <!-- El color del tipo va en la marca: como número, el amarillo no se lee en claro ni el azul en oscuro -->
-            <BoxView x:Name="Marca"
-                     WidthRequest="24"
-                     HeightRequest="4"
-                     HorizontalOptions="Center" />
-            <Label x:Name="LblCantidad"
-                   Text="—"
-                   Style="{StaticResource Title1}"
-                   TextColor="{toolkit:AppThemeResource StatLabel}"
-                   HorizontalOptions="Center" />
-            <Label Text="disponibles"
-                   Style="{StaticResource Caption1}"
-                   TextColor="{toolkit:AppThemeResource SecondaryText}"
-                   HorizontalOptions="Center" />
-        </VerticalStackLayout>
-    </Border>
-
-</VerticalStackLayout>
+</Border>

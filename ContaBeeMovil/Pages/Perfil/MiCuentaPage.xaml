@@ -16,50 +16,61 @@
 
             <Label Text="Cuenta" Style="{StaticResource SectionHeader}" />
 
-            <views:FilaOpcion x:Name="FilaCorreo"
-                              Icono="{x:Static f:FluentUIFilled.mail_20_filled}"
-                              Titulo="Correo en sesión" />
-            <views:FilaOpcion x:Name="FilaDispositivo"
-                              Icono="{x:Static f:FluentUIFilled.phone_20_filled}"
-                              Titulo="ID del dispositivo" />
-            <views:FilaOpcion x:Name="CardCambiarContrasena"
-                              Icono="{x:Static f:FluentUIFilled.key_20_filled}"
-                              Titulo="Cambiar contraseña"
-                              Detalle="Actualiza tu contraseña de acceso"
-                              Tapped="OnCambiarContrasenaClicked" />
+            <Border Style="{StaticResource GrupoFilas}">
+                <VerticalStackLayout Style="{StaticResource FilasDeGrupo}">
+                    <views:FilaOpcion x:Name="FilaCorreo"
+                                      Icono="{x:Static f:FluentUIFilled.mail_20_filled}"
+                                      Titulo="Correo en sesión" />
+                    <views:FilaOpcion x:Name="FilaDispositivo"
+                                      Icono="{x:Static f:FluentUIFilled.phone_20_filled}"
+                                      Titulo="ID del dispositivo" />
+                    <views:FilaOpcion x:Name="CardCambiarContrasena"
+                                      Icono="{x:Static f:FluentUIFilled.key_20_filled}"
+                                      Titulo="Cambiar contraseña"
+                                      Detalle="Actualiza tu contraseña de acceso"
+                                      Tapped="OnCambiarContrasenaClicked" />
+                </VerticalStackLayout>
+            </Border>
 
             <!-- ── Preferencias ── -->
             <Label Text="Preferencias" Style="{StaticResource SectionHeader}" />
 
-            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.layout_row_two_20_filled}"
-                              Titulo="Vista básica"
-                              Detalle="Solo lo necesario para facturar.">
-                <views:FilaOpcion.Extra>
-                    <Switch x:Name="ModoSimpleSwitch" Toggled="OnModoSimpleToggled" />
-                </views:FilaOpcion.Extra>
-            </views:FilaOpcion>
-
-            <views:FilaOpcion x:Name="CardCompartirCreditos"
-                              IsVisible="False"
-                              Icono="{x:Static f:FluentUIFilled.share_multiple_20_filled}"
-                              Titulo="Compartir créditos"
-                              Detalle="Todos tus RFC usan los mismos créditos. Los RFC que agregues después se incluyen automáticamente.">
-                <views:FilaOpcion.Extra>
-                    <Switch x:Name="CompartirCreditosSwitch" Toggled="OnCompartirCreditosToggled" />
-                </views:FilaOpcion.Extra>
-            </views:FilaOpcion>
+            <Border Style="{StaticResource GrupoFilas}">
+                <VerticalStackLayout Style="{StaticResource FilasDeGrupo}">
+                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.layout_row_two_20_filled}"
+                                      Titulo="Vista básica"
+                                      Detalle="Solo lo necesario para facturar.">
+                        <views:FilaOpcion.Extra>
+                            <Switch x:Name="ModoSimpleSwitch" Toggled="OnModoSimpleToggled" />
+                        </views:FilaOpcion.Extra>
+                    </views:FilaOpcion>
+                    <views:FilaOpcion x:Name="CardCompartirCreditos"
+                                      IsVisible="False"
+                                      Icono="{x:Static f:FluentUIFilled.share_multiple_20_filled}"
+                                      Titulo="Compartir créditos"
+                                      Detalle="Todos tus RFC usan los mismos créditos. Los RFC que agregues después se incluyen automáticamente.">
+                        <views:FilaOpcion.Extra>
+                            <Switch x:Name="CompartirCreditosSwitch" Toggled="OnCompartirCreditosToggled" />
+                        </views:FilaOpcion.Extra>
+                    </views:FilaOpcion>
+                </VerticalStackLayout>
+            </Border>
 
             <!-- ── Legal ── -->
             <Label Text="Legal" Style="{StaticResource SectionHeader}" />
 
-            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.shield_20_filled}"
-                              Titulo="Aviso de privacidad"
-                              Detalle="Consulta cómo manejamos tu información"
-                              Tapped="OnAvisoPrivacidadClicked" />
-            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.document_20_filled}"
-                              Titulo="Términos del servicio"
-                              Detalle="Condiciones de uso de la aplicación"
-                              Tapped="OnTerminosServicioClicked" />
+            <Border Style="{StaticResource GrupoFilas}">
+                <VerticalStackLayout Style="{StaticResource FilasDeGrupo}">
+                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.shield_20_filled}"
+                                      Titulo="Aviso de privacidad"
+                                      Detalle="Consulta cómo manejamos tu información"
+                                      Tapped="OnAvisoPrivacidadClicked" />
+                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.document_20_filled}"
+                                      Titulo="Términos del servicio"
+                                      Detalle="Condiciones de uso de la aplicación"
+                                      Tapped="OnTerminosServicioClicked" />
+                </VerticalStackLayout>
+            </Border>
 
             <!-- ── Zona de peligro ── -->
             <Label x:Name="DangerZone"
@@ -67,12 +78,15 @@
                    Style="{StaticResource SectionHeader}"
                    TextColor="{toolkit:AppThemeResource Error}" />
 
-            <views:FilaOpcion x:Name="CardEliminarCuenta"
-                              Peligro="True"
-                              Icono="{x:Static f:FluentUIFilled.delete_20_filled}"
-                              Titulo="Eliminar cuenta"
-                              Detalle="Esta acción es permanente e irreversible"
-                              Tapped="OnEliminarCuentaClicked" />
+            <Border x:Name="CardEliminarCuenta" Style="{StaticResource GrupoFilas}">
+                <VerticalStackLayout Style="{StaticResource FilasDeGrupo}">
+                    <views:FilaOpcion Peligro="True"
+                                      Icono="{x:Static f:FluentUIFilled.delete_20_filled}"
+                                      Titulo="Eliminar cuenta"
+                                      Detalle="Esta acción es permanente e irreversible"
+                                      Tapped="OnEliminarCuentaClicked" />
+                </VerticalStackLayout>
+            </Border>
 
         </VerticalStackLayout>
     </ScrollView>
