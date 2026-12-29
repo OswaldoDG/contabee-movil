@@ -104,7 +104,6 @@ public partial class ManualRegistroPage : ContentPage
         Title = "Nueva cuenta fiscal";
         BtnRegistrar.Texto = "Registrar";
         EntryRfc.IsReadOnly = false;
-        EntryRfc.Opacity = 1;
         BloquearTipoYRegimen(false);
         LimpiarFormulario();
     }
@@ -116,7 +115,6 @@ public partial class ManualRegistroPage : ContentPage
         Title = "Editar cuenta fiscal";
         BtnRegistrar.Texto = "Actualizar";
         EntryRfc.IsReadOnly = true;
-        EntryRfc.Opacity = 1;
         BloquearTipoYRegimen(true);
 
         var cuentaFiscal = cuenta.CuentaFiscal;
@@ -290,43 +288,14 @@ public partial class ManualRegistroPage : ContentPage
 
     private void ActualizarErroresEnLinea(string rfc, bool rfcValido, string cp, bool cpValido, bool nombreValido, bool regimenValido, bool enSubmit = false)
     {
-        if (rfcValido || (!enSubmit && rfc.Length == 0))
-        {
-            LblRfcError.IsVisible = false;
-        }
-        else
-        {
-            int rfcMax = EsFisica ? 13 : 12;
-            int faltantes = rfcMax - rfc.Length;
-            LblRfcError.Text = faltantes > 0
-                ? $"El RFC debe tener {rfcMax} caracteres."
-                : "El formato del RFC no es válido.";
-            LblRfcError.IsVisible = true;
-        }
-
-        if (cpValido || (!enSubmit && cp.Length == 0))
-            LblCpError.IsVisible = false;
-        else
-        {
-            LblCpError.Text = "El código postal debe tener 5 dígitos.";
-            LblCpError.IsVisible = true;
-        }
-
-        if (nombreValido || !enSubmit)
-            LblNombreError.IsVisible = false;
-        else
-        {
-            LblNombreError.Text = "El nombre o razón social es requerido.";
-            LblNombreError.IsVisible = true;
-        }
-
-        if (regimenValido || !enSubmit)
-            LblRegimenError.IsVisible = false;
-        else
-        {
-            LblRegimenError.Text = "Selecciona un régimen fiscal.";
-            LblRegimenError.IsVisible = true;
-        }
+        int rfcMax = EsFisica ? 13 : 12;
+        LayoutRfc.ErrorText = rfc.Length < rfcMax
+            ? $"El RFC debe tener {rfcMax} caracteres."
+            : "El formato del RFC no es válido.";
+        LayoutRfc.HasError = !rfcValido && (enSubmit || rfc.Length > 0);
+        LayoutCp.HasError = !cpValido && (enSubmit || cp.Length > 0);
+        LayoutNombre.HasError = !nombreValido && enSubmit;
+        LblRegimenError.IsVisible = !regimenValido && enSubmit;
     }
 
     private async Task Registrar()
@@ -353,8 +322,6 @@ public partial class ManualRegistroPage : ContentPage
         {
             ActualizarErroresEnLinea(rfc, rfcValido, cp, cpValido, nombreValido, regimenValido, enSubmit: true);
             LblDireccionError.IsVisible = !direccionValida;
-            if (!direccionValida)
-                LblDireccionError.Text = "Ingresa tu domicilio o confirma que no deseas proporcionarlo.";
             return;
         }
 
@@ -474,8 +441,6 @@ public partial class ManualRegistroPage : ContentPage
     private void LimpiarFormulario()
     {
         _ultimoRfcValido = string.Empty;
-        LblNombreError.IsVisible = false;
-        LblRegimenError.IsVisible = false;
         LblDireccionError.IsVisible = false;
         EntryName.Text = string.Empty;
         EntryRfc.Text = string.Empty;

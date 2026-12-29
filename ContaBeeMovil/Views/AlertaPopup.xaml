@@ -7,27 +7,19 @@
                Background="Transparent">
 
     <Border x:Name="ContenedorPopup"
-            BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}"
-            Stroke="Transparent"
-            StrokeShape="RoundRectangle 10"
-            Padding="24,20"
-            Margin="20">
-        <Border.Shadow>
-            <Shadow Brush="Black" Offset="0,4" Radius="16" Opacity="0.35"/>
-        </Border.Shadow>
+            Style="{StaticResource TarjetaPopup}">
 
         <VerticalStackLayout Spacing="12">
 
             <!-- Título -->
             <Label x:Name="LblTitulo"
-                   FontSize="20"
-                   FontAttributes="Bold"
-                   TextColor="{toolkit:AppThemeResource PrimaryText}"
-                   HorizontalOptions="Center"/>
+                   Style="{StaticResource Title3}"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center"/>
 
             <!-- Mensaje -->
             <Label x:Name="LblMensaje"
-                   FontSize="15"
+                   Style="{StaticResource Body2}"
                    TextColor="{toolkit:AppThemeResource SecondaryText}"
                    HorizontalOptions="Center"
                    HorizontalTextAlignment="Center"/>
@@ -35,22 +27,15 @@
             <!-- Botones -->
             <Grid x:Name="GridBotones"
                   ColumnDefinitions="*,*"
-                  ColumnSpacing="12"
+                  ColumnSpacing="8"
                   Margin="0,8,0,0">
                 <Button x:Name="BtnCancelar"
                         Grid.Column="0"
-                        BackgroundColor="{toolkit:AppThemeResource Alternate}"
-                        TextColor="{toolkit:AppThemeResource PrimaryText}"
-                        CornerRadius="12"
-                        HeightRequest="48"
+                        Style="{StaticResource SecondaryButton}"
                         Clicked="OnCancelar"/>
                 <Button x:Name="BtnConfirmar"
                         Grid.Column="1"
-                        BackgroundColor="{toolkit:AppThemeResource Primary}"
-                        TextColor="{toolkit:AppThemeResource OnPrimary}"
-                        CornerRadius="12"
-                        HeightRequest="48"
-                        FontAttributes="Bold"
+                        Style="{StaticResource PrimaryButton}"
                         Clicked="OnConfirmar"/>
             </Grid>
 

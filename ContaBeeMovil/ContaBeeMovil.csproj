@@ -236,18 +236,8 @@
 	       proyecto— no hay búsqueda de recurso y no falla.
 	       Costo de quitarlos: se pierde Hot Reload sobre esos dos archivos. -->
 
-	  <!-- Precedente: MascotaAvisoView.xaml (ago-2026) también se creó con
-	       Inflator="Default" copiando estas líneas y reventó igual. -->
-
-	  <!-- OJO: MascotaAvisoView NO lleva Inflator="Default". Se le puso por precaución
-	       copiando la línea de arriba y reventó en dispositivo con
-	       "No embeddedresource found for __XamlGeneratedCode__.__Type...".
-	       El precedente no aplica: ActualizacionPopup es un Popup que se crea desde C#,
-	       mientras que MascotaAvisoView es un ContentView instanciado DESDE otro XAML
-	       (PaginaCaptura.xaml, compilado por SourceGen). Con Inflator="Default" el
-	       archivo se infla en runtime en Debug y busca el .xaml embebido como recurso,
-	       que bajo MauiXamlInflator=SourceGen no existe. Bajo SourceGen —como el resto
-	       de los ContentView del proyecto— no hay búsqueda de recurso y no falla. -->
+	  <!-- Precedente (ago-2026): una vista nueva, instanciada desde PaginaCaptura.xaml, se creó con
+	       Inflator="Default" copiando estas líneas y reventó en dispositivo con el mismo error. -->
 	  <MauiXaml Update="Services\Notifications\CustomToast.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

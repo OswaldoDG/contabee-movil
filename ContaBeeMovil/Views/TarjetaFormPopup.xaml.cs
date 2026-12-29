@@ -15,12 +15,11 @@ public partial class TarjetaFormPopup : Popup
         _onResult        = onResult;
         _tarjetaEditando = tarjeta;
 
-        var screenWidth = DeviceDisplay.MainDisplayInfo.Width / DeviceDisplay.MainDisplayInfo.Density;
-        CardBorder.WidthRequest = screenWidth - 40;
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
 
         if (tarjeta != null)
         {
-            LblTitulo.Text    = "Editar Tarjeta";
+            LblTitulo.Text    = "Editar tarjeta";
             BtnAccion.Text    = "Guardar";
             EntryAlias.Text   = tarjeta.Alias;
             EntryDigitos.Text = tarjeta.UltimosDigitos;
@@ -57,11 +56,8 @@ public partial class TarjetaFormPopup : Popup
     {
         var aliasOk   = !string.IsNullOrWhiteSpace(EntryAlias.Text);
         var digitosOk = (EntryDigitos.Text?.Length ?? 0) == 4 && (EntryDigitos.Text?.All(char.IsDigit) ?? false);
-        var habilitado = aliasOk && digitosOk;
 
-        BtnAccion.IsEnabled       = habilitado;
-        BtnAccion.BackgroundColor = habilitado ? UIHelpers.GetColor("Primary") : UIHelpers.GetColor("Disabled");
-        BtnAccion.TextColor       = habilitado ? UIHelpers.GetColor("PrimaryText") : UIHelpers.GetColor("SecondaryText");
+        BtnAccion.IsEnabled = aliasOk && digitosOk;
     }
 
     private async void OnCancelar(object sender, EventArgs e)
@@ -72,34 +68,13 @@ public partial class TarjetaFormPopup : Popup
 
     private async void OnAceptar(object sender, EventArgs e)
     {
-        var alias   = EntryAlias.Text?.Trim()  ?? string.Empty;
-        var digitos = EntryDigitos.Text?.Trim() ?? string.Empty;
-
-        if (string.IsNullOrWhiteSpace(alias))
-        {
-            MostrarError("El alias no puede estar vacío.");
-            return;
-        }
-
-        if (digitos.Length != 4 || !digitos.All(char.IsDigit))
-        {
-            MostrarError("Ingresa exactamente 4 dígitos.");
-            return;
-        }
-
         _onResult(new TarjetaModel
         {
             Id             = _tarjetaEditando?.Id ?? Guid.NewGuid().ToString(),
-            Alias          = alias,
-            UltimosDigitos = digitos,
+            Alias          = EntryAlias.Text.Trim(),
+            UltimosDigitos = EntryDigitos.Text,
         });
 
         await CloseAsync(CancellationToken.None);
-    }
-
-    private void MostrarError(string mensaje)
-    {
-        LblError.Text      = mensaje;
-        LblError.IsVisible = true;
     }
 }

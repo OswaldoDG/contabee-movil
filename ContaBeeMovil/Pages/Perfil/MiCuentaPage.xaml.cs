@@ -27,7 +27,6 @@ public partial class MiCuentaPage : ContentPage
         CardCambiarContrasena.IsVisible = noEsLoginLess;
         CardEliminarCuenta.IsVisible    = noEsLoginLess;
         DangerZone.IsVisible = noEsLoginLess;
-        Divide.IsVisible = noEsLoginLess;
 
         // Puede haber cambiado solo (paso automático a completo) desde la última vez.
         _sincronizandoModoSimple = true;
@@ -115,8 +114,8 @@ public partial class MiCuentaPage : ContentPage
         var correo = await _servicioSesion.LeeEmailAsync();
         var idDispositivo = await _servicioSesion.LeeIdDeDispositivo();
 
-        LblCorreoSesion.Text = string.IsNullOrWhiteSpace(correo) ? "No disponible" : correo;
-        LblIdDispositivo.Text = string.IsNullOrWhiteSpace(idDispositivo) ? "No disponible" : idDispositivo;
+        FilaCorreo.Detalle = string.IsNullOrWhiteSpace(correo) ? "No disponible" : correo;
+        FilaDispositivo.Detalle = string.IsNullOrWhiteSpace(idDispositivo) ? "No disponible" : idDispositivo;
     }
 
     private async void OnCambiarContrasenaClicked(object sender, TappedEventArgs e)

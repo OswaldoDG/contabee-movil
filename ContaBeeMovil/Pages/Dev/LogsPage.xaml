@@ -13,16 +13,15 @@
         <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center" Padding="2">
             <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="1">
                 <Label Text="Logs"
-                       Style="{StaticResource Body1Strong}"
-                       FontSize="15"/>
+                       Style="{StaticResource Body2Strong}" />
                 <Label Text="{Binding Logs.Count, StringFormat='{0} entradas'}"
                        Style="{StaticResource Caption1}"
-                       TextColor="{toolkit:AppThemeResource SecondaryText}"
-                       FontSize="12" />
+                       TextColor="{toolkit:AppThemeResource SecondaryText}" />
             </VerticalStackLayout>
             <Button Grid.Column="1"
                     Text="Limpiar"
-                    Style="{StaticResource CleanLogsButton}"
+                    Style="{StaticResource DangerButton}"
+                    HeightRequest="44"
                     Clicked="OnLimpiarClicked"/>
         </Grid>
     </Shell.TitleView>
@@ -33,10 +32,10 @@
             <VerticalStackLayout VerticalOptions="Center"
                                  HorizontalOptions="Center"
                                  Spacing="8">
-                <Label Text="{x:Static f:FluentUI.document_text_20_regular}" FontFamily="FluentUI"
-                             FontSize="48"
-                             HorizontalOptions="Center"
-                             TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                <Label Text="{x:Static f:FluentUI.document_text_20_regular}"
+                       Style="{StaticResource Icono48}"
+                       HorizontalOptions="Center"
+                       TextColor="{toolkit:AppThemeResource SecondaryText}" />
                 <Label Text="No hay logs registrados"
                        Style="{StaticResource Body1}"
                        TextColor="{toolkit:AppThemeResource SecondaryText}"
@@ -59,26 +58,21 @@
 
                             <!-- Level badge + timestamp -->
                             <HorizontalStackLayout Spacing="8">
-                                <Border StrokeShape="RoundRectangle 4"
-                                        BackgroundColor="{Binding ColorFondo}"
-                                        StrokeThickness="0"
-                                        Padding="6,2">
+                                <Border Style="{StaticResource Etiqueta}"
+                                        BackgroundColor="{Binding ColorFondo}">
                                     <Label Text="{Binding Nivel}"
-                                           FontSize="9"
-                                           FontAttributes="Bold"
+                                           Style="{StaticResource Caption2Strong}"
                                            TextColor="{Binding ColorAccent}"/>
                                 </Border>
                                 <Label Text="{Binding Hora}"
-                                       FontSize="11"
-                                       FontFamily="OpenSansRegular"
+                                       Style="{StaticResource Caption2}"
                                        TextColor="{toolkit:AppThemeResource SecondaryText}"
                                        VerticalOptions="Center"/>
                             </HorizontalStackLayout>
 
                             <!-- Message -->
                             <Label Text="{Binding Mensaje}"
-                                   FontSize="12"
-                                   FontFamily="OpenSansRegular"
+                                   Style="{StaticResource Caption1}"
                                    TextColor="{toolkit:AppThemeResource PrimaryText}"
                                    LineBreakMode="WordWrap"/>
 

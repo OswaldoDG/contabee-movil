@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:f="clr-namespace:Fonts"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ContaBeeMovil.Pages.Perfil.MiCuentaPage"
              Title="Mi cuenta"
@@ -10,255 +11,70 @@
              Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.ForegroundColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.TabBarIsVisible="False">
-    <Grid RowDefinitions="*,Auto" Padding="10">
+    <ScrollView>
+        <VerticalStackLayout Spacing="8" Padding="16,8,16,24">
 
-        <!-- ── Contenido superior (scroll si crece) ── -->
-        <ScrollView Grid.Row="0">
-            <VerticalStackLayout Spacing="8">
+            <Label Text="Cuenta" Style="{StaticResource SectionHeader}" />
 
-                <Label Text="Cuenta"
-                   Style="{StaticResource SectionHeader}" />
+            <views:FilaOpcion x:Name="FilaCorreo"
+                              Icono="{x:Static f:FluentUIFilled.mail_20_filled}"
+                              Titulo="Correo en sesión" />
+            <views:FilaOpcion x:Name="FilaDispositivo"
+                              Icono="{x:Static f:FluentUIFilled.phone_20_filled}"
+                              Titulo="ID del dispositivo" />
+            <views:FilaOpcion x:Name="CardCambiarContrasena"
+                              Icono="{x:Static f:FluentUIFilled.key_20_filled}"
+                              Titulo="Cambiar contraseña"
+                              Detalle="Actualiza tu contraseña de acceso"
+                              Tapped="OnCambiarContrasenaClicked" />
 
-                <Border Style="{StaticResource ElevatedCard}" Padding="10">
-                    <Grid ColumnDefinitions="4,Auto,*" ColumnSpacing="10">
-                        <BoxView Grid.Column="0"
-                             BackgroundColor="{toolkit:AppThemeResource Primary}"
-                             WidthRequest="4" CornerRadius="2"
-                             VerticalOptions="Fill" />
-                        <Label Grid.Column="1"
-                                     Text="{x:Static f:FluentUIFilled.mail_20_filled}" FontFamily="FluentUIFilled"
-                                     FontSize="22"
-                                     TextColor="{toolkit:AppThemeResource Icon}"
-                                     VerticalOptions="Center" />
-                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="2">
-                            <Label Text="Correo en sesión"
-                               Style="{StaticResource Body1}" />
-                            <Label x:Name="LblCorreoSesion"
-                               FontSize="12"
-                               LineBreakMode="TailTruncation"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
+            <!-- ── Preferencias ── -->
+            <Label Text="Preferencias" Style="{StaticResource SectionHeader}" />
 
-                <Border Style="{StaticResource ElevatedCard}" Padding="10">
-                    <Grid ColumnDefinitions="4,Auto,*" ColumnSpacing="10">
-                        <BoxView Grid.Column="0"
-                             BackgroundColor="{toolkit:AppThemeResource Primary}"
-                             WidthRequest="4" CornerRadius="2"
-                             VerticalOptions="Fill" />
-                        <Label Grid.Column="1"
-                                     Text="{x:Static f:FluentUIFilled.phone_20_filled}" FontFamily="FluentUIFilled"
-                                     FontSize="22"
-                                     TextColor="{toolkit:AppThemeResource Icon}"
-                                     VerticalOptions="Center" />
-                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="2">
-                            <Label Text="ID del dispositivo"
-                               Style="{StaticResource Body1}" />
-                            <Label x:Name="LblIdDispositivo"
-                               FontSize="12"
-                               LineBreakMode="TailTruncation"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
+            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.layout_row_two_20_filled}"
+                              Titulo="Vista básica"
+                              Detalle="Solo lo necesario para facturar.">
+                <views:FilaOpcion.Extra>
+                    <Switch x:Name="ModoSimpleSwitch" Toggled="OnModoSimpleToggled" />
+                </views:FilaOpcion.Extra>
+            </views:FilaOpcion>
 
-                <Border x:Name="CardCambiarContrasena" Style="{StaticResource ElevatedCard}" Padding="10">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnCambiarContrasenaClicked" />
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="4,Auto,*,Auto" ColumnSpacing="10">
-                        <BoxView Grid.Column="0"
-                             BackgroundColor="{toolkit:AppThemeResource Primary}"
-                             WidthRequest="4" CornerRadius="2"
-                             VerticalOptions="Fill" />
-                        <Label Grid.Column="1"
-                                     Text="{x:Static f:FluentUIFilled.key_20_filled}" FontFamily="FluentUIFilled"
-                                     FontSize="22"
-                                     TextColor="{toolkit:AppThemeResource Icon}"
-                                     VerticalOptions="Center" />
-                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="2">
-                            <Label Text="Cambiar contraseña"
-                               Style="{StaticResource Body1}" />
-                            <Label Text="Actualiza tu contraseña de acceso"
-                               FontSize="12"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        </VerticalStackLayout>
-                        <Label Grid.Column="3"
-                                     Text="{x:Static f:FluentUI.chevron_right_20_regular}" FontFamily="FluentUI"
-                                     FontSize="16"
-                                     TextColor="{toolkit:AppThemeResource SecondaryText}"
-                                     VerticalOptions="Center" />
-                    </Grid>
-                </Border>
+            <views:FilaOpcion x:Name="CardCompartirCreditos"
+                              IsVisible="False"
+                              Icono="{x:Static f:FluentUIFilled.share_multiple_20_filled}"
+                              Titulo="Compartir créditos"
+                              Detalle="Todos tus RFC usan los mismos créditos. Los RFC que agregues después se incluyen automáticamente.">
+                <views:FilaOpcion.Extra>
+                    <Switch x:Name="CompartirCreditosSwitch" Toggled="OnCompartirCreditosToggled" />
+                </views:FilaOpcion.Extra>
+            </views:FilaOpcion>
 
-                <!-- ── Preferencias ── -->
-                <Label Text="Preferencias"
-                   Style="{StaticResource SectionHeader}"
-                   Margin="0,8,0,0" />
-
-                <Border Style="{StaticResource ElevatedCard}" Padding="10">
-                    <Grid ColumnDefinitions="4,Auto,*,Auto" ColumnSpacing="10">
-                        <BoxView Grid.Column="0"
-                             BackgroundColor="{toolkit:AppThemeResource Primary}"
-                             WidthRequest="4" CornerRadius="2"
-                             VerticalOptions="Fill" />
-                        <Label Grid.Column="1"
-                                     Text="{x:Static f:FluentUIFilled.layout_row_two_20_filled}" FontFamily="FluentUIFilled"
-                                     FontSize="22"
-                                     TextColor="{toolkit:AppThemeResource Icon}"
-                                     VerticalOptions="Start"
-                                     Margin="0,2,0,0" />
-                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
-                            <Label Text="Vista básica"
-                               Style="{StaticResource Body1}" />
-                            <Label Text="Solo lo necesario para facturar."
-                               FontSize="12"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        </VerticalStackLayout>
-                        <Switch Grid.Column="3"
-                                x:Name="ModoSimpleSwitch"
-                                ThumbColor="{toolkit:AppThemeResource Primary}"
-                                OnColor="{toolkit:AppThemeResource Alternate}"
-                                VerticalOptions="Start"
-                                Toggled="OnModoSimpleToggled" />
-                    </Grid>
-                </Border>
-
-                <Border x:Name="CardCompartirCreditos" Style="{StaticResource ElevatedCard}" Padding="10" IsVisible="False">
-                    <Grid ColumnDefinitions="4,Auto,*,Auto" ColumnSpacing="10">
-                        <BoxView Grid.Column="0"
-                             BackgroundColor="{toolkit:AppThemeResource Primary}"
-                             WidthRequest="4" CornerRadius="2"
-                             VerticalOptions="Fill" />
-                        <Label Grid.Column="1"
-                                     Text="{x:Static f:FluentUIFilled.share_multiple_20_filled}" FontFamily="FluentUIFilled"
-                                     FontSize="22"
-                                     TextColor="{toolkit:AppThemeResource Icon}"
-                                     VerticalOptions="Start"
-                                     Margin="0,2,0,0" />
-                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
-                            <Label Text="Compartir créditos"
-                               Style="{StaticResource Body1}" />
-                            <Label Text="Todos tus RFC usan los mismos créditos. Los RFC que agregues después se incluyen automáticamente."
-                               FontSize="12"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        </VerticalStackLayout>
-                        <Switch Grid.Column="3"
-                                x:Name="CompartirCreditosSwitch"
-                                ThumbColor="{toolkit:AppThemeResource Primary}"
-                                OnColor="{toolkit:AppThemeResource Alternate}"
-                                VerticalOptions="Start"
-                                Toggled="OnCompartirCreditosToggled" />
-                    </Grid>
-                </Border>
-
-            </VerticalStackLayout>
-        </ScrollView>
-
-        <!-- ── Legal + Zona de peligro (siempre al fondo) ── -->
-        <VerticalStackLayout Grid.Row="1" Spacing="8" Padding="0,12,0,0">
             <!-- ── Legal ── -->
-            <Label Text="Legal"
-               Style="{StaticResource SectionHeader}" />
+            <Label Text="Legal" Style="{StaticResource SectionHeader}" />
 
-            <Border Style="{StaticResource ElevatedCard}" Padding="10">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnAvisoPrivacidadClicked" />
-                </Border.GestureRecognizers>
-                <Grid ColumnDefinitions="4,Auto,*,Auto" ColumnSpacing="10">
-                    <BoxView Grid.Column="0"
-                         BackgroundColor="{toolkit:AppThemeResource Primary}"
-                         WidthRequest="4" CornerRadius="2"
-                         VerticalOptions="Fill" />
-                    <Label Grid.Column="1"
-                                 Text="{x:Static f:FluentUIFilled.shield_20_filled}" FontFamily="FluentUIFilled"
-                                 FontSize="22"
-                                 TextColor="{toolkit:AppThemeResource Icon}"
-                                 VerticalOptions="Center" />
-                    <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="2">
-                        <Label Text="Aviso de privacidad"
-                           Style="{StaticResource Body1}" />
-                        <Label Text="Consulta cómo manejamos tu información"
-                           FontSize="12"
-                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                    </VerticalStackLayout>
-                    <Label Grid.Column="3"
-                                 Text="{x:Static f:FluentUI.chevron_right_20_regular}" FontFamily="FluentUI"
-                                 FontSize="16"
-                                 TextColor="{toolkit:AppThemeResource SecondaryText}"
-                                 VerticalOptions="Center" />
-                </Grid>
-            </Border>
-
-            <Border Style="{StaticResource ElevatedCard}" Padding="10">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnTerminosServicioClicked" />
-                </Border.GestureRecognizers>
-                <Grid ColumnDefinitions="4,Auto,*,Auto" ColumnSpacing="10">
-                    <BoxView Grid.Column="0"
-                         BackgroundColor="{toolkit:AppThemeResource Primary}"
-                         WidthRequest="4" CornerRadius="2"
-                         VerticalOptions="Fill" />
-                    <Label Grid.Column="1"
-                                 Text="{x:Static f:FluentUIFilled.document_20_filled}" FontFamily="FluentUIFilled"
-                                 FontSize="22"
-                                 TextColor="{toolkit:AppThemeResource Icon}"
-                                 VerticalOptions="Center" />
-                    <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="2">
-                        <Label Text="Términos del servicio"
-                           Style="{StaticResource Body1}" />
-                        <Label Text="Condiciones de uso de la aplicación"
-                           FontSize="12"
-                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                    </VerticalStackLayout>
-                    <Label Grid.Column="3"
-                                 Text="{x:Static f:FluentUI.chevron_right_20_regular}" FontFamily="FluentUI"
-                                 FontSize="16"
-                                 TextColor="{toolkit:AppThemeResource SecondaryText}"
-                                 VerticalOptions="Center" />
-                </Grid>
-            </Border>
-
-            <BoxView x:Name="Divide" Style="{StaticResource Divider}" />
+            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.shield_20_filled}"
+                              Titulo="Aviso de privacidad"
+                              Detalle="Consulta cómo manejamos tu información"
+                              Tapped="OnAvisoPrivacidadClicked" />
+            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.document_20_filled}"
+                              Titulo="Términos del servicio"
+                              Detalle="Condiciones de uso de la aplicación"
+                              Tapped="OnTerminosServicioClicked" />
 
             <!-- ── Zona de peligro ── -->
-            <Label x:Name="DangerZone" Text="Zona de peligro"
-               Style="{StaticResource SectionHeader}"
-               TextColor="{toolkit:AppThemeResource Error}" />
+            <Label x:Name="DangerZone"
+                   Text="Zona de peligro"
+                   Style="{StaticResource SectionHeader}"
+                   TextColor="{toolkit:AppThemeResource Error}" />
 
-            <Border x:Name="CardEliminarCuenta" Style="{StaticResource ElevatedCard}" Padding="10">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnEliminarCuentaClicked" />
-                </Border.GestureRecognizers>
-                <Grid ColumnDefinitions="4,Auto,*,Auto" ColumnSpacing="10">
-                    <BoxView Grid.Column="0"
-                         BackgroundColor="{toolkit:AppThemeResource Error}"
-                         WidthRequest="4" CornerRadius="2"
-                         VerticalOptions="Fill" />
-                    <Label Grid.Column="1"
-                                 Text="{x:Static f:FluentUIFilled.delete_20_filled}" FontFamily="FluentUIFilled"
-                                 FontSize="22"
-                                 TextColor="{toolkit:AppThemeResource Error}"
-                                 VerticalOptions="Center" />
-                    <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="1">
-                        <Label Text="Eliminar cuenta"
-                           Style="{StaticResource Body1}"
-                           TextColor="{toolkit:AppThemeResource Error}" />
-                        <Label Text="Esta acción es permanente e irreversible"
-                           FontSize="10"
-                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                    </VerticalStackLayout>
-                    <Label Grid.Column="3"
-                                 Text="{x:Static f:FluentUI.chevron_right_20_regular}" FontFamily="FluentUI"
-                                 FontSize="16"
-                                 TextColor="{toolkit:AppThemeResource Error}"
-                                 VerticalOptions="Center" />
-                </Grid>
-            </Border>
+            <views:FilaOpcion x:Name="CardEliminarCuenta"
+                              Peligro="True"
+                              Icono="{x:Static f:FluentUIFilled.delete_20_filled}"
+                              Titulo="Eliminar cuenta"
+                              Detalle="Esta acción es permanente e irreversible"
+                              Tapped="OnEliminarCuentaClicked" />
 
         </VerticalStackLayout>
-
-    </Grid>
+    </ScrollView>
 
 </ContentPage>

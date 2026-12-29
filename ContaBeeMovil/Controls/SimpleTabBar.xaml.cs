@@ -19,7 +19,8 @@ public partial class SimpleTabBar : ContentView
         set => SetValue(SelectedIndexProperty, value);
     }
 
-    public bool ResaltarSoloTabsPrincipales { get; set; } = false;
+    // Según el largo del nombre: con columnas iguales, "Comprobaciones" se corta. Iguales a las del XAML.
+    private static readonly double[] Anchos = [0.8, 1, 1, 1.35, 0.8];
 
     public SimpleTabBar()
     {
@@ -45,7 +46,7 @@ public partial class SimpleTabBar : ContentView
     {
         View[] tabs = [TabInicio, TabFacturacion, TabDevoluciones, TabComprobaciones, TabEquipo];
         tabs[index].IsVisible = visible;
-        TabsGrid.ColumnDefinitions[index].Width = visible ? GridLength.Star : new GridLength(0);
+        TabsGrid.ColumnDefinitions[index].Width = visible ? new GridLength(Anchos[index], GridUnitType.Star) : new GridLength(0);
     }
 
     private void UpdateVisualState(int index)

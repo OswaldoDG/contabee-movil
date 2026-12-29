@@ -135,7 +135,7 @@ public partial class InvitarPage : ContentPage
             Filas.Remove(fila);
     }
 
-    private void OnAgregarTapped(object? sender, TappedEventArgs e)
+    private void OnAgregarClicked(object? sender, EventArgs e)
     {
         if (PuedeAgregar)
             Filas.Add(new FilaCorreo());
@@ -180,11 +180,7 @@ public partial class InvitarPage : ContentPage
             BtnEnviar.IsEnabled = hayCorreo && todoValido && !_enviando;
     }
 
-    private void MostrarLoader(bool visible)
-    {
-        Loader.IsRunning = visible;
-        Loader.Opacity = visible ? 1 : 0;
-    }
+    private void MostrarLoader(bool visible) => Loader.IsVisible = visible;
 
     private async void OnEnviarClicked(object? sender, EventArgs e)
     {

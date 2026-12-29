@@ -4,10 +4,6 @@ namespace ContaBeeMovil.Views;
 
 public partial class ActividadView : ContentView
 {
-    private const string PrefModoCreditos = "Home_ModoCreditos";
-    // 0 = Captura + Colab + Auto  |  1 = Captura + Colab  |  2 = Solo Captura
-    private int _modoCreditos;
-
     // Labels cuyo binding quedó roto por la animación (Text seteado directo), pendientes de
     // restaurar tras GetLicenciaAsync para evitar el salto visual al final.
     private readonly List<(Label numero, string bindingPath)> _bindingsPendientes = new();
@@ -15,9 +11,6 @@ public partial class ActividadView : ContentView
     public ActividadView()
     {
         InitializeComponent();
-
-        _modoCreditos = Preferences.Default.Get(PrefModoCreditos, 0);
-        AplicarModoCreditos();
 
         PullRefresh.HandlerChanged += (_, _) => AplicarColorRefresh();
 
@@ -28,15 +21,6 @@ public partial class ActividadView : ContentView
         }
     }
 
-    private void OnCreditosTapped(object sender, TappedEventArgs e)
-    {
-        // Desactivado. Para reactivar: descomentar el GestureRecognizer en ActividadView.xaml
-        // y descomentar las siguientes 3 líneas:
-        //_modoCreditos = (_modoCreditos + 1) % 3;
-        //Preferences.Default.Set(PrefModoCreditos, _modoCreditos);
-        //AplicarModoCreditos();
-    }
-
     public void ResaltarCreditos(params CreditoGanado[] creditos)
         => _ = ResaltarCreditosAsync(creditos)
             .ContinueWith(_ => MainThread.BeginInvokeOnMainThread(RestaurarBindingsCreditos));
@@ -45,7 +29,6 @@ public partial class ActividadView : ContentView
     /// Muestra el valor viejo, sube el "+N" y cuenta hasta el nuevo valor para cada crédito ganado.
     /// Deja el label mostrando el valor final con el binding roto; el caller DEBE llamar
     /// GetLicenciaAsync y luego <see cref="RestaurarBindingsCreditos"/> para evitar el salto visual.
-    /// Solo anima las tarjetas visibles según el modo de créditos actual.
     /// </summary>
     public Task ResaltarCreditosAsync(params CreditoGanado[] creditos)
     {
@@ -59,8 +42,6 @@ public partial class ActividadView : ContentView
                 TipoCreditoResaltar.Autoservicio => (BorderAuto,    BadgeAuto,    LabelAuto,    "Auto",       "CreditosAutoDisponibles"),
                 _                                => (BorderColab,   BadgeColab,   LabelColab,   "Colab",      "CreditosColabDisponibles"),
             };
-
-            if (!border.IsVisible) continue;
 
             // El label aún muestra el valor viejo (GetLicenciaAsync no se ha llamado).
             int desde = int.TryParse(numero.Text, out var v) ? v : 0;
@@ -83,17 +64,6 @@ public partial class ActividadView : ContentView
         foreach (var (numero, bindingPath) in _bindingsPendientes)
             numero.SetBinding(Label.TextProperty, new Binding(bindingPath));
         _bindingsPendientes.Clear();
-    }
-
-    private void AplicarModoCreditos()
-    {
-        var mostrarColab = _modoCreditos < 2;
-        var mostrarAuto  = _modoCreditos == 0;
-
-        VStackColab.IsVisible = mostrarColab;
-        VStackAuto.IsVisible  = mostrarAuto;
-        ColColab.Width = mostrarColab ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        ColAuto.Width  = mostrarAuto  ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
     }
 
     private void AplicarColorRefresh()

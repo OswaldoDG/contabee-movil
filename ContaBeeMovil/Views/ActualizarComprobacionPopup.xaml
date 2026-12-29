@@ -2,221 +2,84 @@
 <toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
+               xmlns:f="clr-namespace:Fonts"
                x:Class="ContaBeeMovil.Views.ActualizarComprobacionPopup"
                BackgroundColor="Transparent"
                CanBeDismissedByTappingOutsideOfPopup="False">
 
-    <Border x:Name="CardBorder"
-            BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}"
-            VerticalOptions="Center"
-            HorizontalOptions="Center"
-            StrokeShape="RoundRectangle 16"
-            Stroke="{toolkit:AppThemeResource Accent1}"
-            StrokeThickness="1"
-            Padding="16"
-            MinimumWidthRequest="280"
-            MaximumWidthRequest="560">
-        <Border.Shadow>
-            <Shadow Brush="{toolkit:AppThemeResource Shadow}"
-                    Offset="0,4"
-                    Radius="16"
-                    Opacity="0.4" />
-        </Border.Shadow>
+    <Border x:Name="ContenedorPopup" Style="{StaticResource TarjetaPopup}">
+        <!-- Con el teclado abierto o letra grande, no todo cabe -->
+        <ScrollView Style="{StaticResource ScrollPopup}">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Editar"
+                       Style="{StaticResource Title3}"
+                       HorizontalOptions="Center" />
+                <BoxView Style="{StaticResource Divider}" />
 
-        <ScrollView x:Name="PopupScroll"
-                    HorizontalScrollBarVisibility="Never">
-            <Grid WidthRequest="{Binding Source={x:Reference PopupScroll}, Path=Width}">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="Editar"
-                           FontAttributes="Bold"
-                           FontSize="24"
-                           HorizontalOptions="Center"
-                           TextColor="{toolkit:AppThemeResource PrimaryText}" />
+                <!-- Creación y vencimiento -->
+                <Grid ColumnDefinitions="2*,3*"
+                      RowDefinitions="Auto,Auto"
+                      ColumnSpacing="8"
+                      RowSpacing="4">
+                    <Label Text="Creación" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                    <Label x:Name="LblCreacion"
+                           Grid.Row="1"
+                           Style="{StaticResource Body2Strong}"
+                           VerticalOptions="Center" />
 
-                    <BoxView HeightRequest="1" Color="{toolkit:AppThemeResource Accent1}" Opacity="0.35" />
+                    <Label Grid.Column="1" Text="Vence" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                    <Border Grid.Row="1"
+                            Grid.Column="1"
+                            Style="{StaticResource Selector}"
+                            HeightRequest="{StaticResource AltoCampo}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <Label Text="{x:Static f:FluentUI.calendar_ltr_20_regular}"
+                                   Style="{StaticResource Icono20}"
+                                   TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                            <DatePicker x:Name="PickerCierre"
+                                        Grid.Column="1"
+                                        Format="dd/MM/yyyy"
+                                        MinimumDate="2000-01-01"
+                                        VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </Grid>
 
-                    <Grid ColumnDefinitions="*,Auto"
-                          RowDefinitions="Auto,Auto"
-                          ColumnSpacing="16"
-                          RowSpacing="4">
-                        <Label Grid.Row="0"
-                               Grid.Column="0"
-                               Text="Creación"
-                               FontSize="14"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        <Label Grid.Row="1"
-                               Grid.Column="0"
-                               x:Name="LblCreacion"
-                               FontSize="17"
-                               FontAttributes="Bold"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               Margin="0,6,0,0" />
-
-                        <Label Grid.Row="0"
-                               Grid.Column="1"
-                               Text="Vence"
-                               FontSize="14"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        <DatePicker Grid.Row="1"
-                                    Grid.Column="1"
-                                    x:Name="PickerCierre"
-                                    Format="dd/MM/yyyy"
-                                    MinimumDate="2000-01-01"
-                                    VerticalOptions="Center"
-                                    HorizontalOptions="Fill"
-                                    FontSize="17"
-                                    BackgroundColor="Transparent"
-                                    TextColor="{toolkit:AppThemeResource PrimaryText}" />
-                    </Grid>
-
-                    <Label x:Name="LblRfc"
-                           FontSize="16"
-                           FontAttributes="Bold"
-                           TextColor="{toolkit:AppThemeResource PrimaryText}"
-                           LineBreakMode="TailTruncation"
-                           MaxLines="1" />
-
-                    <Grid ColumnDefinitions="Auto,24,*"
-                          RowDefinitions="Auto,Auto,Auto"
-                          ColumnSpacing="8"
-                          RowSpacing="10">
-                        <Label Grid.Row="0"
-                               Grid.Column="0"
-                               Text="Depositado:"
-                               FontSize="16"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}"
-                               VerticalTextAlignment="Center" />
-                        <Label Grid.Row="0"
-                               Grid.Column="1"
-                               Text="$"
-                               FontSize="16"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               VerticalTextAlignment="Center"
-                               HorizontalTextAlignment="Center" />
-                        <Border Grid.Row="0"
-                                Grid.Column="2"
-                                BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}"
-                                Stroke="{toolkit:AppThemeResource Accent1}"
-                                StrokeThickness="1"
-                                StrokeShape="RoundRectangle 10"
-                                Padding="12,4"
-                                HorizontalOptions="Fill"
-                                VerticalOptions="Center">
-                            <Entry x:Name="EntryMonto"
-                                   Keyboard="Numeric"
-                                   Placeholder="0.00"
-                                   HorizontalOptions="Fill"
-                                   HorizontalTextAlignment="End"
-                                   FlowDirection="LeftToRight"
-                                   VerticalTextAlignment="Center"
-                                   HeightRequest="32"
-                                   FontSize="16"
-                                   Margin="0"
-                                   TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                   PlaceholderColor="{toolkit:AppThemeResource SecondaryText}" />
-                        </Border>
-
-                        <Label Grid.Row="1"
-                               Grid.Column="0"
-                               Text="Comprobado:"
-                               FontSize="16"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}"
-                               VerticalTextAlignment="Center" />
-                        <Label Grid.Row="1"
-                               Grid.Column="1"
-                               Text="$"
-                               FontSize="16"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               VerticalTextAlignment="Center"
-                               HorizontalTextAlignment="Center" />
-                        <Border Grid.Row="1"
-                                Grid.Column="2"
-                                BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}"
-                                Stroke="{toolkit:AppThemeResource Accent1}"
-                                StrokeThickness="1"
-                                StrokeShape="RoundRectangle 10"
-                                Padding="12,4"
-                                HorizontalOptions="Fill"
-                                VerticalOptions="Center">
-                            <Label x:Name="LblComprobado"
-                                   FontSize="16"
-                                   TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                    HorizontalOptions="FillAndExpand"
-                                   HorizontalTextAlignment="End"
-                                   VerticalTextAlignment="Center"
-                                   Margin="0"
-                                   HeightRequest="32" />
-                        </Border>
-
-                        <Label Grid.Row="2"
-                               Grid.Column="0"
-                               Text="Requerido:"
-                               FontSize="16"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}"
-                               VerticalTextAlignment="Center" />
-                        <Label Grid.Row="2"
-                               Grid.Column="1"
-                               Text="%"
-                               FontSize="16"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               VerticalTextAlignment="Center"
-                               HorizontalTextAlignment="Center" />
-                        <Border Grid.Row="2"
-                                Grid.Column="2"
-                                BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}"
-                                Stroke="{toolkit:AppThemeResource Accent1}"
-                                StrokeThickness="1"
-                                StrokeShape="RoundRectangle 10"
-                                Padding="12,4"
-                                HorizontalOptions="Fill"
-                                VerticalOptions="Center">
-                            <Entry x:Name="EntryPorcentaje"
-                                   Keyboard="Numeric"
-                                   Placeholder="0-100"
-                                   HorizontalOptions="Fill"
-                                   HorizontalTextAlignment="End"
-                                   FlowDirection="LeftToRight"
-                                   VerticalTextAlignment="Center"
-                                   HeightRequest="32"
-                                   FontSize="16"
-                                   Margin="0"
-                                   TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                   PlaceholderColor="{toolkit:AppThemeResource SecondaryText}" />
-                        </Border>
-                    </Grid>
-
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="ISR"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        <Border BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}"
-                                Stroke="{toolkit:AppThemeResource Accent1}"
-                                StrokeThickness="1"
-                                StrokeShape="RoundRectangle 12"
-                                Padding="12,10">
-                            <Editor x:Name="EntryDescripcion"
-                                    Placeholder="Escribe el motivo"
-                                    AutoSize="TextChanges"
-                                    HeightRequest="56"
-                                    FontSize="16"
-                                    TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                    PlaceholderColor="{toolkit:AppThemeResource SecondaryText}" />
-                        </Border>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="RFC" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                        <Label x:Name="LblRfc" Style="{StaticResource Body2Strong}" LineBreakMode="TailTruncation" />
                     </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                        <Label Text="Comprobado" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                        <Label x:Name="LblComprobado" Style="{StaticResource Body2Strong}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                </Grid>
 
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                        <Button Text="Cancelar"
-                                Style="{StaticResource SecondaryButton}"
-                                Clicked="OnCancelar" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <sf:SfTextInputLayout Hint="Depositado ($)" IsHintAlwaysFloated="True">
+                        <Entry x:Name="EntryMonto" Keyboard="Numeric" Placeholder="0.00" />
+                    </sf:SfTextInputLayout>
+                    <sf:SfTextInputLayout Grid.Column="1" Hint="Requerido (%)" IsHintAlwaysFloated="True">
+                        <Entry x:Name="EntryPorcentaje" Keyboard="Numeric" Placeholder="0-100" />
+                    </sf:SfTextInputLayout>
+                </Grid>
 
-                        <Button Grid.Column="1"
-                                Text="Guardar"
-                                Style="{StaticResource PrimaryButton}"
-                                Clicked="OnGuardar" />
-                    </Grid>
-                </VerticalStackLayout>
-            </Grid>
+                <sf:SfTextInputLayout Hint="Motivo" IsHintAlwaysFloated="True">
+                    <Editor x:Name="EntryDescripcion" HeightRequest="88" />
+                </sf:SfTextInputLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,8,0,0">
+                    <Button Text="Cancelar"
+                            Style="{StaticResource SecondaryButton}"
+                            Clicked="OnCancelar" />
+                    <Button Grid.Column="1"
+                            Text="Guardar"
+                            Style="{StaticResource PrimaryButton}"
+                            Clicked="OnGuardar" />
+                </Grid>
+            </VerticalStackLayout>
         </ScrollView>
     </Border>
 

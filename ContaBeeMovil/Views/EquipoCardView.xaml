@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:ContaBeeMovil.Pages.Equipo"
+             xmlns:f="clr-namespace:Fonts"
+             x:Class="ContaBeeMovil.Views.EquipoCardView"
+             x:DataType="vm:EquipoUsuarioItem">
+
+    <Border Style="{StaticResource ElevatedCard}">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding ConfigurarCommand}" />
+        </Border.GestureRecognizers>
+
+        <Grid ColumnDefinitions="Auto,48,*,Auto" ColumnSpacing="12">
+
+            <BoxView Style="{StaticResource Franja}">
+                <BoxView.Triggers>
+                    <DataTrigger TargetType="BoxView" Binding="{Binding EstaInactivo}" Value="True">
+                        <Setter Property="Color" Value="{toolkit:AppThemeResource Disabled}" />
+                    </DataTrigger>
+                </BoxView.Triggers>
+            </BoxView>
+
+            <!-- Iniciales; el usuario en sesión lleva además un anillo -->
+            <Grid Grid.Column="1"
+                  WidthRequest="48"
+                  HeightRequest="48"
+                  VerticalOptions="Center">
+                <Ellipse Stroke="{toolkit:AppThemeResource Primary}"
+                         StrokeThickness="2"
+                         WidthRequest="48"
+                         HeightRequest="48"
+                         IsVisible="{Binding EsUsuarioPropio}" />
+                <Ellipse Fill="{toolkit:AppThemeResource Primary}"
+                         WidthRequest="40"
+                         HeightRequest="40">
+                    <Ellipse.Triggers>
+                        <DataTrigger TargetType="Ellipse" Binding="{Binding EstaInactivo}" Value="True">
+                            <Setter Property="Fill" Value="{toolkit:AppThemeResource Disabled}" />
+                        </DataTrigger>
+                    </Ellipse.Triggers>
+                </Ellipse>
+                <Label Text="{Binding Iniciales}"
+                       Style="{StaticResource Caption1Strong}"
+                       TextColor="{toolkit:AppThemeResource OnPrimary}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding EstaInactivo}" Value="True">
+                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </Grid>
+
+            <VerticalStackLayout Grid.Column="2"
+                                 Spacing="4"
+                                 VerticalOptions="Center">
+                <Label Text="{Binding Nombre}"
+                       Style="{StaticResource Body2Strong}"
+                       LineBreakMode="TailTruncation" />
+                <Label Text="{Binding Email}"
+                       IsVisible="{Binding TieneEmail}"
+                       Style="{StaticResource Caption1}"
+                       TextColor="{toolkit:AppThemeResource SecondaryText}"
+                       LineBreakMode="TailTruncation" />
+                <!-- El usuario en sesión ya se identifica con la etiqueta "Yo" -->
+                <Label Text="{Binding TipoCuentaTexto}"
+                       IsVisible="{Binding EsUsuarioPropio, Converter={StaticResource InvertedBoolConverter}}"
+                       Style="{StaticResource Caption1}"
+                       TextColor="{toolkit:AppThemeResource SecondaryText}" />
+            </VerticalStackLayout>
+
+            <HorizontalStackLayout Grid.Column="3"
+                                   Spacing="8"
+                                   VerticalOptions="Center">
+                <Border Style="{StaticResource EtiquetaCaptura}"
+                        IsVisible="{Binding EsUsuarioPropio}">
+                    <Label Text="Yo" Style="{StaticResource EtiquetaTextoAmarillo}" />
+                </Border>
+                <Label Text="{x:Static f:FluentUI.chevron_right_20_regular}"
+                       Style="{StaticResource Icono20}"
+                       TextColor="{toolkit:AppThemeResource SecondaryText}"
+                       IsVisible="{Binding MostrarConfigurar}" />
+            </HorizontalStackLayout>
+
+        </Grid>
+    </Border>
+
+</ContentView>

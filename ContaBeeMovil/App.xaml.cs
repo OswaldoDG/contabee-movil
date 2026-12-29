@@ -136,7 +136,7 @@ public partial class App : Application
             if (fontManager is null) return;
 
             // Fuentes de íconos propias de la app (Resources/Fonts).
-            string[] familias = { "MaterialSymbols", "MaterialSymbolsFilled", "FluentUI", "FluentUIFilled", "OpenSansRegular", "OpenSansSemibold" };
+            string[] familias = { "MaterialSymbols", "MaterialSymbolsFilled", "FluentUI", "FluentUIFilled" };
             foreach (var familia in familias)
             {
                 var fuente = Microsoft.Maui.Font.OfSize(familia, 24);

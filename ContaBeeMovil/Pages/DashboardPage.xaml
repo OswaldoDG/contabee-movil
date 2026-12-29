@@ -12,36 +12,25 @@
 
     <Grid RowDefinitions="Auto,*" Padding="0">
 
-        <!--Banner: cupones disponibles-->
-        <Border Grid.Row="0"
-                IsVisible="{Binding TieneCuponBienvenida}"
-                StrokeShape="RoundRectangle 10"
-                Stroke="{toolkit:AppThemeResource Secondary}"
-                StrokeThickness="1.5"
-                BackgroundColor="{AppThemeBinding Light=#FFF8E1, Dark=#282828}"
-                Padding="10,10"
-                HorizontalOptions="Center"
-                Margin="12,5,12,0">
+        <!-- Banner: cupones disponibles -->
+        <Border IsVisible="{Binding TieneCuponBienvenida}"
+                Style="{StaticResource ElevatedCard}"
+                Stroke="{toolkit:AppThemeResource Primary}"
+                Margin="16,8,16,0">
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Command="{Binding VerCuponesCommand}" />
             </Border.GestureRecognizers>
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" VerticalOptions="Center">
-                <Image Grid.Column="0"
-                       Source="{AppThemeBinding Light=cupon_claro.png, Dark=cupon_oscuro.png}"
-                       WidthRequest="42"
-                       HeightRequest="42"
-                       Aspect="AspectFit"
-                       VerticalOptions="Center" />
-                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Image Source="{AppThemeBinding Light=cupon_claro.png, Dark=cupon_oscuro.png}"
+                       WidthRequest="40"
+                       HeightRequest="40"
+                       Aspect="AspectFit" />
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                     <Label Text="¡Tienes cupones disponibles!"
-                           FontSize="15"
-                           FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light=#ce8509, Dark=#fefdfc}"
-                           VerticalOptions="Center" />
+                           Style="{StaticResource Body2Strong}" />
                     <Label Text="Toca aquí para ver tus cupones"
-                           FontSize="12"
-                           TextColor="{toolkit:AppThemeResource SecondaryText}"
-                           VerticalOptions="Center" />
+                           Style="{StaticResource Caption1}"
+                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
                 </VerticalStackLayout>
             </Grid>
         </Border>

@@ -1,6 +1,7 @@
 using Contabee.Api.abstractions;
 using Contabee.Api.Crm;
 using CommunityToolkit.Maui.Views;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services;
 using ContaBeeMovil.Services.Notifications;
 using ContaBeeMovil.Services.Device;
@@ -19,12 +20,12 @@ public partial class PropiedadesUsuarioPopup : Popup
     private readonly Guid _cfid;
     private readonly Guid _usuarioId;
     private readonly string _nombre;
-    private readonly Func<Task>? _onAsociacionCambiada;
+    private readonly Func<bool, Task>? _onAsociacionCambiada;
     private List<PropiedadUsuarioCF> _originales = [];
     private bool _suprimirEventos;   // evita re-disparar el handler al revertir un switch
     private bool _guardando;
 
-    public PropiedadesUsuarioPopup(IServicioCrm servicioCrm, IServicioToast toast, IServicioAlerta alerta, AppState appState, Guid cfid, Guid usuarioId, string nombre, bool asociacionActiva, bool esPropio = false, Func<Task>? onAsociacionCambiada = null)
+    public PropiedadesUsuarioPopup(IServicioCrm servicioCrm, IServicioToast toast, IServicioAlerta alerta, AppState appState, Guid cfid, Guid usuarioId, string nombre, bool asociacionActiva, bool esPropio = false, Func<bool, Task>? onAsociacionCambiada = null)
     {
         InitializeComponent();
         _servicioCrm          = servicioCrm;
@@ -54,9 +55,7 @@ public partial class PropiedadesUsuarioPopup : Popup
             PanelDebug.IsVisible = true;
         }
 
-        var info = DeviceDisplay.MainDisplayInfo;
-        double density = info.Density > 0 ? info.Density : 1;
-        CardBorder.WidthRequest = (info.Width / density) - 40;
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
 
         SwitchActiva.Toggled  += OnSwitchActivaToggled;
         SwitchCaptura.Toggled += OnSwitchCapturaToggled;
@@ -133,10 +132,11 @@ public partial class PropiedadesUsuarioPopup : Popup
         }
 
         ActualizarDependencias();
-        await _toast.MostrarAsync(nuevoValor ? "Colaborador activado" : "Colaborador desactivado", ToastIcono.Info);
+        // Sin esperarlo: el aviso dura más de 2 segundos y la lista se quedaría con el estado anterior.
+        _ = _toast.MostrarAsync(nuevoValor ? "Colaborador activado" : "Colaborador desactivado", ToastIcono.Info);
 
         if (_onAsociacionCambiada is not null)
-            await _onAsociacionCambiada();
+            await _onAsociacionCambiada(nuevoValor);
     }
 
     private async void OnSwitchCapturaToggled(object? sender, ToggledEventArgs e)

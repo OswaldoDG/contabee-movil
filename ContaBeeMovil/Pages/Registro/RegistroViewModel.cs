@@ -3,6 +3,7 @@ using Contabee.Api.abstractions;
 using Contabee.Api.Ecommerce;
 using Contabee.Api.Identidad;
 using ContaBeeMovil;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Pages.Login;
 using ContaBeeMovil.Services.Dev;
 using ContaBeeMovil.Services.Device;
@@ -138,16 +139,11 @@ public class RegistroViewModel : INotifyPropertyChanged
         AceptaPrivacidad &&
         !string.IsNullOrWhiteSpace(Nombre) &&
         !string.IsNullOrWhiteSpace(Email) &&
-        !string.IsNullOrWhiteSpace(Password) &&
-        Password.Length >= 6 &&
+        RequisitosContrasena.Cumple(Password) &&
         Password == ConfirmarPassword;
 
     public ICommand RegistrarCommand { get; }
     public ICommand IrALoginCommand { get; }
-    public bool EsMinimo6 { get;  set; }
-    public bool TieneMayuscula { get;  set; }
-    public bool TieneNumero { get;  set; }
-    public bool TieneCaracterEspecial { get;  set; }
 
     private async Task Registrar()
     {

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -20,8 +21,10 @@ using TipoCuentaUsuario = Contabee.Api.Identidad.TipoCuentaUsuario;
 
 namespace ContaBeeMovil.Pages.Equipo;
 
-public class EquipoUsuarioItem
+public class EquipoUsuarioItem : INotifyPropertyChanged
 {
+    private readonly CuentaUsuario _usuario;
+
     public Guid Id { get; }
     public string Nombre { get; }
     public string Email { get; }
@@ -33,14 +36,31 @@ public class EquipoUsuarioItem
     public bool MostrarConfigurar { get; set; }
     public double SwipeItemWidth { get; set; }
     public bool EsUsuarioPropio { get; set; }
-    public bool AsociacionActiva { get; set; }
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>
+    /// Se guarda en el dato original para que la actualización silenciosa, que lo compara con el
+    /// del servidor, no encuentre diferencias y no repinte la lista.
+    /// </summary>
+    public bool AsociacionActiva
+    {
+        get => _usuario.AsociacionActiva;
+        set
+        {
+            _usuario.AsociacionActiva = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EstaInactivo)));
+        }
+    }
+
+    /// <summary>La tarjeta va en gris. La del usuario en sesión nunca: no puede desactivarse a sí mismo.</summary>
+    public bool EstaInactivo => !AsociacionActiva && !EsUsuarioPropio;
 
     public EquipoUsuarioItem(CuentaUsuario u)
     {
+        _usuario = u;
         Id = u.Id;
         Nombre = u.Nombre ?? u.UserName ?? u.Email ?? "Sin nombre";
         Email  = u.Email ?? "";
-        AsociacionActiva = u.AsociacionActiva;
 
         var partes = Nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         Iniciales = partes.Length >= 2
@@ -51,7 +71,7 @@ public class EquipoUsuarioItem
 
         // Describe el rol dentro de ESTE equipo, no el tipo de cuenta en ContaBee:
         // solo se distingue al capturista y al colaborador sin contraseña.
-        // La tarjeta del usuario en sesion no muestra esta etiqueta (TemplatePropio).
+        // La tarjeta del usuario en sesion no muestra esta etiqueta.
         TipoCuentaTexto = u.TipoCuenta switch
         {
             TipoCuentaUsuario.LoginLessCliente => "Colaborador Login Less",
@@ -93,7 +113,7 @@ public class EquipoViewModel : INotifyPropertyChanged
     private Guid? _cfidConsultado;
     private List<CuentaUsuario>? _usuariosPintados;
 
-    private IEnumerable<EquipoUsuarioItem>? _elementos;
+    private ObservableCollection<EquipoUsuarioItem>? _elementos;
     private bool _estaCargando;
     private long _totalEncontrados;
     private int _paginaActual = 1;
@@ -141,7 +161,7 @@ public class EquipoViewModel : INotifyPropertyChanged
         };
     }
 
-    public IEnumerable<EquipoUsuarioItem>? Elementos
+    public ObservableCollection<EquipoUsuarioItem>? Elementos
     {
         get => _elementos;
         private set { _elementos = value; OnPropertyChanged(); }
@@ -325,7 +345,7 @@ public class EquipoViewModel : INotifyPropertyChanged
             _tamanoPaginaEfectivo = usuarios.Count;
 
         _usuariosPintados = usuarios;
-        Elementos = MapearItems(usuarios);
+        Elementos = new(MapearItems(usuarios));
 
         TotalEncontrados = total;
         PaginaActual = pagina;
@@ -339,7 +359,7 @@ public class EquipoViewModel : INotifyPropertyChanged
     {
         var info       = DeviceDisplay.MainDisplayInfo;
         double density = info.Density > 0 ? info.Density : 1;
-        double cardWidth   = (info.Width / density) - 32; // SwipeView Margin="16,6" → 16×2 horizontal
+        double cardWidth   = (info.Width / density) - 16; // margen de la tarjeta: 8 de cada lado
         double swipeWidth  = cardWidth * 0.75;
 
         bool esPrimario = _appState.CuentaFiscalActual?.TipoCuenta == TipoCuenta.Primaria;
@@ -377,14 +397,22 @@ public class EquipoViewModel : INotifyPropertyChanged
         var cfid = _appState.CuentaFiscalActual?.CuentaFiscalId;
         if (cfid == null) return;
         var popup = new PropiedadesUsuarioPopup(_servicioCrm, _toast, _servicioAlerta, _appState, cfid.Value, item.Id, item.Nombre, item.AsociacionActiva, item.EsUsuarioPropio,
-            onAsociacionCambiada: async () =>
+            onAsociacionCambiada: async activa =>
             {
                 MarcarListadoModificado();
+                _versionBusqueda++; // una consulta en curso trae el estado anterior: no debe pintarse
+                if (BuscarEnPantalla(cfid.Value, item.Id) is { } visible)
+                    visible.AsociacionActiva = activa;
+
                 await _servicioSesion.GetMisUsuariosAsync();
-                await EjecutarBusqueda(PaginaActual);
+                await EjecutarBusqueda(PaginaActual, silenciosa: true);
             });
         await Application.Current!.Windows[0].Page!.ShowPopupAsync(popup);
     }
+
+    // Por Id: mientras respondía el servidor, la lista pudo repintarse o cambiar de cuenta fiscal.
+    private EquipoUsuarioItem? BuscarEnPantalla(Guid cfid, Guid usuarioId)
+        => cfid == _cfidConsultado ? Elementos?.FirstOrDefault(i => i.Id == usuarioId) : null;
 
     private async Task ConfirmarEliminarAsync(EquipoUsuarioItem item)
     {
@@ -405,8 +433,18 @@ public class EquipoViewModel : INotifyPropertyChanged
             _logs.Info($"[Equipo] Usuario eliminado — Id={item.Id}");
             _ = _toast.MostrarAsync("Usuario eliminado del equipo", ToastIcono.Info);
             MarcarListadoModificado();
+            _versionBusqueda++; // una consulta en curso todavía lo trae: no debe pintarse
+            if (BuscarEnPantalla(cfid.Value, item.Id) is { } visible)
+            {
+                Elementos!.Remove(visible);
+                _usuariosPintados?.RemoveAll(u => u.Id == item.Id);
+                TotalEncontrados--;
+            }
+
+            // Si era el último de su página, se muestra la anterior.
+            var pagina = Elementos is { Count: 0 } && PaginaActual > 1 ? PaginaActual - 1 : PaginaActual;
             await _servicioSesion.GetMisUsuariosAsync();
-            await EjecutarBusqueda(PaginaActual);
+            await EjecutarBusqueda(pagina, silenciosa: pagina == PaginaActual);
         }
         else
         {

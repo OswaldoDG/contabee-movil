@@ -1,4 +1,5 @@
 using CommunityToolkit.Maui.Views;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services.Device;
 
 namespace ContaBeeMovil.Views;
@@ -12,13 +13,12 @@ public partial class CrearDevolucionPopup : Popup
         InitializeComponent();
         _onResult = onResult;
 
-        var screenWidth = DeviceDisplay.MainDisplayInfo.Width / DeviceDisplay.MainDisplayInfo.Density;
-        CardBorder.WidthRequest = Math.Min(screenWidth - 40, 420);
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
 
         var creditos = AppState.Instance.Licenciamiento?.CreditosColabDisponibles ?? 0;
         BadgeColab.IsVisible       = creditos > 0;
         BadgeSinCreditos.IsVisible = creditos <= 0;
-        LblCreditosColab.Text      = creditos.ToString();
+        LblCreditosColab.Text      = $"{creditos} créditos";
     }
 
     private async void OnCancelar(object sender, EventArgs e)

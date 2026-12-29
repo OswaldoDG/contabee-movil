@@ -8,45 +8,34 @@
              Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
              Title="Comprobantes">
 
-    <Border Grid.Row="0"
-            Padding="0"
-            BackgroundColor="{toolkit:AppThemeResource Accent1}"
-            StrokeShape="RoundRectangle 1,1,0,0">
-        <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,*"
+          BackgroundColor="{toolkit:AppThemeResource Accent1}">
 
         <!-- Controles de consulta -->
-            <VerticalStackLayout>
-                <views:FiltrosFacturasView x:Name="PanelFiltros"
-                                   BuscarCommand="{Binding BuscarFacturasCommand}" />
+        <VerticalStackLayout>
+            <views:FiltrosFacturasView x:Name="PanelFiltros"
+                                       BuscarCommand="{Binding BuscarFacturasCommand}" />
 
-                <!-- Banner: sin créditos de captura -->
-                <Border IsVisible="{Binding SinCreditos}"
-                StrokeShape="RoundRectangle 10"
-                Stroke="{toolkit:AppThemeResource Primary}"
-                StrokeThickness="0"
-                BackgroundColor="{toolkit:AppThemeResource Primary}"
-                Padding="10,5"
-                Margin="8,2,8,4">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                        <Label Grid.Column="0"
-                                     Text="{x:Static f:FluentUIFilled.warning_20_filled}" FontFamily="FluentUIFilled"
-                                     FontSize="18"
-                                     TextColor="{toolkit:AppThemeResource OnPrimary}"
-                                     VerticalOptions="Center" />
-                        <Label Grid.Column="1"
-                       Text="No tienes créditos de captura disponibles."
-                       FontSize="13"
-                       TextColor="{toolkit:AppThemeResource PrimaryText}"
-                       LineBreakMode="WordWrap"
-                       VerticalOptions="Center" />
-                    </Grid>
-                </Border>
-            </VerticalStackLayout>
+            <!-- Banner: sin créditos de captura -->
+            <Border IsVisible="{Binding SinCreditos}"
+                    BackgroundColor="{toolkit:AppThemeResource Primary}"
+                    Padding="12,8"
+                    Margin="8,8,8,4">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Label Text="{x:Static f:FluentUIFilled.warning_20_filled}"
+                           Style="{StaticResource Icono20}"
+                           FontFamily="FluentUIFilled"
+                           TextColor="{toolkit:AppThemeResource OnPrimary}" />
+                    <Label Grid.Column="1"
+                           Text="No tienes créditos de captura disponibles."
+                           Style="{StaticResource Caption1}"
+                           TextColor="{toolkit:AppThemeResource OnPrimary}"
+                           VerticalOptions="Center" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
 
-
-        <!-- Lista de resultados + FAB -->
-        <Grid Grid.Row="1">
-        <views:ResultadosListaView
+        <views:ResultadosListaView Grid.Row="1"
                                    EstaCargando="{Binding EstaCargando}"
                                    Elementos="{Binding Elementos}"
                                    TotalEncontrados="{Binding TotalEncontrados}"
@@ -62,24 +51,29 @@
             </views:ResultadosListaView.PlantillaItem>
         </views:ResultadosListaView>
 
-            <!-- FAB Captura -->
-            <Border Style="{StaticResource FabBorder}"
-                    Margin="0,0,8,5">
-                <Border.Triggers>
-                    <DataTrigger TargetType="Border" Binding="{Binding SinCreditos}" Value="True">
-                        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Disabled}" />
+        <!-- FAB Captura -->
+        <Border Grid.Row="1"
+                Style="{StaticResource FabBorder}"
+                Margin="0,0,8,4">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding SinCreditos}" Value="True">
+                    <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Disabled}" />
+                </DataTrigger>
+            </Border.Triggers>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnAbrirCaptura" />
+            </Border.GestureRecognizers>
+            <Label Text="{x:Static f:FluentUIFilled.camera_20_filled}"
+                   Style="{StaticResource FabIcon}"
+                   FontFamily="FluentUIFilled">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding SinCreditos}" Value="True">
+                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
                     </DataTrigger>
-                </Border.Triggers>
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnAbrirCaptura" />
-                </Border.GestureRecognizers>
-                <Label Text="{x:Static f:FluentUIFilled.camera_20_filled}" FontFamily="FluentUIFilled"
-                             Style="{StaticResource FabIcon}" />
-            </Border>
-
-        </Grid>
+                </Label.Triggers>
+            </Label>
+        </Border>
 
     </Grid>
-    </Border>
 
 </ContentPage>

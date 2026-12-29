@@ -5,30 +5,26 @@
              xmlns:vm="clr-namespace:ContaBeeMovil.Pages.Equipo"
              x:Class="ContaBeeMovil.Pages.Equipo.SolicitudTokenPage"
              x:DataType="vm:SolicitudTokenViewModel"
-             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
-             Shell.TabBarIsVisible="False"
-             BackgroundColor="{toolkit:AppThemeResource Background}"
              Title="Token de vinculación"
-             Padding="0">
+             BackgroundColor="{toolkit:AppThemeResource Background}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"
+             Shell.ForegroundColor="{toolkit:AppThemeResource PrimaryText}"
+             Shell.TabBarIsVisible="False">
 
-    <Grid BackgroundColor="{toolkit:AppThemeResource Background}"
-          RowDefinitions="*,Auto">
+    <Grid RowDefinitions="*,Auto">
 
-        <!-- Contenido centrado -->
-        <VerticalStackLayout Grid.Row="0"
-                             VerticalOptions="StartAndExpand"
-                             HorizontalOptions="FillAndExpand"
-                             Spacing="32"
-                             Padding="16,10">
+        <VerticalStackLayout VerticalOptions="Start"
+                             Spacing="24"
+                             Padding="16,24">
 
-            <!-- Logo -->
             <Image Source="contabee.svg"
                    WidthRequest="200"
                    HeightRequest="200"
                    HorizontalOptions="Center"
                    Aspect="AspectFit" />
 
-            <!-- Spinner de carga inicial -->
+            <!-- Mientras llega el código -->
             <ActivityIndicator IsRunning="{Binding EstaCargando}"
                                IsVisible="{Binding EstaCargando}"
                                Color="{toolkit:AppThemeResource Primary}"
@@ -36,30 +32,20 @@
                                WidthRequest="48"
                                HeightRequest="48" />
 
-            <!-- Token + espera (visible tras obtener token) -->
-            <VerticalStackLayout IsVisible="{Binding MostrarToken}"
-                                 Spacing="24"
-                                 HorizontalOptions="Fill">
+            <!-- Código y espera -->
+            <VerticalStackLayout IsVisible="{Binding MostrarToken}" Spacing="24">
 
-                <!-- Cajas de caracteres del token -->
                 <HorizontalStackLayout HorizontalOptions="Center"
                                        Spacing="8"
                                        BindableLayout.ItemsSource="{Binding TokenChars}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:TokenCaracter">
-                            <Border WidthRequest="{Binding Ancho}"
-                                    HeightRequest="{Binding Alto}"
-                                    StrokeShape="RoundRectangle 10"
-                                    StrokeThickness="2"
-                                    Stroke="{toolkit:AppThemeResource Accent1}"
-                                    BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}">
-                                <Border.Shadow>
-                                    <Shadow Brush="Black" Radius="8" Opacity="0.10" Offset="0,3" />
-                                </Border.Shadow>
+                            <Border Style="{StaticResource CajaCodigo}"
+                                    WidthRequest="{Binding Ancho}"
+                                    HeightRequest="{Binding Alto}">
                                 <Label Text="{Binding Letra}"
                                        FontSize="{Binding FontSize}"
                                        FontAttributes="Bold"
-                                       TextColor="{toolkit:AppThemeResource PrimaryText}"
                                        HorizontalOptions="Center"
                                        VerticalOptions="Center"
                                        LineBreakMode="NoWrap" />
@@ -68,15 +54,14 @@
                     </BindableLayout.ItemTemplate>
                 </HorizontalStackLayout>
 
-                <!-- Spinner de espera + texto -->
-                <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                <VerticalStackLayout Spacing="12" HorizontalOptions="Center">
                     <ActivityIndicator IsRunning="True"
                                        Color="{toolkit:AppThemeResource Primary}"
                                        HorizontalOptions="Center"
                                        WidthRequest="40"
                                        HeightRequest="40" />
                     <Label Text="Esperando vinculación..."
-                           FontSize="20"
+                           Style="{StaticResource Body1}"
                            TextColor="{toolkit:AppThemeResource SecondaryText}"
                            HorizontalOptions="Center" />
                 </VerticalStackLayout>
@@ -85,28 +70,21 @@
 
         </VerticalStackLayout>
 
-        <!-- Botón Cancelar -->
-        <Button Grid.Row="1" HorizontalOptions="Center"
+        <Button Grid.Row="1"
                 Text="Cancelar"
                 Command="{Binding CancelarCommand}"
-                BorderColor="{toolkit:AppThemeResource Accent1}"
-                BorderWidth="1"
-                Margin="24,12,24,32"
-                Padding="20,2,20,2"
-                HeightRequest="50"
-                CornerRadius="10"
-                BackgroundColor="Transparent"
-                TextColor="{toolkit:AppThemeResource PrimaryText}"
-                FontAttributes="Bold"
-                FontSize="16" />
+                Style="{StaticResource SecondaryButton}"
+                Padding="24,0"
+                Margin="16,12,16,24"
+                HorizontalOptions="Center" />
 
-        <!-- Overlay de inicio de sesión (se activa tras confirmar vinculación) -->
+        <!-- Tapa la pantalla cuando ya se vinculó y está entrando a la app -->
         <Grid Grid.RowSpan="2"
               BackgroundColor="{toolkit:AppThemeResource Background}"
               IsVisible="{Binding EstaIniciandoSesion}">
             <VerticalStackLayout VerticalOptions="Center"
                                  HorizontalOptions="Center"
-                                 Spacing="28">
+                                 Spacing="24">
                 <Image Source="contabee.svg"
                        WidthRequest="140"
                        HeightRequest="140"
@@ -118,7 +96,7 @@
                                    WidthRequest="48"
                                    HeightRequest="48" />
                 <Label Text="Iniciando sesión..."
-                       FontSize="18"
+                       Style="{StaticResource Body1}"
                        TextColor="{toolkit:AppThemeResource SecondaryText}"
                        HorizontalOptions="Center" />
             </VerticalStackLayout>

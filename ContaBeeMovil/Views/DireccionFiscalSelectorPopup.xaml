@@ -4,27 +4,16 @@
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
                x:Class="ContaBeeMovil.Views.DireccionFiscalSelectorPopup"
                CanBeDismissedByTappingOutsideOfPopup="True"
-               Background="Transparent" >
+               Background="Transparent">
 
-    <Border BackgroundColor="{toolkit:AppThemeResource Background}"
-            Stroke="Transparent"
-            StrokeShape="RoundRectangle 10"
-            Padding="20,24"
-            WidthRequest="320">
-        <Border.Shadow>
-            <Shadow Brush="Black" Offset="0,2" Radius="10" Opacity="0.1" />
-        </Border.Shadow>
+    <Border x:Name="ContenedorPopup" Style="{StaticResource TarjetaPopup}">
+        <VerticalStackLayout Spacing="12">
 
-        <VerticalStackLayout Spacing="20">
-
-            <Label Text="Dirección fiscal"
-                   HorizontalOptions="Center"
-                   FontSize="14"
-                   TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                   <BoxView Style="{StaticResource Divider}" />
+            <Label Text="Dirección fiscal" Style="{StaticResource Title3}" HorizontalOptions="Center" />
+            <BoxView Style="{StaticResource Divider}" />
 
             <ScrollView MaximumHeightRequest="340">
-                <VerticalStackLayout x:Name="PanelLista" Spacing="10" />
+                <VerticalStackLayout x:Name="PanelLista" Spacing="8" />
             </ScrollView>
 
         </VerticalStackLayout>

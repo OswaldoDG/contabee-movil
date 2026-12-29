@@ -77,7 +77,6 @@ public class VincularViewModel : INotifyPropertyChanged
             _estaCargando = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(NoCargando));
-            OnPropertyChanged(nameof(PuedeVincular));
         }
     }
 
@@ -151,7 +150,8 @@ public class VincularViewModel : INotifyPropertyChanged
         set { _telefono = value; OnPropertyChanged(); }
     }
 
-    public bool PuedeVincular => !_estaCargando && !string.IsNullOrWhiteSpace(_nombre);
+    // Mientras envía, el botón sigue activo a la vista: BotonCargando ya ignora los toques y muestra el indicador.
+    public bool PuedeVincular => !string.IsNullOrWhiteSpace(_nombre);
 
     public event EventHandler? VinculacionSinCuentaExitosa;
 

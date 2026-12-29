@@ -102,25 +102,6 @@ public partial class ResultadosListaView : ContentView
         set => SetValue(SiguienteCommandProperty, value);
     }
 
-    public static readonly BindableProperty CapturaCommandProperty =
-        BindableProperty.Create(nameof(CapturaCommand), typeof(ICommand), typeof(ResultadosListaView));
-
-    public ICommand? CapturaCommand
-    {
-        get => (ICommand?)GetValue(CapturaCommandProperty);
-        set => SetValue(CapturaCommandProperty, value);
-    }
-
-    public static readonly BindableProperty MostrarBotonCapturaProperty =
-        BindableProperty.Create(nameof(MostrarBotonCaptura), typeof(bool), typeof(ResultadosListaView), false,
-            propertyChanged: (b, _, v) => ((ResultadosListaView)b).BtnCaptura.IsVisible = (bool)v);
-
-    public bool MostrarBotonCaptura
-    {
-        get => (bool)GetValue(MostrarBotonCapturaProperty);
-        set => SetValue(MostrarBotonCapturaProperty, value);
-    }
-
     public static readonly BindableProperty ItemTapCommandProperty =
         BindableProperty.Create(nameof(ItemTapCommand), typeof(ICommand), typeof(ResultadosListaView));
 
@@ -164,12 +145,6 @@ public partial class ResultadosListaView : ContentView
             SiguienteCommand.Execute(null);
     }
 
-    private void OnCapturaTapped(object sender, TappedEventArgs e)
-    {
-        if (CapturaCommand?.CanExecute(null) == true)
-            CapturaCommand.Execute(null);
-    }
-
     private void OnItemSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         var selected = e.CurrentSelection?.FirstOrDefault();
@@ -185,6 +160,7 @@ public partial class ResultadosListaView : ContentView
     private void ActualizarPaginacion()
     {
         BarraPaginacion.IsVisible = ConsultaEjecutada;
+        SinResultados.IsVisible = ConsultaEjecutada && TotalEncontrados == 0;
 
         LabelPagina.Text = $"{PaginaActual}";
         LabelTotal.Text = $"Encontrados {TotalEncontrados}";

@@ -6,8 +6,7 @@
 
     <Grid>
         <Button x:Name="BotonInterno"
-                BackgroundColor="{toolkit:AppThemeResource Primary}"
-                TextColor="{toolkit:AppThemeResource OnPrimary}"
+                Style="{StaticResource PrimaryButton}"
                 Clicked="BotonInterno_Clicked" />
 
         <ActivityIndicator x:Name="Spinner"

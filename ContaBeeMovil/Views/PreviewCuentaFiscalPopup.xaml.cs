@@ -14,9 +14,7 @@ public partial class PreviewCuentaFiscalPopup : Popup
     {
         InitializeComponent();
 
-        var screenWidth = DeviceDisplay.MainDisplayInfo.Width / DeviceDisplay.MainDisplayInfo.Density;
-        ContenedorPopup.MinimumWidthRequest = screenWidth * 0.70;
-        ContenedorPopup.WidthRequest = Math.Min(screenWidth * 0.88, 500);
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
 
         PoblarCampos(cuenta);
         ConfigurarSelectores(cuenta);
@@ -50,18 +48,16 @@ public partial class PreviewCuentaFiscalPopup : Popup
             for (int i = 0; i < direcciones.Count; i++)
             {
                 if (i > 0)
-                    ContenedorDirecciones.Add(new BoxView { Style = (Style)Application.Current!.Resources["Divider"] });
+                    ContenedorDirecciones.Add(new BoxView { Style = Estilo("Divider") });
 
                 if (direcciones.Count > 1)
                 {
-                    var header = new Label { Text = $"Dirección {i + 1}", FontSize = 10, FontAttributes = FontAttributes.Bold };
-                    header.SetDynamicResource(Label.TextColorProperty, "SecondaryText");
+                    var header = new Label { Text = $"Dirección {i + 1}", Style = Estilo("Caption2Strong") };
+                    UIHelpers.AsignarColor(header, Label.TextColorProperty, "SecondaryText");
                     ContenedorDirecciones.Add(header);
                 }
 
-                var lbl = new Label { Text = FormatearDireccion(direcciones[i]), FontSize = 12 };
-                lbl.SetDynamicResource(Label.TextColorProperty, "PrimaryText");
-                ContenedorDirecciones.Add(lbl);
+                ContenedorDirecciones.Add(new Label { Text = FormatearDireccion(direcciones[i]), Style = Estilo("Caption1") });
             }
         }
         else
@@ -69,6 +65,8 @@ public partial class PreviewCuentaFiscalPopup : Popup
             SeccionDireccion.IsVisible = false;
         }
     }
+
+    private static Style Estilo(string clave) => (Style)Application.Current!.Resources[clave];
 
     private void ConfigurarSelectores(CuentaFiscal cuenta)
     {

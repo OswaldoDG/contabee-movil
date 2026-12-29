@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:f="clr-namespace:Fonts"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-    HeightRequest="54">
+    HeightRequest="58">
 
     <ContentView.Resources>
         <!-- Cada tab usa filas fijas (RowDefinitions="*,Auto,3" inline en cada Grid) para que
@@ -22,8 +22,8 @@
         </Style>
 
         <Style x:Key="TabIcono" TargetType="Label">
-            <Setter Property="FontSize" Value="22" />
-            <Setter Property="HeightRequest" Value="26" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="HeightRequest" Value="28" />
             <Setter Property="LineBreakMode" Value="NoWrap" />
             <Setter Property="HorizontalOptions" Value="Center" />
             <Setter Property="VerticalOptions" Value="Center" />
@@ -31,8 +31,7 @@
             <Setter Property="HorizontalTextAlignment" Value="Center" />
         </Style>
 
-        <Style x:Key="TabTexto" TargetType="Label">
-            <Setter Property="FontSize" Value="8" />
+        <Style x:Key="TabTexto" TargetType="Label" BasedOn="{StaticResource Caption2}">
             <Setter Property="MaxLines" Value="1" />
             <Setter Property="LineBreakMode" Value="TailTruncation" />
             <Setter Property="HorizontalOptions" Value="Center" />
@@ -48,7 +47,7 @@
     </ContentView.Resources>
 
     <Grid x:Name="TabsGrid"
-          ColumnDefinitions="*,*,*,*,*"
+          ColumnDefinitions="0.8*,*,*,1.35*,0.8*"
           BackgroundColor="{toolkit:AppThemeResource Background}">
 
         <!-- Tab 0: Inicio -->
@@ -64,12 +63,12 @@
                    Style="{StaticResource TabIcono}"
                    Text="{x:Static f:FluentUIFilled.home_20_filled}"
                    FontFamily="FluentUIFilled"
-                   TextColor="{toolkit:AppThemeResource SecondaryIcon}" />
+                   TextColor="{toolkit:AppThemeResource Icon}" />
             <Label x:Name="LblInicio"
                    Grid.Row="1"
                    Style="{StaticResource TabTexto}"
                    Text="Inicio"
-                   TextColor="{toolkit:AppThemeResource SecondaryIcon}" />
+                   TextColor="{toolkit:AppThemeResource Icon}" />
             <BoxView x:Name="UnderlineInicio"
                      Grid.Row="2"
                      Style="{StaticResource TabSubrayado}"
@@ -90,12 +89,12 @@
                    Style="{StaticResource TabIcono}"
                    Text="{x:Static f:MaterialSymbolsFilled.receipt}"
                    FontFamily="MaterialSymbolsFilled"
-                   TextColor="{toolkit:AppThemeResource SecondaryIcon}" />
+                   TextColor="{toolkit:AppThemeResource Icon}" />
             <Label x:Name="LblFacturacion"
                    Grid.Row="1"
                    Style="{StaticResource TabTexto}"
                    Text="Facturación"
-                   TextColor="{toolkit:AppThemeResource SecondaryIcon}" />
+                   TextColor="{toolkit:AppThemeResource Icon}" />
             <BoxView x:Name="UnderlineFacturacion"
                      Grid.Row="2"
                      Style="{StaticResource TabSubrayado}"
@@ -116,12 +115,12 @@
                    Style="{StaticResource TabIcono}"
                    Text="{x:Static f:MaterialSymbolsFilled.payment_arrow_down}"
                    FontFamily="MaterialSymbolsFilled"
-                   TextColor="{toolkit:AppThemeResource SecondaryIcon}" />
+                   TextColor="{toolkit:AppThemeResource Icon}" />
             <Label x:Name="LblDevoluciones"
                    Grid.Row="1"
                    Style="{StaticResource TabTexto}"
                    Text="Reembolsos"
-                   TextColor="{toolkit:AppThemeResource SecondaryIcon}" />
+                   TextColor="{toolkit:AppThemeResource Icon}" />
             <BoxView x:Name="UnderlineDevoluciones"
                      Grid.Row="2"
                      Style="{StaticResource TabSubrayado}"
@@ -142,12 +141,12 @@
                    Style="{StaticResource TabIcono}"
                    Text="{x:Static f:MaterialSymbolsFilled.price_check}"
                    FontFamily="MaterialSymbolsFilled"
-                   TextColor="{toolkit:AppThemeResource SecondaryIcon}" />
+                   TextColor="{toolkit:AppThemeResource Icon}" />
             <Label x:Name="LblComprobaciones"
                    Grid.Row="1"
                    Style="{StaticResource TabTexto}"
                    Text="Comprobaciones"
-                   TextColor="{toolkit:AppThemeResource SecondaryIcon}" />
+                   TextColor="{toolkit:AppThemeResource Icon}" />
             <BoxView x:Name="UnderlineComprobaciones"
                      Grid.Row="2"
                      Style="{StaticResource TabSubrayado}"
@@ -168,12 +167,12 @@
                    Style="{StaticResource TabIcono}"
                    Text="{x:Static f:FluentUIFilled.people_20_filled}"
                    FontFamily="FluentUIFilled"
-                   TextColor="{toolkit:AppThemeResource SecondaryIcon}" />
+                   TextColor="{toolkit:AppThemeResource Icon}" />
             <Label x:Name="LblEquipo"
                    Grid.Row="1"
                    Style="{StaticResource TabTexto}"
                    Text="Equipo"
-                   TextColor="{toolkit:AppThemeResource SecondaryIcon}" />
+                   TextColor="{toolkit:AppThemeResource Icon}" />
             <BoxView x:Name="UnderlineEquipo"
                      Grid.Row="2"
                      Style="{StaticResource TabSubrayado}"

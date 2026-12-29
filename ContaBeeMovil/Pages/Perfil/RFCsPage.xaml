@@ -5,7 +5,7 @@
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:views="clr-namespace:ContaBeeMovil.Views"
              x:Class="ContaBeeMovil.Pages.Perfil.RFCsPage"
-             Title="Mis Cuentas Fiscales"
+             Title="Mis cuentas fiscales"
              BackgroundColor="{toolkit:AppThemeResource Background}"
              Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
              Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"
@@ -15,7 +15,7 @@
     <Grid>
         <RefreshView x:Name="RefreshCuentas"
                      Refreshing="RefreshCuentas_Refreshing">
-        <CollectionView x:Name="ListaCuentas" Margin="10,10"
+        <CollectionView x:Name="ListaCuentas" Margin="16"
                         SelectionMode="None">
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
@@ -39,56 +39,44 @@
                             <SwipeItems Mode="Execute" SwipeBehaviorOnInvoked="Close">
                                 <SwipeItemView Command="{Binding DeleteCommand}"
                                                IsVisible="{Binding PuedeEliminar}">
-                                    <Border BackgroundColor="{toolkit:AppThemeResource Error}"
-                                            StrokeShape="RoundRectangle 12"
-                                            StrokeThickness="0"
-                                            Padding="5"
+                                    <Border BackgroundColor="{toolkit:AppThemeResource ErrorRelleno}"
+                                            Padding="12,0"
                                             WidthRequest="{Binding SwipeItemWidth}">
                                         <Label Text="{x:Static f:FluentUI.delete_20_regular}"
-                                               FontFamily="FluentUI"
-                                               FontSize="24"
-                                               TextColor="{toolkit:AppThemeResource OnPrimary}"
-                                               HorizontalOptions="Start"
-                                               VerticalOptions="Center"/>
+                                               Style="{StaticResource Icono24}"
+                                               TextColor="White" />
                                     </Border>
                                 </SwipeItemView>
                             </SwipeItems>
                         </SwipeView.LeftItems>
 
-                        <Border Style="{StaticResource ElevatedCard}" Padding="10">
+                        <Border Style="{StaticResource ElevatedCard}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding OpenCommand}" />
                             </Border.GestureRecognizers>
-                            <Grid ColumnDefinitions="4,*,Auto" ColumnSpacing="10">
-                                <BoxView Grid.Column="0"
-                                         BackgroundColor="{toolkit:AppThemeResource Primary}"
-                                         WidthRequest="4" CornerRadius="2"
-                                         VerticalOptions="Fill" />
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <BoxView Style="{StaticResource Franja}" />
                                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
                                     <Label Text="{Binding Nombre}"
-                                           Style="{StaticResource Body1}"
-                                           FontAttributes="Bold"
+                                           Style="{StaticResource Body1Strong}"
                                            IsVisible="{Binding TieneNombre}" />
                                     <Label Text="{Binding Rfc}"
-                                           FontSize="13"
-                                           FontAttributes="Bold"
-                                           TextColor="{toolkit:AppThemeResource Primary}" />
+                                           Style="{StaticResource Caption1Strong}"
+                                           TextColor="{toolkit:AppThemeResource StatLabel}" />
                                     <Label Text="{Binding Regimen}"
-                                           FontSize="12"
+                                           Style="{StaticResource Caption1}"
                                            LineBreakMode="TailTruncation"
                                            TextColor="{toolkit:AppThemeResource SecondaryText}" />
                                 </VerticalStackLayout>
                                 <Label Grid.Column="2"
-                                             Text="{x:Static f:FluentUI.chevron_right_20_regular}" FontFamily="FluentUI"
-                                             FontSize="22"
+                                             Text="{x:Static f:FluentUI.chevron_right_20_regular}"
+                                             Style="{StaticResource Icono20}"
                                              TextColor="{toolkit:AppThemeResource SecondaryText}"
-                                             VerticalOptions="Center"
                                              IsVisible="{Binding EsPrimaria}" />
                                 <Label Grid.Column="2"
                                              Text="{x:Static f:FluentUIFilled.person_20_filled}" FontFamily="FluentUIFilled"
-                                             FontSize="22"
+                                             Style="{StaticResource Icono20}"
                                              TextColor="{toolkit:AppThemeResource SecondaryText}"
-                                             VerticalOptions="Center"
                                              IsVisible="{Binding EsSecundaria}" />
                             </Grid>
                         </Border>

@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:f="clr-namespace:Fonts"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
              xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ContaBeeMovil.Pages.Login.PaginaLogin"
@@ -30,14 +31,13 @@
           IsClippedToBounds="True">
 
         <!-- ======================================= -->
-        <!-- ADORNO: panal en dos esquinas           -->
+        <!-- ADORNO: panal en las esquinas de arriba -->
         <!-- ======================================= -->
-        <!-- No sale por arriba ni por abajo: ahí Android lo cortaría en las barras del sistema. -->
-        <Grid x:Name="Adornos"
-              Grid.RowSpan="3"
+        <!-- No sale por arriba: ahí Android lo cortaría en la barra de estado. -->
+        <Grid Grid.RowSpan="3"
               InputTransparent="True"
               AutomationProperties.ExcludedWithChildren="True">
-            <AbsoluteLayout x:Name="PanalSuperior"
+            <AbsoluteLayout x:Name="PanalDerecho"
                             WidthRequest="148"
                             HeightRequest="146"
                             Margin="0,0,-46,0"
@@ -55,21 +55,21 @@
                          Fill="{toolkit:AppThemeResource Primary}"
                          Opacity="0.1" />
             </AbsoluteLayout>
-            <AbsoluteLayout x:Name="PanalInferior"
+            <AbsoluteLayout x:Name="PanalIzquierdo"
                             WidthRequest="148"
                             HeightRequest="146"
                             Margin="-46,0,0,0"
                             HorizontalOptions="Start"
-                            VerticalOptions="End">
+                            VerticalOptions="Start">
                 <Polygon Style="{StaticResource Hexagono}"
-                         AbsoluteLayout.LayoutBounds="0,66,72,80"
+                         AbsoluteLayout.LayoutBounds="0,0,72,80"
                          Fill="{toolkit:AppThemeResource Primary}"
                          Opacity="0.22" />
                 <Polygon Style="{StaticResource Hexagono}"
-                         AbsoluteLayout.LayoutBounds="76,66,72,80"
+                         AbsoluteLayout.LayoutBounds="76,0,72,80"
                          Opacity="0.2" />
                 <Polygon Style="{StaticResource Hexagono}"
-                         AbsoluteLayout.LayoutBounds="38,0,72,80"
+                         AbsoluteLayout.LayoutBounds="38,66,72,80"
                          Fill="{toolkit:AppThemeResource Primary}"
                          Opacity="0.1" />
             </AbsoluteLayout>
@@ -78,8 +78,7 @@
         <!-- ======================================= -->
         <!-- HEADER: Logo + Welcome                  -->
         <!-- ======================================= -->
-        <VerticalStackLayout x:Name="HeaderContainer"
-                             Grid.Row="0"
+        <VerticalStackLayout Grid.Row="0"
                              Spacing="2"
                              HorizontalOptions="Center"
                              Padding="0,16,0,8">
@@ -121,17 +120,16 @@
 
             <!-- Banner: cuenta no activada -->
             <Border IsVisible="{Binding CuentaNoActivada}"
-                    StrokeShape="RoundRectangle 10"
                     StrokeThickness="1"
                     Stroke="{toolkit:AppThemeResource Warning}"
-                    BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}"
-                    Padding="12,10"
+                    BackgroundColor="{toolkit:AppThemeResource CardBackground}"
+                    Padding="12"
                     Margin="0,0,0,4">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                     <Label Grid.Column="0"
                            Text="{x:Static f:FluentUIFilled.mail_alert_20_filled}"
+                           Style="{StaticResource Icono20}"
                            FontFamily="FluentUIFilled"
-                           FontSize="22"
                            TextColor="{toolkit:AppThemeResource Warning}"
                            VerticalOptions="Center" />
                     <Label Grid.Column="1"
@@ -163,7 +161,6 @@
 
             <!-- Contrase&#241;a -->
             <sf:SfTextInputLayout Hint="Contrase&#241;a"
-                                  EnablePasswordVisibilityToggle="True"
                                   HasError="{Binding PasswordRequerido}"
                                   ErrorText="La contrase&#241;a es requerida"
                                   LeadingViewPosition="Inside"
@@ -172,6 +169,9 @@
                     <Label Text="{x:Static f:FluentUIFilled.lock_closed_20_filled}" FontFamily="FluentUIFilled"
                                  Style="{StaticResource InputLeadingIcon}" />
                 </sf:SfTextInputLayout.LeadingView>
+                <sf:SfTextInputLayout.TrailingView>
+                    <views:OjoContrasena />
+                </sf:SfTextInputLayout.TrailingView>
                 <Entry x:Name="EntryPassword"
                        Text="{Binding Password}"
                        IsPassword="True"
@@ -183,11 +183,11 @@
             <HorizontalStackLayout HorizontalOptions="End"
                                    Spacing="4"
                                    Margin="0,-2,0,0">
-                <CheckBox IsChecked="{Binding Recordarme}"
+                <views:Casilla IsChecked="{Binding Recordarme}"
                           SemanticProperties.Description="Recordarme" />
                 <Label Text="Recordarme"
                        VerticalOptions="Center"
-                       Style="{StaticResource Caption1}"
+                       Style="{StaticResource Body2}"
                        TextColor="{toolkit:AppThemeResource SecondaryText}" />
             </HorizontalStackLayout>
 
@@ -196,7 +196,7 @@
                 <Button Grid.Column="0"
                         Text="Reg&#237;strate"
                         Command="{Binding IrARegistroCommand}"
-                        Style="{toolkit:AppThemeResource Primary}"
+                        Style="{StaticResource PrimaryButton}"
                         SemanticProperties.Description="Reg&#237;strate">
                     <Button.ImageSource>
                         <FontImageSource FontFamily="FluentUIFilled"
@@ -207,27 +207,13 @@
                 <Button Grid.Column="1"
                         Text="Ingresar"
                         Command="{Binding IngresarCommand}"
-                        Style="{toolkit:AppThemeResource Primary}"
+                        Style="{StaticResource PrimaryButton}"
                         SemanticProperties.Description="Ingresar">
                     <Button.ImageSource>
                         <FontImageSource FontFamily="FluentUIFilled"
                                          Glyph="{x:Static f:FluentUIFilled.door_arrow_right_20_filled}"
                                          Color="{toolkit:AppThemeResource OnPrimary}" />
                     </Button.ImageSource>
-                    <VisualStateManager.VisualStateGroups>
-                        <VisualStateGroupList>
-                            <VisualStateGroup x:Name="CommonStates">
-                                <VisualState x:Name="Normal" />
-                                <VisualState x:Name="Disabled">
-                                    <VisualState.Setters>
-                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
-                                        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Disabled}" />
-                                    </VisualState.Setters>
-                                </VisualState>
-                                <VisualState x:Name="PointerOver" />
-                            </VisualStateGroup>
-                        </VisualStateGroupList>
-                    </VisualStateManager.VisualStateGroups>
                 </Button>
 
             </Grid>
@@ -240,8 +226,7 @@
                                        Spacing="4">
                     <Label Text="&#191;Olvidaste tu contrase&#241;a?"
                            VerticalOptions="Center"
-                           Style="{StaticResource Caption1}"
-                           TextColor="{toolkit:AppThemeResource PrimaryText}" />
+                           Style="{StaticResource Body2}" />
                     <Label Text="Recup&#233;rala"
                            Style="{StaticResource LinkLabel}"
                            TextColor="{toolkit:AppThemeResource Primary}"
@@ -255,36 +240,17 @@
                 <!-- Vincularse a un equipo (loginless) -->
                 <!-- Grid *,2*,* => la columna central mide lo mismo que un botón del grid superior (mitad del formulario) -->
                 <Grid ColumnDefinitions="*,2*,*">
-                <Border Grid.Column="1"
-                        StrokeShape="RoundRectangle 10"
-                        StrokeThickness="0"
-                        BackgroundColor="{AppThemeBinding Light=#e3e3e5, Dark=#505050}"
-                        HeightRequest="48"
-                        Padding="12,0,16,0"
-                        HorizontalOptions="Center"
+                <Button Grid.Column="1"
+                        Text="Vincular"
+                        Command="{Binding VincularmeCommand}"
+                        Style="{StaticResource SecondaryButton}"
                         SemanticProperties.Description="Vincular">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding VincularmeCommand}" />
-                    </Border.GestureRecognizers>
-                    <HorizontalStackLayout Spacing="10">
-                        <BoxView WidthRequest="4"
-                                 CornerRadius="2"
-                                 Color="{toolkit:AppThemeResource Primary}"
-                                 Margin="0,10"
-                                 VerticalOptions="Fill" />
-                        <Label Text="{x:Static f:FluentUIFilled.person_link_20_filled}"
-                               FontFamily="FluentUIFilled"
-                               FontSize="20"
-                               TextColor="{toolkit:AppThemeResource SecondaryIcon}"
-                               VerticalOptions="Center" />
-                        <Label Text="Vincular"
-                               FontSize="16"
-                               FontFamily="{OnPlatform WinUI=SegoeSemibold, iOS=.SFUI-SemiBold, MacCatalyst=.SFUI-SemiBold, Default=''}"
-                               FontAttributes="{OnPlatform Default=None, Android=Bold}"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-                </Border>
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="FluentUIFilled"
+                                         Glyph="{x:Static f:FluentUIFilled.person_link_20_filled}"
+                                         Color="{toolkit:AppThemeResource Icon}" />
+                    </Button.ImageSource>
+                </Button>
                 </Grid>
             </VerticalStackLayout>
         </VerticalStackLayout>
@@ -315,10 +281,9 @@
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding MostrarInfoCommand}" />
                 </Border.GestureRecognizers>
-                <Label Text="{x:Static f:FluentUIFilled.info_24_filled}" FontFamily="FluentUIFilled"
+                <Label Text="{x:Static f:FluentUIFilled.info_24_filled}" Style="{StaticResource Icono24}" FontFamily="FluentUIFilled"
                              SemanticProperties.Description="Informaci&#243;n"
-                             TextColor="{toolkit:AppThemeResource Icon}"
-                      FontSize="25"/>
+                             TextColor="{toolkit:AppThemeResource Icon}"/>
             </Border>
 
             <Border x:Name="LogsButton"
@@ -327,10 +292,9 @@
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnLogsClicked" />
                 </Border.GestureRecognizers>
-                <Label Text="{x:Static f:FluentUIFilled.bug_20_filled}" FontFamily="FluentUIFilled"
+                <Label Text="{x:Static f:FluentUIFilled.bug_20_filled}" Style="{StaticResource Icono24}" FontFamily="FluentUIFilled"
                              SemanticProperties.Description="Logs"
-                             TextColor="{toolkit:AppThemeResource Icon}"
-                             FontSize="25"/>
+                             TextColor="{toolkit:AppThemeResource Icon}"/>
             </Border>
 
         </HorizontalStackLayout>

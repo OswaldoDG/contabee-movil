@@ -10,6 +10,7 @@ public partial class DireccionFiscalSelectorPopup : Popup
     public DireccionFiscalSelectorPopup()
     {
         InitializeComponent();
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
         ConstruirLista();
     }
 

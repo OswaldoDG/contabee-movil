@@ -43,6 +43,20 @@ public static class UIHelpers
             control.SetAppThemeColor(propiedad, color.Light, color.Dark);
     }
 
+    /// <summary>Ancho común de las ventanas (estilo TarjetaPopup): 88% de la pantalla, hasta 500.</summary>
+    public static void AjustarAnchoPopup(View contenedor)
+    {
+        var pantalla = DeviceDisplay.MainDisplayInfo;
+        contenedor.WidthRequest = Math.Min(pantalla.Width / pantalla.Density * 0.88, 500);
+    }
+
+    /// <summary>Alto máximo de una ventana con ScrollView: 40 libres arriba y abajo.</summary>
+    public static void LimitarAltoPopup(View contenedor)
+    {
+        var pantalla = DeviceDisplay.MainDisplayInfo;
+        contenedor.MaximumHeightRequest = pantalla.Height / pantalla.Density - 80;
+    }
+
     public static Border CrearItemSeleccionable(string texto, bool seleccionado, Action alSeleccionar)
     {
         var label = new Label

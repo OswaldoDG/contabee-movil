@@ -2,7 +2,6 @@ using Contabee.Api.abstractions;
 using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services.Dev;
 using ContaBeeMovil.Services.Notifications;
-using System.Text.RegularExpressions;
 
 namespace ContaBeeMovil.Pages.Perfil;
 
@@ -12,8 +11,6 @@ public partial class CambiarContrasenaPage : ContentPage
     private readonly IServicioIdentidad _servicioIdentidad;
     private readonly IServicioLogs _logs;
 
-    private bool _mostrarContrasenas = false;
-
     public CambiarContrasenaPage(IServicioToast servicioToast, IServicioIdentidad servicioIdentidad, IServicioLogs logs)
     {
         InitializeComponent();
@@ -22,25 +19,7 @@ public partial class CambiarContrasenaPage : ContentPage
         _logs = logs;
     }
 
-    private void OnToggleContrasenasClicked(object? sender, TappedEventArgs e)
-    {
-        _mostrarContrasenas = !_mostrarContrasenas;
-        ContrasenaActualEntry.IsPassword = !_mostrarContrasenas;
-        NuevaContrasenaEntry.IsPassword = !_mostrarContrasenas;
-        ConfirmarContrasenaEntry.IsPassword = !_mostrarContrasenas;
-        ToggleContrasenas.Text = _mostrarContrasenas ? FluentUI.eye_off_20_regular : FluentUI.eye_20_regular;
-    }
-
-    private void OnNuevaContrasenaTextChanged(object? sender, TextChangedEventArgs e)
-    {
-        ActualizarIconosValidacion(e.NewTextValue ?? string.Empty);
-        ActualizarEstadoBoton();
-    }
-
-    private void OnCampoTextChanged(object? sender, TextChangedEventArgs e)
-    {
-        ActualizarEstadoBoton();
-    }
+    private void OnCampoTextChanged(object? sender, TextChangedEventArgs e) => ActualizarEstadoBoton();
 
     private async void OnActualizarClicked(object? sender, EventArgs e)
     {
@@ -56,7 +35,9 @@ public partial class CambiarContrasenaPage : ContentPage
 
         BtnActualizar.IsEnabled = false;
 
+        Loader.IsVisible = true;
         var resultado = await _servicioIdentidad.CambiarContrasena(actual, nueva);
+        Loader.IsVisible = false;
 
         if (resultado.Ok)
         {
@@ -73,41 +54,16 @@ public partial class CambiarContrasenaPage : ContentPage
         ActualizarEstadoBoton();
     }
 
-    private void ActualizarIconosValidacion(string pwd)
-    {
-        var success = UIHelpers.GetColor("Primary");
-        var disabled = UIHelpers.GetColor("Disabled");
-
-        var esMin6 = pwd.Length >= 6;
-        var tieneMayus = pwd.Any(char.IsUpper);
-        var tieneNumero = pwd.Any(char.IsDigit);
-        var tieneEspecial = Regex.IsMatch(pwd, @"[@#\$%&._]");
-
-        IconMin6.TextColor = esMin6 ? success : disabled;
-        IconMayus.TextColor = tieneMayus ? success : disabled;
-        IconNumero.TextColor = tieneNumero ? success : disabled;
-        IconEspecial.TextColor = tieneEspecial ? success : disabled;
-    }
-
     private void ActualizarEstadoBoton()
     {
         var actual = ContrasenaActualEntry.Text ?? string.Empty;
         var nueva = NuevaContrasenaEntry.Text ?? string.Empty;
         var confirmar = ConfirmarContrasenaEntry.Text ?? string.Empty;
 
-        var camposLlenos = !string.IsNullOrEmpty(actual)
-                        && !string.IsNullOrEmpty(nueva)
-                        && !string.IsNullOrEmpty(confirmar);
-
         var coinciden = nueva == confirmar;
 
-        var validaciones = nueva.Length >= 6
-                        && nueva.Any(char.IsUpper)
-                        && nueva.Any(char.IsDigit)
-                        && Regex.IsMatch(nueva, @"[@#\$%&._]");
-
-        ErrorCoincidenciaLabel.IsVisible = !string.IsNullOrEmpty(confirmar) && !coinciden;
-
-        BtnActualizar.IsEnabled = camposLlenos && coinciden && validaciones;
+        Requisitos.Contrasena = nueva;
+        ConfirmarLayout.HasError = confirmar.Length > 0 && !coinciden;
+        BtnActualizar.IsEnabled = actual.Length > 0 && coinciden && RequisitosContrasena.Cumple(nueva);
     }
 }

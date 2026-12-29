@@ -6,26 +6,22 @@
              x:Class="ContaBeeMovil.Views.BannerCuentaFiscalView">
 
     <!-- Banner global: sin cuenta fiscal seleccionada. Tap = seleccionar / registrar RFC. -->
-    <Grid x:Name="BannerRoot"
-          ColumnDefinitions="Auto,*,Auto"
+    <Grid ColumnDefinitions="Auto,*,Auto"
           ColumnSpacing="8"
           BackgroundColor="{toolkit:AppThemeResource Primary}"
-          Padding="12,6">
+          Padding="16,8">
         <Grid.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnBannerTapped" />
         </Grid.GestureRecognizers>
 
-        <Label Grid.Column="0"
-               Text="{x:Static f:FluentUI.warning_20_regular}"
-               FontFamily="FluentUI"
-               FontSize="16"
-               TextColor="{toolkit:AppThemeResource OnPrimary}"
-               VerticalOptions="Center" />
+        <Label Text="{x:Static f:FluentUI.warning_20_regular}"
+               Style="{StaticResource Icono16}"
+               TextColor="{toolkit:AppThemeResource OnPrimary}" />
 
         <Label Grid.Column="1"
                x:Name="LabelMensaje"
                Text="Selecciona una cuenta fiscal"
-               FontSize="12"
+               Style="{StaticResource Caption1}"
                TextColor="{toolkit:AppThemeResource OnPrimary}"
                LineBreakMode="TailTruncation"
                MaxLines="1"
@@ -35,8 +31,7 @@
         <Label Grid.Column="2"
                x:Name="LabelAccion"
                Text="Seleccionar"
-               FontSize="12"
-               FontAttributes="Bold"
+               Style="{StaticResource Caption1Strong}"
                TextDecorations="Underline"
                TextColor="{toolkit:AppThemeResource OnPrimary}"
                VerticalOptions="Center" />

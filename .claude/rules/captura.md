@@ -25,7 +25,17 @@ paths:
 ## Pantalla
 
 - `NotificarPanelCentral()` recalcula juntas las visibilidades. Llámalo donde cambien las fotos o el crédito activo.
+- En iOS (revisado en MAUI 10.0.60) las fotos no siguen solas al espacio libre: un `ScrollView` en fila `Auto` no avisa cuando su contenido se encoge (`OnMasOpcionesTapped` lo pide) y el `CarouselView` no reacomoda sus celdas (`OnZonaCapturasSizeChanged` lo hace).
 - `ResumenOpcionesAvanzadas` muestra lo activo cuando "Más opciones" está cerrado. No lo quites: esas opciones cambian el CFDI.
+
+- Las barras de botones miden 60 de alto. Si cambian, ajusta `MargenInferiorAviso` y `MargenInferiorFlyout`: de ahí salen el lugar de la mascota y el de "Quién captura".
+- El aviso de horario tiene dos diseños: el clásico (mascota), que ven todos, y el nuevo (franja y ventana "Confirmar envío"), solo con el modo desarrollador.
+
+## Visor de fotos
+
+- `VisorImagenPage` se abre como ventana (`PushModalAsync` sin animación), no con navegación: revisar varias fotos tiene que ser rápido. `_viendoFotos` evita que abrirlo y cerrarlo vuelva a pedir la licencia o quite el aviso de la mascota.
+- Android carga una `Image` al tamaño con que se muestra: con zoom sale borrosa. Por eso al ampliar se pone encima una copia más grande, solo de la foto actual.
+- `PinchGestureUpdatedEventArgs.Scale` es una proporción en Android y una suma en iOS (revisado en MAUI 10.0.60).
 
 ## Permisos
 

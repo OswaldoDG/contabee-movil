@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Extensions;
-using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Models;
 using ContaBeeMovil.Services;
 using ContaBeeMovil.Services.Device;
@@ -18,10 +17,6 @@ public partial class TarjetasPage : ContentPage
 
     // Evita re-entradas mientras hay un popup activo
     private bool _enCRUD = false;
-
-    private double ScreenWidth => DeviceDisplay.MainDisplayInfo.Width
-                                  / DeviceDisplay.MainDisplayInfo.Density;
-    private const double CardRatio = 1.9;
 
     private static readonly PopupOptions _popupOpts = new()
     {
@@ -46,28 +41,11 @@ public partial class TarjetasPage : ContentPage
     {
         base.OnAppearing();
 
-        var bg = AppBackground();
-        BackgroundColor        = bg;
-        RootGrid.BackgroundColor = bg;
-
         if (_enCRUD) return;
         CargarTarjetas();
 
         if (_sesion.TarjetasSinSincronizar)
             _ = _toast.MostrarAsync("No se pudieron sincronizar tus tarjetas", ToastIcono.Warning, ToastPosicion.Bottom);
-    }
-
-    // ── Helpers de color ──────────────────────────────────────────────────────
-
-    // Evita devolver Transparent si UIHelpers no encuentra la clave
-    private static Color AppBackground()
-    {
-        var c = UIHelpers.GetColor("Background");
-        if (c == Colors.Transparent)
-            c = Application.Current?.RequestedTheme == AppTheme.Dark
-                ? Color.FromArgb("#141414")
-                : Color.FromArgb("#fefdfc");
-        return c;
     }
 
     // ── Carga desde AppState ──────────────────────────────────────────────────
@@ -96,51 +74,14 @@ public partial class TarjetasPage : ContentPage
     {
         var hayTarjetas = _tarjetas.Count > 0;
 
-        if (hayTarjetas)
-        {
-            // Fijar el fondo antes de hacer visible el CollectionView
-            // para que Android nunca muestre el gris del RecyclerView.
-            ListaTarjetas.BackgroundColor = AppBackground();
-            ListaTarjetas.IsVisible = true;
-            EmptyLayout.IsVisible   = false;
-        }
-        else
-        {
-            ListaTarjetas.IsVisible = false;
-            EmptyLayout.IsVisible   = true;
-        }
+        ListaTarjetas.IsVisible = hayTarjetas;
+        EmptyLayout.IsVisible   = !hayTarjetas;
     }
 
     // ── Guarda en SecureStorage y AppState ───────────────────────────────────
 
     private async Task SincronizarAsync()
         => await _sesion.GuardarTarjetasAsync(_tarjetas.ToList());
-
-    // ── Gradiente + altura responsiva ─────────────────────────────────────────
-
-    private void OnCardLoaded(object sender, EventArgs e)
-    {
-        if (sender is not Border border) return;
-
-        var cardWidth  = ScreenWidth - 32;
-        var cardHeight = cardWidth / CardRatio;
-        if (border.Parent is SwipeView swipeView)
-        {
-            swipeView.HeightRequest   = cardHeight;
-            swipeView.BackgroundColor = AppBackground();
-        }
-
-        border.Background = new LinearGradientBrush
-        {
-            StartPoint = new Point(0, 0),
-            EndPoint   = new Point(1, 1),
-            GradientStops =
-            [
-                new GradientStop(UIHelpers.GetColor("Primary"),  0f),
-                new GradientStop(UIHelpers.GetColor("Tertiary"), 1f),
-            ]
-        };
-    }
 
     // ── Eliminar ─────────────────────────────────────────────────────────────
 
@@ -180,6 +121,7 @@ public partial class TarjetasPage : ContentPage
                 _tarjetas.Add(nueva);
                 ActualizarVisibilidad();
                 await SincronizarAsync();
+                CargarTarjetas(); // sin esto, la tarjeta nueva no se puede deslizar para borrar
             }
         }
         finally

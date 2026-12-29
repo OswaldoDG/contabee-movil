@@ -11,15 +11,14 @@
         <Grid x:Name="RootGrid"
               ColumnDefinitions="Auto,*,Auto"
               BackgroundColor="{toolkit:AppThemeResource Primary}"
-              Padding="12,6">
+              Padding="16,8">
 
             <Label Grid.Column="0"
                    x:Name="IconRfc"
                    Text="{x:Static f:FluentUIFilled.person_20_filled}"
+                   Style="{StaticResource Icono24}"
                    FontFamily="FluentUIFilled"
-                   FontSize="24"
-                   TextColor="{toolkit:AppThemeResource OnPrimary}"
-                   VerticalOptions="Center">
+                   TextColor="{toolkit:AppThemeResource OnPrimary}">
                 <Label.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnRfcButtonTapped" />
                 </Label.GestureRecognizers>
@@ -30,8 +29,7 @@
                   VerticalOptions="Center">
                 <Label x:Name="LabelRfcCp"
                        Text="? - ?"
-                       FontSize="13"
-                       FontAttributes="Bold"
+                       Style="{StaticResource Caption1Strong}"
                        TextColor="{toolkit:AppThemeResource OnPrimary}"
                        HorizontalOptions="Center"
                        VerticalOptions="Center" />
@@ -48,10 +46,9 @@
             <Label Grid.Column="2"
                    x:Name="IconCp"
                    Text="{x:Static f:FluentUIFilled.location_20_filled}"
+                   Style="{StaticResource Icono24}"
                    FontFamily="FluentUIFilled"
-                   FontSize="24"
-                   TextColor="{toolkit:AppThemeResource OnPrimary}"
-                   VerticalOptions="Center">
+                   TextColor="{toolkit:AppThemeResource OnPrimary}">
                 <Label.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnCpButtonTapped" />
                 </Label.GestureRecognizers>

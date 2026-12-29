@@ -30,62 +30,59 @@
         <views:BannerCuentaFiscalView Grid.Row="0" />
 
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="10" Spacing="8">
-                <Border Style="{StaticResource ElevatedCard}" Padding="12">
+            <VerticalStackLayout Padding="8,8,8,4">
+                <Border Style="{StaticResource ElevatedCard}">
                     <VerticalStackLayout Spacing="8">
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="Creación" Style="{StaticResource Caption1}" />
+                                <Label Text="Creación" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                                 <Label Text="{Binding CreacionTexto}" Style="{StaticResource Body2Strong}" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                <Label Text="Vence" Style="{StaticResource Caption1}" />
+                                <Label Text="Vence" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                                 <Label Text="{Binding CierreTexto}" Style="{StaticResource Body2Strong}" />
                             </VerticalStackLayout>
                         </Grid>
 
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="RFC" Style="{StaticResource Caption1}" />
+                                <Label Text="RFC" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                                 <Label Text="{Binding Rfc}"
                                        Style="{StaticResource Body2Strong}"
                                        LineBreakMode="TailTruncation" />
                             </VerticalStackLayout>
                             <Border Grid.Column="1"
-                                    StrokeShape="RoundRectangle 8"
-                                    StrokeThickness="0"
-                                    BackgroundColor="{toolkit:AppThemeResource Alternate}"
-                                    Padding="8,3"
+                                    Style="{StaticResource Etiqueta}"
                                     VerticalOptions="Start">
                                 <Label Text="{Binding EstadoTexto}"
-                                       Style="{StaticResource Caption1}" />
+                                       Style="{StaticResource EtiquetaTexto}" />
                             </Border>
                         </Grid>
 
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="Requerido" Style="{StaticResource Caption1}" />
+                                <Label Text="Requerido" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                                 <Label Text="{Binding RequeridoTexto}" Style="{StaticResource Body2Strong}" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                <Label Text="Depositado" Style="{StaticResource Caption1}" />
+                                <Label Text="Depositado" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                                 <Label Text="{Binding MontoTexto}" Style="{StaticResource Body2Strong}" />
                             </VerticalStackLayout>
                         </Grid>
 
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="Comprobado (%)" Style="{StaticResource Caption1}" />
+                                <Label Text="Comprobado (%)" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                                 <Label Text="{Binding ComprobadoPorcentajeTexto}" Style="{StaticResource Body2Strong}" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                <Label Text="Comprobado ($)" Style="{StaticResource Caption1}" />
+                                <Label Text="Comprobado ($)" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                                 <Label Text="{Binding MontoComprobadoTexto}" Style="{StaticResource Body2Strong}" />
                             </VerticalStackLayout>
                         </Grid>
 
                         <VerticalStackLayout Spacing="2">
-                            <Label Text="Motivo" Style="{StaticResource Caption1}" />
+                            <Label Text="Motivo" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                             <Label Text="{Binding DescripcionTexto}" Style="{StaticResource Body2}" LineBreakMode="WordWrap" />
                         </VerticalStackLayout>
 
@@ -99,6 +96,7 @@
                                                     ElementoSeleccionado="{Binding EstadoSeleccionado}" />
                             <Button Grid.Column="1"
                                     Text="Actualizar"
+                                    VerticalOptions="Center"
                                     Style="{StaticResource PrimaryButton}"
                                     Command="{Binding ActualizarEstadoCommand}" />
                         </Grid>
@@ -125,7 +123,7 @@
         </views:ResultadosListaView>
 
         <Border Style="{StaticResource FabBorder}"
-                Margin="0,0,8,8"
+                Margin="0,0,8,4"
                 Grid.Row="1"
                 Grid.RowSpan="2">
             <Border.GestureRecognizers>

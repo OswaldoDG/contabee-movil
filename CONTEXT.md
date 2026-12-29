@@ -2,13 +2,18 @@
 
 > Solo lo vigente, máximo 100 líneas. Lo resuelto se borra (queda en `git log`) y lo que deba durar va en `.claude/rules/`.
 
-**Actualizado:** 2026-12-28 | **Versión en el proyecto:** 2.5.17 (75) | **Rama de release activa:** `release2.5`
+**Actualizado:** 2026-12-29 | **Versión en el proyecto:** 2.5.17 (75) | **Rama de release activa:** `release2.5`
 
 ## En curso
 
 ### Limpieza y estructura para IA
 - Integrado en `release2.5` (PR #86). Compila en Android y iOS, y está probado en celular.
 - Siguiente: unificar pantallas gemelas y dividir `PaginaCaptura`.
+
+### Emparejar el diseño (en `release2.5`)
+- Etapa A: mismos tamaños, colores y componentes en toda la app, sin cambiar el estilo. Spec aprobado: `docs/specs/2026-12-28-emparejar-diseno.md`.
+- Las 6 etapas están integradas, sin publicar.
+- Etapa B, renovar la imagen: después y en otra rama.
 
 ### Restauración de compras
 - La app acreditaba al RFC seleccionado y no al que compró. Corregido y con pruebas de la regla.

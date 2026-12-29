@@ -1,4 +1,5 @@
 using CommunityToolkit.Maui.Views;
+using ContaBeeMovil.Helpers;
 
 namespace ContaBeeMovil.Views;
 
@@ -16,9 +17,7 @@ public partial class AlertaPopup : Popup
     {
         InitializeComponent();
 
-        var screenWidth = DeviceDisplay.MainDisplayInfo.Width / DeviceDisplay.MainDisplayInfo.Density;
-        ContenedorPopup.MinimumWidthRequest = screenWidth * 0.70;
-        ContenedorPopup.WidthRequest = Math.Min(screenWidth * 0.88, 500);
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
 
         LblTitulo.Text = titulo;
         LblMensaje.Text = mensaje;

@@ -26,8 +26,6 @@ public class LoginViewModel : INotifyPropertyChanged
     private bool _estaCargando;
     private bool _emailRequerido;
     private bool _passwordRequerido;
-    private bool _emailTocado;
-    private bool _passwordTocado;
     private bool _cuentaNoActivada;
     private string _emailNoActivado = string.Empty;
 
@@ -43,7 +41,7 @@ public class LoginViewModel : INotifyPropertyChanged
         _toast = toast;
         _modoDeveloper = modoDeveloper;
         _logs = logs;
-        IngresarCommand = new Command(async () => await Ingresar(), () => PuedeIngresar);
+        IngresarCommand = new Command(async () => await Ingresar(), () => !EstaCargando);
         VincularmeCommand = new Command(async () => await Vincularme());
         IrARegistroCommand = new Command(async () => await IrARegistro());
         RecuperarContrasenaCommand = new Command(RecuperarContrasena);
@@ -65,7 +63,6 @@ public class LoginViewModel : INotifyPropertyChanged
         {
             _email = email;
             OnPropertyChanged(nameof(Email));
-            ((Command)IngresarCommand).ChangeCanExecute();
         }
     }
 
@@ -77,11 +74,10 @@ public class LoginViewModel : INotifyPropertyChanged
         set
         {
             _email = value;
-            _emailTocado = true;
             OnPropertyChanged();
-            if (_emailTocado) EmailRequerido = string.IsNullOrWhiteSpace(value);
+            // Escribir solo quita el aviso; lo pone "Ingresar", para no recibir al usuario en rojo.
+            if (!string.IsNullOrWhiteSpace(value)) EmailRequerido = false;
             ActualizarBannerCuentaNoActivada();
-            ((Command)IngresarCommand).ChangeCanExecute();
         }
     }
 
@@ -91,10 +87,8 @@ public class LoginViewModel : INotifyPropertyChanged
         set
         {
             _password = value;
-            _passwordTocado = true;
             OnPropertyChanged();
-            if (_passwordTocado) PasswordRequerido = string.IsNullOrWhiteSpace(value);
-            ((Command)IngresarCommand).ChangeCanExecute();
+            if (!string.IsNullOrWhiteSpace(value)) PasswordRequerido = false;
         }
     }
 
@@ -143,8 +137,6 @@ public class LoginViewModel : INotifyPropertyChanged
     {
         _email = string.Empty;
         _password = string.Empty;
-        _emailTocado = false;
-        _passwordTocado = false;
         _emailRequerido = false;
         _passwordRequerido = false;
         OnPropertyChanged(nameof(Email));
@@ -152,7 +144,6 @@ public class LoginViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(EmailRequerido));
         OnPropertyChanged(nameof(PasswordRequerido));
         ActualizarBannerCuentaNoActivada();
-        ((Command)IngresarCommand).ChangeCanExecute();
     }
 
     public bool EstaCargando
@@ -168,11 +159,6 @@ public class LoginViewModel : INotifyPropertyChanged
     }
 
     public bool FormHabilitado => !EstaCargando;
-
-    public bool PuedeIngresar =>
-        !EstaCargando &&
-        !string.IsNullOrWhiteSpace(Email) &&
-        !string.IsNullOrWhiteSpace(Password);
 
     #endregion
 
@@ -191,8 +177,6 @@ public class LoginViewModel : INotifyPropertyChanged
 
     private async Task Ingresar()
     {
-        _emailTocado = true;
-        _passwordTocado = true;
         EmailRequerido = string.IsNullOrWhiteSpace(Email);
         PasswordRequerido = string.IsNullOrWhiteSpace(Password);
 

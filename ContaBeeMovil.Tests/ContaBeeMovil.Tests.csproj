@@ -17,6 +17,8 @@
   <ItemGroup>
     <Compile Include="..\ContaBeeMovil\Models\TarjetaModel.cs" LinkBase="App" />
     <Compile Include="..\ContaBeeMovil\Services\IAP\CuentaDeCompra.cs" LinkBase="App" />
+    <Compile Include="..\ContaBeeMovil\Helpers\RequisitosContrasena.cs" LinkBase="App" />
+    <Compile Include="..\ContaBeeMovil\Helpers\SenalesModoCompleto.cs" LinkBase="App" />
   </ItemGroup>
 
 </Project>

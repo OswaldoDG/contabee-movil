@@ -3,6 +3,7 @@ using CommunityToolkit.Maui.Extensions;
 using CommunityToolkit.Maui.Views;
 using Contabee.Api.abstractions;
 using ContaBeeMovil.Pages.VisorPdf;
+using ContaBeeMovil.Services.Dev;
 using ContaBeeMovil.Services.Notifications;
 
 namespace ContaBeeMovil.Views;
@@ -100,8 +101,10 @@ public partial class LoteCapturaCardView : ContentView
                 File  = new ShareFile(filePath)
             });
         }
-        catch
+        catch (Exception ex)
         {
+            IPlatformApplication.Current.Services.GetRequiredService<IServicioLogs>()
+                .Error($"[LoteCapturaCardView] No se pudo descargar {tipo}: {ex.GetType().Name}: {ex.Message}");
             await toast.MostrarAsync("No se pudo descargar el archivo.", ToastIcono.Error, ToastPosicion.Bottom);
         }
         finally

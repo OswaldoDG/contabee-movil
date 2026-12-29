@@ -8,32 +8,6 @@ namespace ContaBeeMovil.Views;
 
 public partial class RfcCpBarView : ContentView
 {
-    public static readonly BindableProperty ConFondoProperty =
-        BindableProperty.Create(
-            nameof(ConFondo),
-            typeof(bool),
-            typeof(RfcCpBarView),
-            defaultValue: true);
-
-    public bool ConFondo
-    {
-        get => (bool)GetValue(ConFondoProperty);
-        set => SetValue(ConFondoProperty, value);
-    }
-
-    public static readonly BindableProperty EnColumnasProperty =
-        BindableProperty.Create(
-            nameof(EnColumnas),
-            typeof(bool),
-            typeof(RfcCpBarView),
-            defaultValue: false);
-
-    public bool EnColumnas
-    {
-        get => (bool)GetValue(EnColumnasProperty);
-        set => SetValue(EnColumnasProperty, value);
-    }
-
     public RfcCpBarView()
     {
         InitializeComponent();

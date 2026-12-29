@@ -1,5 +1,6 @@
 using CommunityToolkit.Maui.Views;
 using Contabee.Api.Transcript;
+using ContaBeeMovil.Helpers;
 
 namespace ContaBeeMovil.Views;
 
@@ -14,14 +15,12 @@ public partial class ActualizarDevolucionPopup : Popup
         InitializeComponent();
         _onResult = onResult;
 
-        var screenWidth = DeviceDisplay.MainDisplayInfo.Width / DeviceDisplay.MainDisplayInfo.Density;
-        var screenHeight = DeviceDisplay.MainDisplayInfo.Height / DeviceDisplay.MainDisplayInfo.Density;
-        CardBorder.WidthRequest = Math.Min(screenWidth - 40, 520);
-        CardBorder.MaximumHeightRequest = Math.Min(screenHeight - 80, 420);
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
+        UIHelpers.LimitarAltoPopup(ContenedorPopup);
 
         LblEstado.Text = devolucion.Estado.ToString();
         LblCreacion.Text = devolucion.Creacion.ToLocalTime().ToString("dd/MM/yyyy");
-        LblRfc.Text = string.IsNullOrWhiteSpace(rfc) ? "RFC no disponible" : rfc;
+        LblRfc.Text = string.IsNullOrWhiteSpace(rfc) ? "No disponible" : rfc;
         EntryDescripcion.Text = devolucion.Descripcion ?? string.Empty;
     }
 

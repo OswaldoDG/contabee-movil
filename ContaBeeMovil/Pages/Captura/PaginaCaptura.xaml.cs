@@ -41,7 +41,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     private const string PrefDesgIeps  = "captura_desg_ieps";
     private const string PrefNotas     = "captura_notas";
     private const string PrefSoloEvidencia = "captura_solo_evidencia";
-    private const string PrefCapturaRemota = "captura_remota";
     private const string PrefUrgente       = "captura_urgente";
     private const string PrefEstiloHorarioNuevo = "dev_captura_estilo_horario_nuevo";
 
@@ -80,18 +79,17 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         TomarFotoCommand        = new Command(async () => await TomarFotoAsync());
         VerImagenCommand        = new Command<CapturaLote>(async c => await VerImagenAsync(c));
         EliminarCapturaCommand  = new Command<CapturaLote>(async c => await EliminarCapturaAsync(c));
-        EnviarCommand           = new Command(async () => await EnviarAsync());
         IniciarEnvioCommand     = new Command(async () => await IniciarEnvioAsync());
         CancelarCommand         = new Command(async () => await CancelarAsync());
 
         InitializeComponent();
 
-        BtnCamaraSin.Text = Fonts.FluentUIFilled.camera_20_filled;
-        BtnCamaraSin.FontFamily = Fonts.FluentUIFilled.FontFamily;
-        BtnCamaraSin.FontSize = 28;
-        BtnCamaraCon.Text = Fonts.FluentUIFilled.camera_20_filled;
-        BtnCamaraCon.FontFamily = Fonts.FluentUIFilled.FontFamily;
-        BtnCamaraCon.FontSize = 28;
+        foreach (var boton in new[] { BtnCamaraSin, BtnCamaraCon })
+        {
+            boton.Text = Fonts.FluentUIFilled.camera_20_filled;
+            boton.FontFamily = Fonts.FluentUIFilled.FontFamily;
+            boton.FontSize = 24;
+        }
 
         CircularProgress.Drawable = _progressDrawable;
 
@@ -161,6 +159,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         SharedImageHandler.ImagenCompartidaRecibida += OnImagenCompartidaRecibida;
 
         IniciarSeguimientoHorario();
+        if (_viendoFotos) return;
         ReanudarAvisoHorarioSiTocaba();
 
         _ = CargarTarjetasYRefrescarAsync();
@@ -195,10 +194,11 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         AppState.Instance.PropertyChanged -= OnAppStatePropertyChanged;
         SharedImageHandler.ImagenCompartidaRecibida -= OnImagenCompartidaRecibida;
         _timerHorario?.Stop();
+        if (_viendoFotos) return;
 
         // Si el aviso seguía en pantalla, no lo cerró el usuario: lo está tapando una
-        // navegación temporal (visor de imagen, cámara). Se apunta para volver a sacarlo
-        // al regresar — sin esto, abrir una foto lo mataba para siempre, porque la
+        // navegación temporal (la cámara). Se apunta para volver a sacarlo
+        // al regresar — sin esto, tomar otra foto lo mataba para siempre, porque la
         // bandera de "una vez por lote" impide que el disparo normal lo repita.
         _avisoHorarioPendienteReanudar = AvisoMascotaHorario.IsVisible;
         AvisoMascotaHorario.OcultarInmediato();
@@ -213,18 +213,9 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     /// El aviso sólo aplica al crédito de <b>Captura</b>: en Autoservicio captura el
     /// propio usuario, así que el horario de ContaBee no lo afecta.
     /// </summary>
-    public bool MostrarAvisoHorario => UsarCaptura && FueraDeHorario;
+    public bool MostrarAvisoHorario => UsarCaptura && _estadoHorario is { Abierto: false };
 
-    /// <summary>
-    /// Fuera de horario, sin mirar el tipo de crédito. Lo usa el flyout "Quién captura",
-    /// que muestra las dos opciones a la vez y necesita el dato en la de Contabee
-    /// aunque el crédito activo en ese instante sea el de Autoservicio.
-    /// </summary>
-    public bool FueraDeHorario => _estadoHorario is { Abierto: false };
-
-    public string MensajeHorario       => _estadoHorario?.Mensaje ?? string.Empty;
-    public string ResumenHorario       => _estadoHorario?.ResumenCorto ?? string.Empty;
-    public string MensajeBreveHorario  => _estadoHorario?.MensajeBreve ?? string.Empty;
+    public string MensajeHorario => _estadoHorario?.Mensaje ?? string.Empty;
 
     /// <summary>
     /// [PROPUESTA franja] Texto de la franja fija sobre la barra de botones. Es el aviso
@@ -296,33 +287,11 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
             ActualizarMargenFlyout();
     }
 
-    // El coach mark de la mascota quedó como ÚNICO aviso de horario; el aviso amplio,
-    // la franja de estado y el bloque dentro del selector "Quién captura" están
-    // desactivados en el XAML (ver los comentarios [DESACTIVADO] de PaginaCaptura.xaml).
-    //
-    // MostrarAvisoHorarioAmplio se conserva porque es lo que hay que volver a enlazar
-    // para revivir aquel aviso; hoy no lo consume ningún binding.
-    public bool MostrarAvisoHorarioAmplio => MostrarAvisoHorario && !TieneCapturas;
-
-    // Sin el aviso amplio, el estado vacío vuelve a depender sólo de que no haya fotos:
-    // antes se apagaba para cederle el hueco central, y dejarlo así habría dejado la
-    // zona de capturas en blanco fuera de horario.
-    public bool MostrarEstadoVacio        => !TieneCapturas;
-
     private void NotificarPanelCentral()
     {
         OnPropertyChanged(nameof(MostrarAvisoHorario));
         OnPropertyChanged(nameof(MostrarFranjaHorario));
-        OnPropertyChanged(nameof(FueraDeHorario));
-        OnPropertyChanged(nameof(MostrarAvisoHorarioAmplio));
-        OnPropertyChanged(nameof(MostrarEstadoVacio));
         EvaluarCoachMarkHorario();
-    }
-
-    private async void OnAvisoHorarioTapped(object sender, TappedEventArgs e)
-    {
-        if (!FueraDeHorario) return;
-        await AvisoMascotaHorario.MostrarAsync();
     }
 
     // ── Coach mark de la mascota ─────────────────────────────────────────────
@@ -441,8 +410,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         _estadoHorario = _servicioHorario.ObtenerEstado();
         PuedeSerUrgente = _estadoHorario.AhoraCentral.Hour < 20;
         OnPropertyChanged(nameof(MensajeHorario));
-        OnPropertyChanged(nameof(ResumenHorario));
-        OnPropertyChanged(nameof(MensajeBreveHorario));
         OnPropertyChanged(nameof(MensajeFranjaHorario));
         NotificarPanelCentral();
     }
@@ -641,29 +608,9 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
             _soloEvidencia = value;
             Preferences.Default.Set(PrefSoloEvidencia, value);
 
-            if (!value)
-                CapturaRemota = false;
-
             OnPropertyChanged();
-            OnPropertyChanged(nameof(MostrarCapturaRemota));
             OnPropertyChanged(nameof(MostrarMontoTicketInput));
-            OnPropertyChanged(nameof(CapturaItemHeight));
             OnPropertyChanged(nameof(ResumenOpcionesAvanzadas));
-        }
-    }
-
-    private bool _capturaRemota;
-    public bool CapturaRemota
-    {
-        get => _capturaRemota;
-        set
-        {
-            if (_capturaRemota == value) return;
-            _capturaRemota = value;
-            Preferences.Default.Set(PrefCapturaRemota, value);
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(MostrarMontoTicketInput));
-            OnPropertyChanged(nameof(CapturaItemHeight));
         }
     }
 
@@ -700,8 +647,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     // a mano. El tap ya lo bloquea OnEsUrgenteTapped.
     public double OpacidadUrgente => PuedeSerUrgente || EsUrgente ? 1.0 : 0.4;
 
-    public bool MostrarCapturaRemota   => SoloEvidencia;
-    public bool MostrarMontoTicketInput => SoloEvidencia && !CapturaRemota;
+    public bool MostrarMontoTicketInput => SoloEvidencia;
 
     // ── "Más opciones" (sección colapsable) ──────────────────────────────────
     // Medio de pago, tarjeta y uso CFDI se usan en cada captura y quedan siempre a la
@@ -753,7 +699,12 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     }
 
     private void OnMasOpcionesTapped(object sender, TappedEventArgs e)
-        => OpcionesAvanzadasVisibles = !OpcionesAvanzadasVisibles;
+    {
+        OpcionesAvanzadasVisibles = !OpcionesAvanzadasVisibles;
+        // En iOS un ScrollView no avisa a la página cuando su contenido se encoge: sin esto,
+        // al cerrar la sección seguía reservando el mismo alto y las fotos no crecían.
+        ((IView)ScrollControles).InvalidateMeasure();
+    }
 
     // ── Tarjetas ─────────────────────────────────────────────────────────────
 
@@ -885,9 +836,8 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         }
     }
 
-    public bool TieneCapturas    => _capturas.Count > 0;
-    public int  ColumnSpanCamara => TieneCapturas ? 1 : 2;
-    public int  CreditosCaptura  => AppState.Instance.Licenciamiento?.CreditosDisponibles ?? 0;
+    public bool TieneCapturas   => _capturas.Count > 0;
+    public int  CreditosCaptura => AppState.Instance.Licenciamiento?.CreditosDisponibles ?? 0;
 
     // ── Tipo de crédito de captura (Captura vs Autoservicio) ─────────────────
 
@@ -926,7 +876,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         OnPropertyChanged(nameof(SoloAutoservicio));
         OnPropertyChanged(nameof(TieneAmbosCreditos));
         OnPropertyChanged(nameof(SinCreditos));
-        OnPropertyChanged(nameof(CreditosActivos));
         OnPropertyChanged(nameof(ColorCreditosAutoservicio));
         OnPropertyChanged(nameof(ColorCreditosCaptura));
 
@@ -951,30 +900,14 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
             _usarAutoservicio = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(UsarCaptura));
-            OnPropertyChanged(nameof(TipoCreditoActivo));
-            OnPropertyChanged(nameof(CreditosActivos));
-            OnPropertyChanged(nameof(ColorCreditoActivo));
-            OnPropertyChanged(nameof(ColorContrasteCredito));
-            OnPropertyChanged(nameof(BrushContrasteCredito));
             NotificarPanelCentral();
         }
     }
     public bool UsarCaptura => !UsarAutoservicio;
 
-    // Tipo y número del crédito activo (separados para darles tamaños distintos), y su color
-    public string TipoCreditoActivo => UsarAutoservicio ? "Auto" : "Captura";
-    public int    CreditosActivos   => UsarAutoservicio ? CreditosAutoservicio : CreditosCaptura;
-    public Color ColorCreditoActivo => UsarAutoservicio
-        ? UIHelpers.GetColor("Auto")
-        : UIHelpers.GetColor("Captura");
-    // Color de contraste para el ícono sobre el fondo del color activo
-    public Color ColorContrasteCredito => UsarAutoservicio
-        ? Colors.White
-        : UIHelpers.GetColor("OnPrimary");
-    // Mismo color como Brush, para el trazo del ícono vectorial (Path.Stroke)
-    public Brush BrushContrasteCredito => new SolidColorBrush(ColorContrasteCredito);
+    private int CreditosActivos => UsarAutoservicio ? CreditosAutoservicio : CreditosCaptura;
 
-    // ── Ancho dinámico de cada card en el carrusel ───────────────────────────
+    // ── Tamaño de cada foto en el carrusel: todo el espacio que dejan los controles ──
 
     private double _capturaItemWidth = 300;
     public double CapturaItemWidth
@@ -984,24 +917,17 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         {
             _capturaItemWidth = value;
             OnPropertyChanged();
-            OnPropertyChanged(nameof(CapturaItemHeight));
         }
     }
 
-    private double _alturaZonaCapturas;
-
-    /// <summary>
-    /// Alto ideal de la tarjeta según su ancho, pero nunca mayor que el espacio que
-    /// realmente le quedó al carrusel. Antes sólo dependía del ancho, así que en
-    /// pantallas cortas con "Más opciones" abierto la tarjeta pedía más alto del
-    /// disponible y se recortaba por arriba — se perdía el botón de eliminar.
-    /// </summary>
+    private double _capturaItemHeight = 360;
     public double CapturaItemHeight
     {
-        get
+        get => _capturaItemHeight;
+        private set
         {
-            var ideal = _capturaItemWidth * (MostrarMontoTicketInput ? 1.08 : 1.22);
-            return _alturaZonaCapturas > 0 ? Math.Min(ideal, _alturaZonaCapturas) : ideal;
+            _capturaItemHeight = value;
+            OnPropertyChanged();
         }
     }
 
@@ -1014,17 +940,26 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
 
         var alto = ZonaCapturas.Height;
         // El umbral evita el bucle SizeChanged → relayout → SizeChanged.
-        if (alto <= 0 || Math.Abs(_alturaZonaCapturas - alto) < 0.5) return;
+        if (alto <= 0 || Math.Abs(CapturaItemHeight - alto) < 0.5) return;
 
-        _alturaZonaCapturas = alto;
-        OnPropertyChanged(nameof(CapturaItemHeight));
+        CapturaItemHeight = alto;
+
+#if IOS
+        // El carrusel de iOS cambia el tamaño de sus celdas sin reacomodar la foto que llevan
+        // dentro (MAUI 10.0.60, TemplatedCell2.LayoutSubviews): solo lo hace al recargarlas.
+        foreach (var foto in ((IVisualTreeElement)CarruselCapturas).GetVisualChildren().OfType<IView>())
+        {
+            foto.Measure(ZonaCapturas.Width, alto);
+            foto.Arrange(new Rect(0, 0, ZonaCapturas.Width, alto));
+        }
+#endif
     }
 
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
         if (width > 0)
-            CapturaItemWidth = width - 24; // 12 px de margen a cada lado
+            CapturaItemWidth = width;
 
         // La fila de controles es Auto: sin tope se queda con todo el alto que pida su
         // contenido y el carrusel se queda con las sobras. Con el tope, lo que no cabe
@@ -1092,7 +1027,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     public ICommand TomarFotoCommand        { get; }
     public ICommand VerImagenCommand        { get; }
     public ICommand EliminarCapturaCommand  { get; }
-    public ICommand EnviarCommand           { get; }
     public ICommand IniciarEnvioCommand     { get; }
     public ICommand CancelarCommand         { get; }
 
@@ -1115,9 +1049,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
 
         _soloEvidencia = Preferences.Default.Get(PrefSoloEvidencia, false);
         OnPropertyChanged(nameof(SoloEvidencia));
-        _capturaRemota = false;   // Checkbox oculto — siempre false
-        OnPropertyChanged(nameof(CapturaRemota));
-        OnPropertyChanged(nameof(MostrarCapturaRemota));
         OnPropertyChanged(nameof(MostrarMontoTicketInput));
         // Se escribe el campo y no la propiedad, así que hay que notificar a mano lo que
         // depende de él: la franja de horario cambia de texto con Urgente marcado, y esta
@@ -1319,9 +1250,28 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         return Task.CompletedTask;
     }
 
+    // El visor es una ventana encima: al abrirlo y cerrarlo, OnDisappearing y OnAppearing no deben
+    // quitar el aviso de la mascota ni volver a pedir la licencia por cada foto que se revisa.
+    private bool _viendoFotos;
+
     private async Task VerImagenAsync(CapturaLote captura)
-        => await Shell.Current.GoToAsync(nameof(VisorImagenPage),
-               new Dictionary<string, object> { ["path"] = captura.DisplayPath });
+    {
+        if (_viendoFotos) return;
+        _viendoFotos = true;
+        try
+        {
+            var fotos = _capturas.ToList();
+            // El carrusel sigue a la foto que se está viendo: al cerrar, es la que queda enfrente.
+            var visor = new VisorImagenPage([.. fotos.Select(f => f.DisplayPath)], fotos.IndexOf(captura),
+                indice => CapturaSeleccionada = fotos[indice]);
+            await Navigation.PushModalAsync(visor, false);
+            await visor.Cerrado;
+        }
+        finally
+        {
+            _viendoFotos = false;
+        }
+    }
 
     private async Task EliminarCapturaAsync(CapturaLote captura)
     {
@@ -1345,8 +1295,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         }
     }
 
-    private void OnCambiarTipoCredito(object sender, TappedEventArgs e) => ElegirTipoCredito(autoservicio: !UsarAutoservicio);
-
     private void ElegirTipoCredito(bool autoservicio)
     {
         _eligioTipoCredito = true;
@@ -1355,7 +1303,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
 
     private void OnDesglosarIepsTapped(object sender, TappedEventArgs e) => DesglosarIeps = !DesglosarIeps;
     private void OnSoloEvidenciaTapped(object sender, TappedEventArgs e) => SoloEvidencia = !SoloEvidencia;
-    private void OnCapturaRemotaTapped(object sender, TappedEventArgs e) => CapturaRemota = !CapturaRemota;
 
     private void OnEsUrgenteTapped(object sender, TappedEventArgs e)
     {
@@ -1443,13 +1390,13 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     // Los números salen del XAML de esta misma página; si allá cambian, actualizarlos aquí.
 
     /// <summary>Margen inferior de la tarjeta del selector clásico.</summary>
-    private const double MargenInferiorFlyout = 74;
+    private const double MargenInferiorFlyout = 78;
 
     /// <summary>Margen lateral de la tarjeta del selector cuando ocupa el ancho completo.</summary>
     private const double MargenLateralFlyout = 20;
 
     /// <summary>Margen inferior del aviso con la barra de botones a la vista.</summary>
-    private const double MargenInferiorAviso = 56;
+    private const double MargenInferiorAviso = 60;
 
     /// <summary>Aire entre la tira de la mascota y la tarjeta del selector.</summary>
     private const double AireEntreAvisoYFlyout = 12;
@@ -1571,7 +1518,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         }
 
         List<double>? montosCierre = null;
-        if (SoloEvidencia && !CapturaRemota)
+        if (SoloEvidencia)
         {
             if (!TryConstruirMontosCierre(out var montos, out var mensajeError))
             {
@@ -1606,7 +1553,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
                 TerminacionMedioPago = requiereTarjeta ? (tarjeta?.UltimosDigitos ?? "0000") : string.Empty,
                 Comentario = NotasAdicionales,
                 DesglosarIEPS = DesglosarIeps,
-                CapturaRemota = false,   // Checkbox oculto — siempre se envía false
+                CapturaRemota = false,
                 Urgente = EsUrgente,
                 ProcesoAsociadoId = _procesoAsociadoId,
                 EsAutoservicio = UsarAutoservicio
@@ -1747,7 +1694,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         if (loteId.HasValue && !canceladoPorUsuario)
         {
             DtoCierreLote? cierreLote = null;
-            if (SoloEvidencia && !CapturaRemota)
+            if (SoloEvidencia)
                 cierreLote = new DtoCierreLote { Montos = (montosCierre ?? []).Take(cantidadEnviadaLote).ToList() };
 
             var completarResult = await _servicioTranscript.CompletarLoteAsync(loteId.Value, cierreLote);
@@ -1772,7 +1719,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
                 _capturas.Clear();
                 CapturaSeleccionada = null;
                 SoloEvidencia = false;
-                CapturaRemota = false;
                 EsUrgente = false;
                 NotasAdicionales = string.Empty;
                 await _servicioSesion.GetLicenciaAsync();
@@ -1861,7 +1807,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         AppState.Instance.CapturasLote = [.. _capturas];
 
         OnPropertyChanged(nameof(TieneCapturas));
-        OnPropertyChanged(nameof(ColumnSpanCamara));
         OnPropertyChanged(nameof(PuedeEnviar));
         NotificarPanelCentral();
     }
@@ -1896,7 +1841,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
             var radius = Math.Min(cx, cy) - strokeWidth / 2f;
 
             // Pista (fondo del círculo)
-            canvas.StrokeColor = UIHelpers.GetColor("SecondaryBackground");
+            canvas.StrokeColor = UIHelpers.GetColor("Accent1");
             canvas.StrokeSize  = strokeWidth;
             canvas.DrawCircle(cx, cy, radius);
 

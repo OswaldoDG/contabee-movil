@@ -4,6 +4,7 @@
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:local="clr-namespace:ContaBeeMovil.Pages.Tienda"
              xmlns:views="clr-namespace:ContaBeeMovil.Views"
+             xmlns:f="clr-namespace:Fonts"
              x:Class="ContaBeeMovil.Pages.Tienda.TiendaPage"
              Title="Tienda"
              BackgroundColor="{toolkit:AppThemeResource Background}"
@@ -13,20 +14,15 @@
              Shell.TabBarIsVisible="False">
 
     <Shell.TitleView>
-        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center" Padding="0,4,10,4">
-            <Label Grid.Column="0"
-                   Text="Tienda"
+        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center" Padding="0,4,16,4">
+            <Label Text="Tienda"
                    Style="{StaticResource Title2}"
-                   TextColor="{toolkit:AppThemeResource PrimaryText}"
                    VerticalOptions="Center" />
             <Button Grid.Column="1"
                     Text="Ver detalles"
-                    BackgroundColor="{toolkit:AppThemeResource Primary}"
-                    TextColor="{toolkit:AppThemeResource OnPrimary}"
-                    CornerRadius="12"
-                    Padding="10,2"
-                    FontSize="12"
-                    HeightRequest="34"
+                    Style="{StaticResource PrimaryButton}"
+                    HeightRequest="40"
+                    Padding="12,0"
                     VerticalOptions="Center"
                     Clicked="OnVerDetalleLicenciaClicked" />
         </Grid>
@@ -35,228 +31,120 @@
     <Grid RowDefinitions="Auto,Auto,Auto,*">
 
         <!-- Banner global: sin cuenta fiscal seleccionada (gestiona su propia visibilidad) -->
-        <views:BannerCuentaFiscalView Grid.Row="0" />
+        <views:BannerCuentaFiscalView />
 
-        <!-- ── Tabs de categoría — FlexLayout distribuye a ancho completo ── -->
-        <FlexLayout x:Name="TabsCategorias"
-                    Grid.Row="1"
-                    Direction="Row"
-                    JustifyContent="SpaceEvenly"
-                    AlignItems="Stretch"
-                    Wrap="NoWrap"
-                    Margin="0,6,0,0">
-            <BindableLayout.ItemTemplate>
-                <DataTemplate x:DataType="local:CategoriaTabModel">
-                    <Grid FlexLayout.Grow="1" Padding="0,4,4,0">
-                        <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnCategoriaSeleccionada"
-                                                  CommandParameter="{Binding .}"/>
-                        </Grid.GestureRecognizers>
-                        <Border StrokeThickness="0"
-                                StrokeShape="RoundRectangle 8"
-                                Padding="6,5"
-                                HorizontalOptions="Fill">
+        <!-- Categorías. Cada una crece según su texto: en partes iguales, "Autoservicio" no cabe en 360 -->
+        <Border Grid.Row="1"
+                Style="{StaticResource Segmento}"
+                BackgroundColor="{toolkit:AppThemeResource Alternate}"
+                Margin="16,12,16,0">
+            <FlexLayout x:Name="TabsCategorias" AlignItems="Stretch">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="local:CategoriaTabModel">
+                        <Border Style="{StaticResource Segmento}"
+                                Padding="4,0"
+                                FlexLayout.Grow="1">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnCategoriaSeleccionada"
+                                                      CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
                             <Border.Triggers>
-                                <DataTrigger TargetType="Border"
-                                             Binding="{Binding EsSeleccionada}"
-                                             Value="True">
-                                    <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Accent5}"/>
-                                    <Setter Property="StrokeShape">
-                                        <Setter.Value>
-                                            <RoundRectangle CornerRadius="8,8,0,0"/>
-                                        </Setter.Value>
-                                    </Setter>
+                                <DataTrigger TargetType="Border" Binding="{Binding EsSeleccionada}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
                                 </DataTrigger>
-                                <DataTrigger TargetType="Border"
-                                             Binding="{Binding EsSeleccionada}"
-                                             Value="False">
-                                    <Setter Property="BackgroundColor" Value="Transparent"/>
-                                    <Setter Property="StrokeShape">
-                                        <Setter.Value>
-                                            <RoundRectangle CornerRadius="8"/>
-                                        </Setter.Value>
-                                    </Setter>
+                                <DataTrigger TargetType="Border" Binding="{Binding EsSeleccionada}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="Transparent" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Label Text="{Binding Nombre}"
-                                   FontSize="15"
-                                   LineBreakMode="WordWrap"
-                                   MaxLines="2"
+                                   Style="{StaticResource Caption1Strong}"
+                                   LineBreakMode="TailTruncation"
                                    HorizontalOptions="Center"
-                                   HorizontalTextAlignment="Center"
-                                   VerticalOptions="Center"
-                                   Padding="2"
-                                   >
+                                   VerticalOptions="Center">
                                 <Label.Triggers>
-                                    <DataTrigger TargetType="Label"
-                                                 Binding="{Binding EsSeleccionada}"
-                                                 Value="True">
-                                        <Setter Property="FontAttributes" Value="Bold"/>
-                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}"/>
+                                    <DataTrigger TargetType="Label" Binding="{Binding EsSeleccionada}" Value="True">
+                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
                                     </DataTrigger>
-                                    <DataTrigger TargetType="Label"
-                                                 Binding="{Binding EsSeleccionada}"
-                                                 Value="False">
-                                        <Setter Property="FontAttributes" Value="None"/>
-                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}"/>
+                                    <DataTrigger TargetType="Label" Binding="{Binding EsSeleccionada}" Value="False">
+                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>
                         </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+        </Border>
+
+        <Label x:Name="DescripcionCategoria"
+               Grid.Row="2"
+               IsVisible="False"
+               Margin="16,12,16,0"
+               Style="{StaticResource Caption1}"
+               TextColor="{toolkit:AppThemeResource SecondaryText}"
+               HorizontalTextAlignment="Center" />
+
+        <CollectionView x:Name="ListaProductos"
+                        Grid.Row="3"
+                        SelectionMode="None"
+                        Margin="12,8,12,0">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="2" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:ProductoIAPModel">
+                    <Grid Padding="4">
+                        <Border Style="{StaticResource ElevatedCard}" Padding="0">
+                            <VerticalStackLayout Spacing="8">
+                                <Image Source="{Binding Imagen}"
+                                       HeightRequest="80"
+                                       Aspect="AspectFill"
+                                       HorizontalOptions="Fill" />
+                                <Label Text="{Binding Nombre}"
+                                       Style="{StaticResource Body2Strong}"
+                                       HorizontalTextAlignment="Center"
+                                       MaxLines="2"
+                                       Margin="8,0" />
+                                <Button Text="Comprar"
+                                        IsEnabled="{Binding DisponibleEnTienda}"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Padding="4,0"
+                                        Margin="8,0,8,8"
+                                        CommandParameter="{Binding .}"
+                                        Clicked="OnComprarClicked">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button"
+                                                     Binding="{Binding DisponibleEnTienda}"
+                                                     Value="False">
+                                            <Setter Property="Text" Value="Próximamente" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Style="{StaticResource Etiqueta}"
+                                BackgroundColor="{toolkit:AppThemeResource DarkSurface}"
+                                HorizontalOptions="End"
+                                VerticalOptions="Start"
+                                ZIndex="10"
+                                IsVisible="{Binding DisponibleEnTienda}">
+                            <Label Text="{Binding PrecioTexto}"
+                                   Style="{StaticResource Body1Strong}"
+                                   TextColor="{toolkit:AppThemeResource Primary}" />
+                        </Border>
                     </Grid>
                 </DataTemplate>
-            </BindableLayout.ItemTemplate>
-        </FlexLayout>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
 
-        <!-- Separador bajo los tabs -->
-        <BoxView Grid.Row="2"
-                 HeightRequest="2"
-                 BackgroundColor="{toolkit:AppThemeResource Accent5}"
-                 Margin="0"/>
+        <views:ListaVaciaView x:Name="EstadoVacio"
+                              Grid.Row="3"
+                              Icono="{x:Static f:FluentUIFilled.shopping_bag_48_filled}"
+                              Texto="Próximamente"
+                              Detalle="Todavía no hay productos aquí"
+                              IsVisible="False" />
 
-        <!-- ── Área de contenido: mismo fondo Alternate que el chip del tab activo ── -->
-        <Grid Grid.Row="3"
-              BackgroundColor="{toolkit:AppThemeResource Accent5}">
-
-            <!-- Header debug (modo dev) -->
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-            <!--
-            <VerticalStackLayout x:Name="DebugCompraDirecta"
-                                 Grid.Row="0"
-                                 Padding="10,8,10,0"
-                                 Spacing="6"
-                                 IsVisible="False">
-                <Label Text="[DEV] Compra directa"
-                       Style="{StaticResource Caption1}"
-                       TextColor="{toolkit:AppThemeResource SecondaryText}"
-                       HorizontalOptions="Center"/>
-                <Button Text="Comprar captura15 directo"
-                        BackgroundColor="{toolkit:AppThemeResource Primary}"
-                        TextColor="{toolkit:AppThemeResource OnPrimary}"
-                        CornerRadius="12"
-                        Padding="16,12"
-                        HorizontalOptions="Fill"
-                        Clicked="OnCompraDirectaClicked"/>
-            </VerticalStackLayout>
-            -->
-
-            <!-- Descripción de la categoría activa -->
-            <Label x:Name="DescripcionCategoria"
-                   Grid.Row="1"
-                   IsVisible="False"
-                   Margin="16,10,16,2"
-                   FontSize="13"
-                   TextColor="{toolkit:AppThemeResource SecondaryText}"
-                   HorizontalTextAlignment="Center"/>
-
-            <!-- Grid de productos -->
-            <CollectionView x:Name="ListaProductos"
-                            Grid.Row="2"
-                            SelectionMode="None"
-                            Margin="10,10">
-                <CollectionView.ItemsLayout>
-                    <GridItemsLayout Orientation="Vertical"
-                                     Span="2"
-                                     HorizontalItemSpacing="8"
-                                     VerticalItemSpacing="8"/>
-                </CollectionView.ItemsLayout>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="local:ProductoIAPModel">
-                        <!-- Propuesta 1: imagen individual por producto + badge flotante oscuro -->
-                        <Grid Margin="4,10,4,4">
-                            <Border Style="{StaticResource ElevatedCard}" Padding="0" Margin="0,0,0,0">
-                                <VerticalStackLayout Spacing="8">
-                                    <Image Source="{Binding Imagen}"
-                                           HeightRequest="80"
-                                           Aspect="AspectFill"
-                                           HorizontalOptions="Fill"/>
-                                    <Label Text="{Binding Nombre}"
-                                           FontSize="15"
-                                           FontAttributes="Bold"
-                                           HorizontalOptions="Center"
-                                           HorizontalTextAlignment="Center"
-                                           MaxLines="2"
-                                           Margin="8,0"/>
-                                    <Button Text="Comprar"
-                                            IsEnabled="{Binding DisponibleEnTienda}"
-                                            BackgroundColor="{toolkit:AppThemeResource Primary}"
-                                            TextColor="{toolkit:AppThemeResource OnPrimary}"
-                                            CornerRadius="10"
-                                            Margin="10,0,10,10"
-                                            FontAttributes="Bold"
-                                            FontSize="13"
-                                            HorizontalOptions="Fill"
-                                            CommandParameter="{Binding .}"
-                                            Clicked="OnComprarClicked">
-                                        <Button.Triggers>
-                                            <DataTrigger TargetType="Button"
-                                                         Binding="{Binding DisponibleEnTienda}"
-                                                         Value="False">
-                                                <Setter Property="Text" Value="Próximamente"/>
-                                                <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource SecondaryText}"/>
-                                                <Setter Property="Opacity" Value="0.5"/>
-                                            </DataTrigger>
-                                        </Button.Triggers>
-                                    </Button>
-                                </VerticalStackLayout>
-                            </Border>
-                            <Border BackgroundColor="{toolkit:AppThemeResource DarkSurface}"
-                                    StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 10"
-                                    Padding="10,5"
-                                    HorizontalOptions="End"
-                                    VerticalOptions="Start"
-                                    ZIndex="10"
-                                    IsVisible="{Binding DisponibleEnTienda}">
-                                <Border.Shadow>
-                                    <Shadow Brush="#000000" Offset="0,4" Radius="5" Opacity="0.3"/>
-                                </Border.Shadow>
-                                <Label Text="{Binding PrecioTexto}"
-                                       FontSize="18"
-                                       FontAttributes="Bold"
-                                       TextColor="{toolkit:AppThemeResource Primary}"/>
-                            </Border>
-                        </Grid>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-
-
-            <!-- Estado vacío — "Próximamente" -->
-            <VerticalStackLayout x:Name="EstadoVacio"
-                                 Grid.Row="2"
-                                 IsVisible="False"
-                                 VerticalOptions="Center"
-                                 HorizontalOptions="Center"
-                                 Spacing="12">
-                <Image Source="icon.png"
-                       WidthRequest="80"
-                       HeightRequest="80"
-                       Opacity="0.35"
-                       HorizontalOptions="Center"/>
-                <Label Text="Próximamente"
-                       FontSize="16"
-                       FontAttributes="Bold"
-                       TextColor="{toolkit:AppThemeResource SecondaryText}"
-                       HorizontalOptions="Center"/>
-                <Label Text="Esta categoría estará disponible pronto."
-                       FontSize="13"
-                       TextColor="{toolkit:AppThemeResource SecondaryText}"
-                       HorizontalOptions="Center"
-                       HorizontalTextAlignment="Center"/>
-            </VerticalStackLayout>
-
-        </Grid>
-
-        <!-- Overlay de carga -->
-        <views:CargandoOverlay x:Name="LoadingOverlay"
-                               Grid.RowSpan="4"
-                               IsVisible="True" />
+        <views:CargandoOverlay x:Name="LoadingOverlay" Grid.RowSpan="4" />
 
     </Grid>
 

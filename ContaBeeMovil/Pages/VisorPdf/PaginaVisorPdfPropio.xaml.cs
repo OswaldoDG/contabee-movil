@@ -328,9 +328,6 @@ public partial class PaginaVisorPdfPropio : ContentPage
 
     // ── Rotación / restaurar ─────────────────────────────────────────────────
 
-    private async void OnRotarIzquierda(object? sender, TappedEventArgs e)
-        => await RotarAsync(-90);
-
     private async void OnRotarDerecha(object? sender, TappedEventArgs e)
         => await RotarAsync(90);
 

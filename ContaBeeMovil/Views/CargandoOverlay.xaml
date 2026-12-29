@@ -16,8 +16,7 @@
                                HeightRequest="44" />
 
             <Label x:Name="LblTexto"
-                   FontAttributes="Bold"
-                   FontSize="14"
+                   Style="{StaticResource Body2Strong}"
                    TextColor="{toolkit:AppThemeResource Info}"
                    HorizontalOptions="Center"
                    IsVisible="False" />

@@ -51,13 +51,6 @@ public partial class TiendaPage : ContentPage
     private const PasarelaPago PasarelaPlataforma = PasarelaPago.Interbancario;
 #endif
 
-    private View? _loadingOverlay;
-    private CollectionView? _listaProductos;
-    private FlexLayout? _tabsCategorias;
-    private VerticalStackLayout? _estadoVacio;
-    private VerticalStackLayout? _debugCompraDirecta;
-    private Label? _descripcionCategoria;
-
     private static readonly Dictionary<string, string> DescripcionesCategoria = new()
     {
         ["CREDITOS_CAPTURA"]      = "Captura tu ticket y ContaBee genera la factura automáticamente.",
@@ -92,20 +85,6 @@ public partial class TiendaPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-
-        _loadingOverlay     = this.FindByName<View>("LoadingOverlay");
-        _listaProductos     = this.FindByName<CollectionView>("ListaProductos");
-        _tabsCategorias     = this.FindByName<FlexLayout>("TabsCategorias");
-        _estadoVacio        = this.FindByName<VerticalStackLayout>("EstadoVacio");
-        _debugCompraDirecta = this.FindByName<VerticalStackLayout>("DebugCompraDirecta");
-        _descripcionCategoria = this.FindByName<Label>("DescripcionCategoria");
-
-        if (_debugCompraDirecta is not null)
-#if DEBUG
-            _debugCompraDirecta.IsVisible = AppState.Instance.EsDev;
-#else
-            _debugCompraDirecta.IsVisible = false;   // el panel de compra directa nunca aparece en Release
-#endif
 
         if (_cargado) return;
         _cargado = true;
@@ -309,8 +288,7 @@ public partial class TiendaPage : ContentPage
     {
         _categoriaActiva = _categorias.FirstOrDefault(c => c.EsSeleccionada) ?? _categorias.FirstOrDefault();
 
-        if (_tabsCategorias is not null)
-            BindableLayout.SetItemsSource(_tabsCategorias, _categorias);
+        BindableLayout.SetItemsSource(TabsCategorias, _categorias);
 
         if (_categoriaActiva is not null)
             MostrarCategoria(_categoriaActiva);
@@ -335,21 +313,13 @@ public partial class TiendaPage : ContentPage
     {
         var tieneProductos = cat.Productos.Count > 0;
 
-        if (_descripcionCategoria is not null)
-        {
-            DescripcionesCategoria.TryGetValue(cat.Clave, out var desc);
-            _descripcionCategoria.Text      = desc ?? string.Empty;
-            _descripcionCategoria.IsVisible = !string.IsNullOrEmpty(desc);
-        }
+        DescripcionesCategoria.TryGetValue(cat.Clave, out var desc);
+        DescripcionCategoria.Text      = desc ?? string.Empty;
+        DescripcionCategoria.IsVisible = !string.IsNullOrEmpty(desc);
 
-        if (_listaProductos is not null)
-        {
-            _listaProductos.IsVisible   = tieneProductos;
-            _listaProductos.ItemsSource = tieneProductos ? cat.Productos : null;
-        }
-
-        if (_estadoVacio is not null)
-            _estadoVacio.IsVisible = !tieneProductos;
+        ListaProductos.IsVisible   = tieneProductos;
+        ListaProductos.ItemsSource = tieneProductos ? cat.Productos : null;
+        EstadoVacio.IsVisible      = !tieneProductos;
     }
 
     // ── Máquina de estados de compra ──────────────────────────────────────────
@@ -562,150 +532,6 @@ public partial class TiendaPage : ContentPage
         }
     }
 
-    // ── Compra directa (debug) ────────────────────────────────────────────────
-
-    private async void OnCompraDirectaClicked(object sender, EventArgs e)
-    {
-        const string productoId = "contabee.creditos.captura15";
-
-        var cuenta = AppState.Instance.CuentaFiscalActual;
-        if (cuenta is null)
-        {
-            await _servicioAlerta.MostrarAsync("Sin cuenta fiscal", "Selecciona una cuenta fiscal antes de comprar.", verBotonCancelar: false, confirmarText: "Aceptar");
-            return;
-        }
-
-        if (!AppState.Instance.PuedeComprarCreditos)
-        {
-            await _servicioAlerta.MostrarAsync("No puedes comprar para este RFC", "Solo el titular del RFC puede comprar créditos. Pídele que los adquiera o selecciona un RFC tuyo.", verBotonCancelar: false, confirmarText: "Aceptar");
-            return;
-        }
-
-        _logs.Log($"Tienda: compra directa — iniciando IAP para {productoId}");
-        if (_comprando) return;
-        _comprando = true;
-        var boton = sender as Button;
-        if (boton is not null) boton.IsEnabled = false;
-        SetCargando(true);
-        try
-        {
-            var resultado = await _servicioIAP.ComprarAsync(productoId, cuenta.CuentaFiscalId);
-            switch (resultado.Estado)
-            {
-                case ResultadoCompra.Ok:
-                    await ProcesarCompraDirectaAsync(resultado.Compra!, cuenta.CuentaFiscalId);
-                    break;
-                case ResultadoCompra.Pendiente:
-                    _logs.Log("Tienda: compra directa — pendiente de aprobación");
-                    await _toast.MostrarAsync("Tu compra quedó pendiente de aprobación.", ToastIcono.Info, ToastPosicion.Bottom, 1500);
-                    break;
-                case ResultadoCompra.SinConexion:
-                    _logs.Log("Tienda: compra directa — sin conexión con la tienda");
-                    await _toast.MostrarAsync("Sin conexión con la tienda. Intenta más tarde.", ToastIcono.Error, ToastPosicion.Bottom, 1500);
-                    break;
-                case ResultadoCompra.Cancelada:
-                    _logs.Log("Tienda: compra directa — cancelada por el usuario");
-                    await _toast.MostrarAsync("Compra cancelada", ToastIcono.Warning, ToastPosicion.Bottom, 1000);
-                    break;
-                default:
-                    _logs.Log($"Tienda: compra directa — error detalle={resultado.Detalle}");
-                    await _toast.MostrarAsync("La compra no se completó.", ToastIcono.Error, ToastPosicion.Bottom, 1000);
-                    break;
-            }
-        }
-        catch (Exception ex)
-        {
-            _logs.Log($"Tienda: compra directa — excepción {ex.GetType().Name}: {ex.Message}");
-            await _toast.MostrarAsync("La compra no se completó.", ToastIcono.Error, ToastPosicion.Bottom, 1000);
-        }
-        finally
-        {
-            SetCargando(false);
-            if (boton is not null) boton.IsEnabled = true;
-            _comprando = false;
-        }
-    }
-
-    private async Task ProcesarCompraDirectaAsync(InAppBillingPurchase compra, Guid cfid)
-    {
-        var dispositivoId = await _servicioSesion.LeeIdDeDispositivo();
-
-#if IOS || MACCATALYST
-        string? verificationData = null;
-        try
-        {
-            var receiptUrl = Foundation.NSBundle.MainBundle.AppStoreReceiptUrl;
-            var receiptData = receiptUrl != null ? Foundation.NSData.FromUrl(receiptUrl) : null;
-            if (receiptData != null && receiptData.Length > 0)
-                verificationData = receiptData.GetBase64EncodedString(Foundation.NSDataBase64EncodingOptions.None);
-        }
-        catch { }
-        _logs.Log($"Tienda: receipt length={verificationData?.Length ?? 0}");
-        if (string.IsNullOrEmpty(verificationData))
-        {
-            _logs.Log("Tienda: receipt no disponible — abortando verificación");
-            await _servicioAlerta.MostrarAsync("Sin receipt", "No se pudo obtener el comprobante de Apple. Intenta desde TestFlight.", verBotonCancelar: false, confirmarText: "Aceptar");
-            return;
-        }
-#elif ANDROID
-        var verificationData = compra.PurchaseToken;
-#else
-        var verificationData = compra.TransactionIdentifier;
-#endif
-
-        var comprobante = new DtoComprobanteCompra
-        {
-            CuentaFiscalId   = cfid.ToString(),
-            DispositivoId    = dispositivoId,
-            PasarelaPago     = PasarelaPlataforma,
-            PasarelaId       = verificationData,
-            CompraId         = compra.TransactionIdentifier,
-            ProductoTiendaId = compra.ProductId,
-            MontoCompra      = 0,
-            Elementos        =
-            [
-                new DtoElementoCompra
-                {
-                    Id         = "captura15",
-                    ProductoId = "CAPTURA15",
-                    TipoPrecio = TipoPrecio.Publico,
-                    Cantidad   = 1,
-                    Periodo    = 1,
-                }
-            ],
-        };
-
-        _logs.Log($"Tienda: compra directa — PAYLOAD verificar = {System.Text.Json.JsonSerializer.Serialize(comprobante)}");
-        var verificado = await _servicioEcommerce.VerificarCompraIAP(cfid, comprobante);
-        _logs.Log($"Tienda: compra directa — verificado={verificado}");
-
-        bool completado = false;
-        if (verificado)
-        {
-            completado = await _servicioEcommerce.CompletarCompraIAP(cfid, comprobante);
-            _logs.Log($"Tienda: compra directa — completado={completado}");
-        }
-
-        if (completado)
-        {
-            var consumido = await _servicioIAP.ConsumirCompraAsync(compra.ProductId, compra.PurchaseToken ?? compra.TransactionIdentifier);
-            _logs.Log($"Tienda: compra directa — consumida={consumido}");
-
-            await _servicioSesion.GetLicenciaAsync();
-            _logs.Log("Tienda: compra directa — licencia actualizada");
-        }
-        else
-        {
-            _logs.Log($"Tienda: compra directa NO consumida — guardando localmente — verificado={verificado}");
-            _reconciliador.GuardarPendiente(comprobante, compra.PurchaseToken ?? compra.TransactionIdentifier, "captura15");
-        }
-
-        if (completado)
-            await _servicioAlerta.MostrarAsync("¡Compra exitosa!", "Los créditos captura15 ya están disponibles.", verBotonCancelar: false, confirmarText: "Aceptar");
-        else
-            await _servicioAlerta.MostrarAsync("Compra pendiente", "La compra se realizó pero no pudo verificarse de inmediato. Los créditos se acreditarán pronto.", verBotonCancelar: false, confirmarText: "Aceptar");
-    }
-
     private async void OnVerDetalleLicenciaClicked(object sender, EventArgs e)
     {
         await this.ShowPopupAsync(new ResumenLicenciaPopup(), _popupOpts, CancellationToken.None);
@@ -744,9 +570,5 @@ public partial class TiendaPage : ContentPage
         BuscarProductoEnCatalogo(iapId)
             ?.Propiedades.FirstOrDefault(x => x.Propiedad == "unidadesproducto")?.Valor ?? "?";
 
-    private void SetCargando(bool cargando)
-    {
-        if (_loadingOverlay is not null)
-            _loadingOverlay.IsVisible = cargando;
-    }
+    private void SetCargando(bool cargando) => LoadingOverlay.IsVisible = cargando;
 }

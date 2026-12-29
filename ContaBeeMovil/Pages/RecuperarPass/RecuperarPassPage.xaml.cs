@@ -1,4 +1,6 @@
 using Contabee.Api.abstractions;
+using ContaBeeMovil.Helpers;
+using ContaBeeMovil.Services.Dev;
 using ContaBeeMovil.Services.Notifications;
 
 namespace ContaBeeMovil.Pages.RecuperarPass;
@@ -7,42 +9,34 @@ public partial class RecuperarPassPage : ContentPage
 {
     private readonly IServicioIdentidad _servicioIdentidad;
     private readonly IServicioToast _servicioToast;
+    private readonly IServicioLogs _logs;
+    private VigilanteTeclado? _teclado;
 
-    public RecuperarPassPage(IServicioIdentidad servicioIdentidad, IServicioToast servicioToast)
+    public RecuperarPassPage(IServicioIdentidad servicioIdentidad, IServicioToast servicioToast, IServicioLogs logs)
     {
         InitializeComponent();
         _servicioIdentidad = servicioIdentidad;
         _servicioToast = servicioToast;
+        _logs = logs;
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        EntryEmail.Focused += OnEntryFocused;
-        EntryEmail.Unfocused += OnEntryUnfocused;
+        LogoImage.IsVisible = true;
+        _teclado ??= new VigilanteTeclado(abierto => LogoImage.IsVisible = !abierto, EntryEmail);
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        EntryEmail.Focused -= OnEntryFocused;
-        EntryEmail.Unfocused -= OnEntryUnfocused;
+        _teclado?.Detener();
+        _teclado = null;
     }
-
-    private void OnEntryFocused(object? sender, FocusEventArgs e) =>
-        LogoImage.IsVisible = false;
-
-    private void OnEntryUnfocused(object? sender, FocusEventArgs e) =>
-        LogoImage.IsVisible = true;
 
     private void OnEmailTextChanged(object? sender, TextChangedEventArgs e)
     {
         BtnRestablecer.IsEnabled = !string.IsNullOrWhiteSpace(e.NewTextValue);
-    }
-
-    private async void OnBackClicked(object? sender, EventArgs e)
-    {
-        await Navigation.PopAsync();
     }
 
     private async void OnRestablecerClicked(object? sender, EventArgs e)
@@ -56,7 +50,7 @@ public partial class RecuperarPassPage : ContentPage
         }
 
         EmailLayout.HasError = false;
-        LoadingIndicator.IsRunning = true;
+        Cargando.IsVisible = true;
         FormContainer.IsEnabled = false;
 
         try
@@ -78,15 +72,16 @@ public partial class RecuperarPassPage : ContentPage
                     ToastIcono.Error, ToastPosicion.Bottom);
             }
         }
-        catch
+        catch (Exception ex)
         {
+            _logs.Error($"[RecuperarPass] {ex.GetType().Name}: {ex.Message}");
             await _servicioToast.MostrarAsync(
                 "No fue posible hacer la solicitud, intenta de nuevo más tarde",
                 ToastIcono.Error, ToastPosicion.Bottom);
         }
         finally
         {
-            LoadingIndicator.IsRunning = false;
+            Cargando.IsVisible = false;
             FormContainer.IsEnabled = true;
         }
     }

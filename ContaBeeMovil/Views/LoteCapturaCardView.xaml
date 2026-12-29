@@ -9,11 +9,9 @@
              Padding="0">
 
     <ContentView.Resources>
-        <converters:BoolToOpacityConverter x:Key="BoolToOpacity" />
         <converters:EstadoBadgeTextoConverter x:Key="BadgeTexto" />
         <converters:EstadoBadgeColorConverter x:Key="BadgeColor" />
         <converters:EstadoBadgeTextColorConverter x:Key="BadgeTextColor" />
-        <converters:ClaveFormaPagoEsTarjetaConverter x:Key="EsTarjeta" />
         <converters:UsoCfdiOErrorConverter x:Key="UsoCfdiOError" />
         <converters:NombreInicialesConverter x:Key="NombreIniciales" />
         <converters:FormaPagoConTerminacionConverter x:Key="FormaPagoConTerminacion" />
@@ -22,95 +20,58 @@
     </ContentView.Resources>
 
     <Border Style="{StaticResource ElevatedCard}"
-            Margin="5,4"
+            Margin="8,4"
             Padding="0">
 
-        <Grid ColumnDefinitions="Auto,*,Auto">
+        <Grid ColumnDefinitions="52,*,52">
 
-            <!-- ── COLUMNA IZQUIERDA: Consecutivo, Iniciales, Cámara ─────────────────────────────────────── -->
-            <Grid Grid.Column="0" 
-                  RowDefinitions="*,*,*"
-                  Padding="10"
-                  VerticalOptions="Fill"
-                  HorizontalOptions="Center"
-                  WidthRequest="52">
-
-                <!-- Consecutivo -->
-                <Label Grid.Row="0"
-                       Text="{Binding Consecutivo}"
+            <!-- Consecutivo, iniciales de quien la creó y foto del ticket -->
+            <Grid RowDefinitions="*,*,Auto" Padding="4,8">
+                <Label Text="{Binding Consecutivo}"
                        Style="{StaticResource Body2Strong}"
                        HorizontalOptions="Center"
                        VerticalOptions="Center" />
 
-                <!-- Iniciales NombreCreador -->
                 <Label Grid.Row="1"
                        Text="{Binding Datos.NombreCreador, Converter={StaticResource NombreIniciales}}"
                        Style="{StaticResource Body2Strong}"
-                       FontSize="14"
                        HorizontalOptions="Center"
                        VerticalOptions="Center" />
 
-                <!-- Cámara -->
-                <Grid Grid.Row="2"
-                      HeightRequest="32" WidthRequest="32" 
-                      VerticalOptions="Center"
-                      HorizontalOptions="Center">
-                    <Border x:Name="BtnCamaraLeft" Style="{StaticResource CircleIconButton}"
-                            HeightRequest="32" WidthRequest="32"
-                            StrokeThickness="0"
-                            VerticalOptions="Center"
-                            HorizontalOptions="Center">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnDescargarImagen" />
-                        </Border.GestureRecognizers>
-                        <Label Text="{x:Static f:FluentUIFilled.camera_20_filled}" FontFamily="FluentUIFilled"
-                                     Style="{StaticResource CircleIconLabel}"
-                                     FontSize="18"
-                                     VerticalOptions="Center"
-                                     HorizontalOptions="Center" />
-                    </Border>
-                    <ActivityIndicator x:Name="SpinnerCamaraLeft"
-                                       IsVisible="False" IsRunning="False"
-                                       Color="{toolkit:AppThemeResource Primary}"
-                                       WidthRequest="20" HeightRequest="20"
-                                       HorizontalOptions="Center" VerticalOptions="Center" />
-                </Grid>
+                <Border x:Name="BtnCamaraLeft"
+                        Grid.Row="2"
+                        Style="{StaticResource CircleIconButton}"
+                        StrokeThickness="0">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnDescargarImagen" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{x:Static f:FluentUIFilled.camera_20_filled}"
+                           Style="{StaticResource CircleIconLabel}"
+                           FontFamily="FluentUIFilled" />
+                </Border>
+                <ActivityIndicator x:Name="SpinnerCamaraLeft"
+                                   Grid.Row="2"
+                                   IsVisible="False"
+                                   WidthRequest="20" HeightRequest="20"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
             </Grid>
 
-            <!-- ── COLUMNA CENTRAL: Información principal alineada y centrada ─────────────────────────────────────── -->
-            <VerticalStackLayout Grid.Column="1" 
-                                Spacing="8" 
-                                Padding="10,10,10,10"
-                                VerticalOptions="Center"
-                                HorizontalOptions="Fill">
+            <!-- Datos de la factura -->
+            <VerticalStackLayout Grid.Column="1"
+                                 Spacing="4"
+                                 Padding="8"
+                                 VerticalOptions="Center">
 
-                <!-- Fila 1: Fecha (pill) | Forma de pago con terminación (pill) -->
-                <FlexLayout Direction="Row"
-                           Wrap="Wrap"
-                           AlignItems="Center"
-                           JustifyContent="SpaceBetween">
-                    <Border StrokeShape="RoundRectangle 10"
-                            StrokeThickness="1"
-                            Stroke="{toolkit:AppThemeResource Accent1}"
-                            BackgroundColor="Transparent"
-                            Padding="8,2"
-                            Margin="0,0,8,2"
-                            VerticalOptions="Center">
+                <!-- Fecha y forma de pago -->
+                <FlexLayout Wrap="Wrap"
+                            AlignItems="Center"
+                            JustifyContent="SpaceBetween">
+                    <Border Style="{StaticResource EtiquetaBorde}" Margin="0,0,8,4">
                         <Label Text="{Binding Datos.FechaCreacion, Converter={StaticResource FechaLocal}}"
-                               Style="{StaticResource Caption1}"
-                               VerticalOptions="Center"
-                               LineBreakMode="NoWrap" />
+                               Style="{StaticResource EtiquetaTexto}" />
                     </Border>
-                    <Border StrokeShape="RoundRectangle 10"
-                            StrokeThickness="1"
-                            Stroke="{toolkit:AppThemeResource Accent1}"
-                            BackgroundColor="Transparent"
-                            Padding="8,2"
-                            Margin="0,0,0,2"
-                            VerticalOptions="Center">
-                        <Label Style="{StaticResource Caption1}"
-                               VerticalOptions="Center"
-                               LineBreakMode="NoWrap">
+                    <Border Style="{StaticResource EtiquetaBorde}" Margin="0,0,0,4">
+                        <Label Style="{StaticResource EtiquetaTexto}">
                             <Label.Text>
                                 <MultiBinding Converter="{StaticResource FormaPagoConTerminacion}">
                                     <Binding Path="Datos.ClaveFormaPago" />
@@ -121,115 +82,81 @@
                     </Border>
                 </FlexLayout>
 
-                <!-- Fila 2: Badge estado/monto -->
-                <Border BackgroundColor="{Binding Datos, Converter={StaticResource BadgeColor}}"
-                        StrokeThickness="0"
-                        StrokeShape="RoundRectangle 10"
-                        Padding="16,6"
-                        HorizontalOptions="Fill"
-                        VerticalOptions="Center">
+                <!-- Estado o monto -->
+                <Border Style="{StaticResource Etiqueta}"
+                        BackgroundColor="{Binding Datos, Converter={StaticResource BadgeColor}}"
+                        Margin="0,0,0,4">
                     <Label Text="{Binding Datos, Converter={StaticResource BadgeTexto}}"
                            TextColor="{Binding Datos, Converter={StaticResource BadgeTextColor}}"
                            Style="{StaticResource Body2Strong}"
                            HorizontalTextAlignment="Center"
-                           VerticalOptions="Center"
                            LineBreakMode="TailTruncation" />
                 </Border>
 
-                <!-- Fila 3: UsoCfdi o Motivo + RFC Receptor (apilados verticalmente) -->
-                <VerticalStackLayout Spacing="4">
-                    <!-- UsoCFDI o Error -->
-                    <Border StrokeShape="RoundRectangle 10"
-                            StrokeThickness="1"
-                            Stroke="{toolkit:AppThemeResource Accent1}"
-                            BackgroundColor="Transparent"
-                            Padding="8,4"
-                            HorizontalOptions="Fill">
-                        <Label Text="{Binding Datos, Converter={StaticResource UsoCfdiOError}}"
-                               Style="{StaticResource Caption1}"
-                               LineBreakMode="TailTruncation"
-                               VerticalOptions="Center"
-                               HorizontalOptions="Start" />
-                    </Border>
+                <!-- Uso del CFDI, o el error si falló -->
+                <Border Style="{StaticResource EtiquetaBorde}">
+                    <Label Text="{Binding Datos, Converter={StaticResource UsoCfdiOError}}"
+                           Style="{StaticResource EtiquetaTexto}"
+                           LineBreakMode="TailTruncation" />
+                </Border>
 
-                    <!-- RFC RfcEmisor -->
-                    <Border StrokeShape="RoundRectangle 10"
-                            StrokeThickness="1"
-                            Stroke="{toolkit:AppThemeResource Accent1}"
-                            BackgroundColor="Transparent"
-                            Padding="8,4"
-                            HorizontalOptions="Fill"
-                            IsVisible="{Binding Datos.RfcEmisor, Converter={StaticResource StringNotEmpty}}">
-                        <Label Text="{Binding Datos.RfcEmisor}"
-                               Style="{StaticResource Caption1}"
-                               VerticalOptions="Center"
-                               HorizontalOptions="Start"
-                               LineBreakMode="NoWrap" />
-                    </Border>
-                </VerticalStackLayout>
+                <!-- RFC del emisor -->
+                <Border Style="{StaticResource EtiquetaBorde}"
+                        IsVisible="{Binding Datos.RfcEmisor, Converter={StaticResource StringNotEmpty}}">
+                    <Label Text="{Binding Datos.RfcEmisor}"
+                           Style="{StaticResource EtiquetaTexto}" />
+                </Border>
 
             </VerticalStackLayout>
 
-            <!-- ── Columna derecha: PDF / XML apilados (área azul - no tocar) ─────────────────────── -->
-            <Border Grid.Column="2"
-                    BackgroundColor="{toolkit:AppThemeResource Alternate}"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 0,16,0,16"
-                    Padding="6,10"
-                    WidthRequest="52"
-                    VerticalOptions="Fill">
-                <VerticalStackLayout Spacing="8"
-                                     VerticalOptions="Center"
-                                     HorizontalOptions="Center">
-                    <!-- PDF -->
+            <!-- PDF y XML -->
+            <Border Grid.Column="2" Style="{StaticResource ColumnaTarjeta}">
+                <VerticalStackLayout Spacing="8" VerticalOptions="Center">
                     <Grid>
-                        <Border x:Name="BtnPdf" Style="{StaticResource CircleIconButton}"
-                                HeightRequest="42" WidthRequest="42"
+                        <Border x:Name="BtnPdf"
+                                Style="{StaticResource CircleIconButton}"
                                 StrokeThickness="0"
                                 IsEnabled="{Binding Datos.TienePdf}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnDescargarPdf" />
                             </Border.GestureRecognizers>
-                            <Label Text="{x:Static f:FluentUIFilled.document_pdf_20_filled}" FontFamily="FluentUIFilled"
-                                         Style="{StaticResource CircleIconLabel}"
-                                         FontSize="20"
-                                         TextColor="{toolkit:AppThemeResource SecondaryIcon}">
+                            <Label Text="{x:Static f:FluentUIFilled.document_pdf_20_filled}"
+                                   Style="{StaticResource CircleIconLabel}"
+                                   FontFamily="FluentUIFilled"
+                                   TextColor="{toolkit:AppThemeResource Icon}">
                                 <Label.Triggers>
                                     <DataTrigger TargetType="Label" Binding="{Binding Datos.TienePdf}" Value="False">
-                                        <Setter Property="TextColor" Value="Gray" />
+                                        <Setter Property="Opacity" Value="0.35" />
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>
                         </Border>
                         <ActivityIndicator x:Name="SpinnerPdf"
-                                           IsVisible="False" IsRunning="False"
-                                           Color="{toolkit:AppThemeResource Primary}"
+                                           IsVisible="False"
                                            WidthRequest="20" HeightRequest="20"
                                            HorizontalOptions="Center" VerticalOptions="Center" />
                     </Grid>
-                    <!-- XML -->
                     <Grid>
-                        <Border x:Name="BtnXml" Style="{StaticResource CircleIconButton}"
-                                HeightRequest="42" WidthRequest="42"
+                        <Border x:Name="BtnXml"
+                                Style="{StaticResource CircleIconButton}"
                                 StrokeThickness="0"
                                 IsEnabled="{Binding Datos.TieneXml}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnDescargarXml" />
                             </Border.GestureRecognizers>
-                            <Label Text="{x:Static f:FluentUIFilled.document_20_filled}" FontFamily="FluentUIFilled"
-                                         Style="{StaticResource CircleIconLabel}"
-                                         FontSize="20"
-                                         TextColor="{toolkit:AppThemeResource SecondaryIcon}">
+                            <Label Text="{x:Static f:FluentUIFilled.document_20_filled}"
+                                   Style="{StaticResource CircleIconLabel}"
+                                   FontFamily="FluentUIFilled"
+                                   TextColor="{toolkit:AppThemeResource Icon}">
                                 <Label.Triggers>
                                     <DataTrigger TargetType="Label" Binding="{Binding Datos.TieneXml}" Value="False">
-                                        <Setter Property="TextColor" Value="Gray" />
+                                        <Setter Property="Opacity" Value="0.35" />
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>
                         </Border>
                         <ActivityIndicator x:Name="SpinnerXml"
-                                           IsVisible="False" IsRunning="False"
-                                           Color="{toolkit:AppThemeResource Primary}"
+                                           IsVisible="False"
                                            WidthRequest="20" HeightRequest="20"
                                            HorizontalOptions="Center" VerticalOptions="Center" />
                     </Grid>

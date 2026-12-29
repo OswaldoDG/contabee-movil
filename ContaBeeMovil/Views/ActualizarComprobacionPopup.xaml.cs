@@ -1,5 +1,6 @@
 using CommunityToolkit.Maui.Views;
 using Contabee.Api.Transcript;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services;
 
 namespace ContaBeeMovil.Views;
@@ -15,16 +16,14 @@ public partial class ActualizarComprobacionPopup : Popup
         InitializeComponent();
         _onResult = onResult;
 
-        var screenWidth = DeviceDisplay.MainDisplayInfo.Width / DeviceDisplay.MainDisplayInfo.Density;
-        var screenHeight = DeviceDisplay.MainDisplayInfo.Height / DeviceDisplay.MainDisplayInfo.Density;
-        CardBorder.WidthRequest = Math.Min(screenWidth - 40, 560);
-        CardBorder.MaximumHeightRequest = Math.Min(screenHeight - 80, 540);
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
+        UIHelpers.LimitarAltoPopup(ContenedorPopup);
 
         LblCreacion.Text = comprobacion.Creacion.ToLocalTime().ToString("dd/MM/yyyy");
         PickerCierre.Date = (comprobacion.Cierre ?? DateTime.Today).Date;
-        LblRfc.Text = string.IsNullOrWhiteSpace(rfc) ? "RFC no disponible" : rfc;
+        LblRfc.Text = string.IsNullOrWhiteSpace(rfc) ? "No disponible" : rfc;
         EntryMonto.Text = comprobacion.Monto.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-        LblComprobado.Text = comprobacion.MontoComprobado.ToString("0.00");
+        LblComprobado.Text = comprobacion.MontoComprobado.ToString("C2");
         EntryPorcentaje.Text = comprobacion.PorcentajeCompropbar.ToString();
         EntryDescripcion.Text = comprobacion.Descripcion ?? string.Empty;
     }

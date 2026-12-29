@@ -34,11 +34,7 @@ public partial class SugerenciasPage : ContentPage
         BtnEnviar.IsEnabled = tieneTexto;
     }
 
-    private void MostrarLoader(bool visible)
-    {
-        Loader.IsRunning = visible;
-        Loader.Opacity = visible ? 1 : 0;
-    }
+    private void MostrarLoader(bool visible) => Loader.IsVisible = visible;
 
     private async void OnEnviarClicked(object? sender, EventArgs e)
     {

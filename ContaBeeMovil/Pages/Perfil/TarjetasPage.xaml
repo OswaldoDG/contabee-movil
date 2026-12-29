@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:f="clr-namespace:Fonts"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
              xmlns:models="clr-namespace:ContaBeeMovil.Models"
              x:Class="ContaBeeMovil.Pages.Perfil.TarjetasPage"
              Title="Mis tarjetas"
@@ -12,100 +13,117 @@
              Shell.ForegroundColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.TabBarIsVisible="False">
 
-    <Grid x:Name="RootGrid">
+    <Grid>
 
         <!-- Vista vacía: capa independiente, sin relación con CollectionView -->
-        <VerticalStackLayout x:Name="EmptyLayout"
-                             VerticalOptions="Center"
-                             HorizontalOptions="Center"
-                             Spacing="12"
-                             Padding="40,60"
-                             IsVisible="True">
-            <Label Text="Sin tarjetas"
-                   Style="{StaticResource Title2}"
-                   TextColor="{toolkit:AppThemeResource SecondaryText}"
-                   HorizontalOptions="Center"/>
-            <Label Text="Agrega tus tarjetas con el botón +"
-                   Style="{StaticResource Body1}"
-                   TextColor="{toolkit:AppThemeResource SecondaryText}"
-                   HorizontalOptions="Center"
-                   HorizontalTextAlignment="Center"/>
-        </VerticalStackLayout>
+        <views:ListaVaciaView x:Name="EmptyLayout"
+                              Icono="{x:Static f:FluentUIFilled.payment_48_filled}"
+                              Texto="Sin tarjetas"
+                              Detalle="Agrega las tuyas con el botón +" />
 
         <CollectionView x:Name="ListaTarjetas"
                         SelectionMode="None"
-                        Margin="16,16,16,0"
+                        Margin="8,12,8,0"
+                        BackgroundColor="{toolkit:AppThemeResource Background}"
                         IsVisible="False">
             <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Vertical" ItemSpacing="20"/>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
             </CollectionView.ItemsLayout>
 
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:TarjetaModel">
 
-                    <SwipeView Margin="0,0"
-                               BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}">
+                    <!-- El fondo va fijo: sin él, Android deja ver el gris de la lista -->
+                    <SwipeView BackgroundColor="{toolkit:AppThemeResource Background}">
                         <SwipeView.LeftItems>
                             <SwipeItems Mode="Execute" SwipeBehaviorOnInvoked="Close">
                                 <SwipeItemView Command="{Binding DeleteCommand}">
-                                    <Border BackgroundColor="{toolkit:AppThemeResource Error}"
-                                            StrokeShape="RoundRectangle 12"
-                                            StrokeThickness="0"
-                                            Padding="5"
+                                    <Border BackgroundColor="{toolkit:AppThemeResource ErrorRelleno}"
+                                            Margin="8,4,0,16"
+                                            Padding="12,0"
                                             WidthRequest="{Binding SwipeItemWidth}">
                                         <Label Text="{x:Static f:FluentUI.delete_20_regular}"
-                                               FontFamily="FluentUI"
-                                               FontSize="24"
-                                               TextColor="{toolkit:AppThemeResource OnPrimary}"
-                                               HorizontalOptions="Start"
-                                               VerticalOptions="Center"/>
+                                               Style="{StaticResource Icono24}"
+                                               TextColor="White" />
                                     </Border>
                                 </SwipeItemView>
                             </SwipeItems>
                         </SwipeView.LeftItems>
 
-                        <!-- Tarjeta virtual -->
-                        <Border Stroke="transparent"
-                                StrokeShape="RoundRectangle 10"
-                                Padding="20,16,20,20"
-                                HorizontalOptions="Fill"
-                                VerticalOptions="Fill"
-                                Loaded="OnCardLoaded">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnEditarTarjeta"
-                                                      CommandParameter="{Binding .}"/>
-                            </Border.GestureRecognizers>
+                        <!-- El relleno deja lugar a la sombra: SwipeView recorta lo que sale de él -->
+                        <Grid Padding="8,4,8,16">
+                            <Border Style="{StaticResource TarjetaBancaria}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnEditarTarjeta"
+                                                          CommandParameter="{Binding .}"/>
+                                </Border.GestureRecognizers>
+                                <Grid>
+                                    <!-- Panal -->
+                                    <Path Data="M129.9,0 L129.9,11.2 L113.9,20.5 L97.9,11.2 L97.9,0 M164.6,0 L164.6,11.2 L148.6,20.5 L132.5,11.2 L132.5,0 M190,16.6 L183.2,20.5 L167.2,11.2 L167.2,0 M147.3,22.8 L147.3,41.2 L131.2,50.5 L115.2,41.2 L115.2,22.8 L131.2,13.5 Z M181.9,22.8 L181.9,41.2 L165.9,50.5 L149.9,41.2 L149.9,22.8 L165.9,13.5 Z M190,44.4 L184.5,41.2 L184.5,22.8 L190,19.6 M129.9,52.8 L129.9,71.2 L113.9,80.5 L97.9,71.2 L97.9,52.8 L113.9,43.5 Z M164.6,52.8 L164.6,71.2 L148.6,80.5 L132.5,71.2 L132.5,52.8 L148.6,43.5 Z M190,76.6 L183.2,80.5 L167.2,71.2 L167.2,52.8 L183.2,43.5 L190,47.4 M112.6,82.8 L112.6,101.2 L96.6,110.5 L80.6,101.2 L80.6,82.8 L96.6,73.5 Z M147.3,82.8 L147.3,101.2 L131.2,110.5 L115.2,101.2 L115.2,82.8 L131.2,73.5 Z M181.9,82.8 L181.9,101.2 L165.9,110.5 L149.9,101.2 L149.9,82.8 L165.9,73.5 Z M190,104.4 L184.5,101.2 L184.5,82.8 L190,79.6 M95.3,112.8 L95.3,131.2 L79.3,140.5 L63.3,131.2 L63.3,112.8 L79.3,103.5 Z M129.9,112.8 L129.9,131.2 L113.9,140.5 L97.9,131.2 L97.9,112.8 L113.9,103.5 Z M164.6,112.8 L164.6,131.2 L148.6,140.5 L132.5,131.2 L132.5,112.8 L148.6,103.5 Z M190,136.6 L183.2,140.5 L167.2,131.2 L167.2,112.8 L183.2,103.5 L190,107.4 M78,142.8 L78,160 M45.9,160 L45.9,142.8 L62,133.5 L78,142.8 M112.6,142.8 L112.6,160 M80.6,160 L80.6,142.8 L96.6,133.5 L112.6,142.8 M147.3,142.8 L147.3,160 M115.2,160 L115.2,142.8 L131.2,133.5 L147.3,142.8 M181.9,142.8 L181.9,160 M149.9,160 L149.9,142.8 L165.9,133.5 L181.9,142.8 M184.5,160 L184.5,142.8 L190,139.6"
+                                          Stroke="{toolkit:AppThemeResource Secondary}"
+                                          StrokeThickness="1.5"
+                                          Opacity="0.3"
+                                          WidthRequest="190"
+                                          HeightRequest="160"
+                                          HorizontalOptions="End"
+                                          VerticalOptions="Start"/>
 
-                            <Grid RowDefinitions="*,Auto,Auto" RowSpacing="4">
+                                    <Grid Padding="16"
+                                          RowDefinitions="Auto,*,Auto"
+                                          ColumnDefinitions="Auto,*,Auto"
+                                          ColumnSpacing="10">
+                                        <Border Style="{StaticResource ChipTarjeta}">
+                                            <Path Data="M13,0 V28 M25,0 V28 M0,10 H13 M0,18 H13 M25,10 H38 M25,18 H38"
+                                                  Stroke="{toolkit:AppThemeResource OnPrimary}"
+                                                  StrokeThickness="1"
+                                                  Opacity="0.45"/>
+                                        </Border>
 
-                                <Image Grid.Row="0"
-                                       Source="logo512.png"
-                                       HeightRequest="44"
-                                       WidthRequest="44"
-                                       HorizontalOptions="End"
-                                       VerticalOptions="Start"/>
+                                        <!-- Ondas de pago sin contacto -->
+                                        <Path Grid.Column="1"
+                                              Data="M2,8 A8,8 0 0 1 2,16 M7,5 A13,13 0 0 1 7,19 M12,2 A19,19 0 0 1 12,22"
+                                              Stroke="{toolkit:AppThemeResource OnPrimary}"
+                                              StrokeThickness="2"
+                                              StrokeLineCap="Round"
+                                              Opacity="0.7"
+                                              WidthRequest="18"
+                                              HeightRequest="24"
+                                              HorizontalOptions="Start"
+                                              VerticalOptions="Center"/>
 
-                                <Label Grid.Row="1"
-                                       Text="{Binding Alias}"
-                                       TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                       FontSize="20"
-                                       FontAttributes="Bold"/>
+                                        <Image Grid.Column="2"
+                                               Source="logo512.png"
+                                               WidthRequest="40"
+                                               HeightRequest="40"/>
 
-                                <Label Grid.Row="2"
-                                       Text="{Binding NumeroMascarado}"
-                                       TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                       FontSize="16"
-                                       Opacity="0.7"/>
-                            </Grid>
-                        </Border>
+                                        <!-- Si no cabe se corta por la izquierda: los 4 dígitos siempre se ven -->
+                                        <Label Grid.Row="1"
+                                               Grid.ColumnSpan="3"
+                                               Text="{Binding UltimosDigitos, StringFormat='•••• •••• •••• {0}'}"
+                                               SemanticProperties.Description="{Binding UltimosDigitos, StringFormat='Termina en {0}'}"
+                                               Style="{StaticResource Title2}"
+                                               CharacterSpacing="1.5"
+                                               TextColor="{toolkit:AppThemeResource OnPrimary}"
+                                               LineBreakMode="HeadTruncation"
+                                               VerticalOptions="Center"/>
+
+                                        <Label Grid.Row="2"
+                                               Grid.ColumnSpan="3"
+                                               Text="{Binding Alias}"
+                                               Style="{StaticResource Title3}"
+                                               TextColor="{toolkit:AppThemeResource OnPrimary}"
+                                               LineBreakMode="TailTruncation"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Grid>
                     </SwipeView>
 
                 </DataTemplate>
             </CollectionView.ItemTemplate>
 
             <CollectionView.Footer>
-                <BoxView HeightRequest="96"
-                         Color="{AppThemeBinding Light=#fefdfc, Dark=#141414}"/>
+                <BoxView HeightRequest="96" Color="{toolkit:AppThemeResource Background}"/>
             </CollectionView.Footer>
 
         </CollectionView>
@@ -121,17 +139,7 @@
         </Border>
 
         <!-- Overlay de carga -->
-        <Grid x:Name="LoadingOverlay"
-              IsVisible="False"
-              BackgroundColor="{toolkit:AppThemeResource Shadow}"
-              InputTransparent="False">
-            <ActivityIndicator IsRunning="True"
-                               Color="{toolkit:AppThemeResource Primary}"
-                               WidthRequest="48"
-                               HeightRequest="48"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center" />
-        </Grid>
+        <views:CargandoOverlay x:Name="LoadingOverlay" IsVisible="False" />
 
     </Grid>
 </ContentPage>

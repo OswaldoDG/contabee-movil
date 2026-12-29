@@ -1,4 +1,5 @@
 using CommunityToolkit.Maui.Views;
+using ContaBeeMovil.Helpers;
 
 namespace ContaBeeMovil.Views;
 
@@ -21,9 +22,7 @@ public partial class ActualizacionPopup : Popup
     {
         InitializeComponent();
 
-        var anchoPantalla = DeviceDisplay.MainDisplayInfo.Width / DeviceDisplay.MainDisplayInfo.Density;
-        ContenedorPopup.MinimumWidthRequest = anchoPantalla * 0.70;
-        ContenedorPopup.WidthRequest = Math.Min(anchoPantalla * 0.86, 420);
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
 
         LblMensaje.Text = !string.IsNullOrWhiteSpace(mensaje)
             ? mensaje

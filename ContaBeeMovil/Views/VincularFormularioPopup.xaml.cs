@@ -1,4 +1,5 @@
 using CommunityToolkit.Maui.Views;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Pages.Equipo;
 
 namespace ContaBeeMovil.Views;
@@ -13,8 +14,8 @@ public partial class VincularFormularioPopup : Popup
         _vm = vm;
         BindingContext = vm;
 
-        var screenWidth = DeviceDisplay.MainDisplayInfo.Width / DeviceDisplay.MainDisplayInfo.Density;
-        CardBorder.WidthRequest = screenWidth - 48;
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
+        UIHelpers.LimitarAltoPopup(ContenedorPopup);
     }
 
     private async void OnCancelar(object sender, EventArgs e)

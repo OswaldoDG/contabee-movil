@@ -163,7 +163,10 @@ public partial class FiltrosEquipoView : ContentView
 
     private void ActualizarIndicadorFiltros()
     {
-        UIHelpers.AsignarColor(IconFiltro, Label.TextColorProperty, TieneFiltrosExtra() ? "Primary" : "PrimaryText");
+        // El amarillo va de fondo y no en el ícono: sobre blanco no se distingue.
+        var activo = TieneFiltrosExtra();
+        BtnFiltroActivo.BackgroundColor = activo ? UIHelpers.GetColor("Primary") : Colors.Transparent;
+        UIHelpers.AsignarColor(IconFiltro, Label.TextColorProperty, activo ? "OnPrimary" : "SecondaryText");
     }
 
     private void GuardarEstado()

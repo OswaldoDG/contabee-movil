@@ -9,62 +9,40 @@
     <!-- Todos los cambios se aplican al instante (patrón de pantalla de ajustes):
          no hay botón Guardar ni estado sucio; cada fila guarda al vuelo con su
          propio indicador y revierte el switch si el backend falla. -->
-    <Border x:Name="CardBorder"
-            BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}"
-            VerticalOptions="Center"
-            HorizontalOptions="Center"
-            StrokeShape="RoundRectangle 10"
-            Stroke="{toolkit:AppThemeResource Accent1}"
-            StrokeThickness="1"
-            Padding="20">
-        <Border.Shadow>
-            <Shadow Brush="{toolkit:AppThemeResource Shadow}" Offset="0,4" Radius="16" Opacity="0.4" />
-        </Border.Shadow>
+    <Border x:Name="ContenedorPopup" Style="{StaticResource TarjetaPopup}">
 
         <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="0">
 
             <!-- Encabezado -->
-            <VerticalStackLayout Grid.Row="0" Spacing="8">
-                <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
-                    <Label x:Name="LblTitulo"
-                           FontAttributes="Bold"
-                           FontSize="18"
-                           TextColor="{toolkit:AppThemeResource PrimaryText}"
-                           VerticalOptions="Center" />
-                    <Border x:Name="BadgeYo"
-                            IsVisible="False"
-                            BackgroundColor="{toolkit:AppThemeResource Primary}"
-                            StrokeThickness="0"
-                            StrokeShape="RoundRectangle 4"
-                            Padding="6,2"
-                            VerticalOptions="Center">
-                        <Label Text="Yo"
-                               FontSize="10"
-                               TextColor="{toolkit:AppThemeResource OnPrimary}"
-                               FontAttributes="Bold" />
-                    </Border>
-                </HorizontalStackLayout>
+            <VerticalStackLayout Grid.Row="0" Spacing="12">
+                <Label x:Name="LblTitulo"
+                       Style="{StaticResource Title3}"
+                       HorizontalTextAlignment="Center" />
+                <Border x:Name="BadgeYo"
+                        IsVisible="False"
+                        Style="{StaticResource EtiquetaCaptura}"
+                        HorizontalOptions="Center">
+                    <Label Text="Yo" Style="{StaticResource EtiquetaTextoAmarillo}" />
+                </Border>
                 <BoxView Style="{StaticResource Divider}" />
             </VerticalStackLayout>
 
             <!-- Contenido: formulario + spinner de carga inicial -->
-            <Grid Grid.Row="1" Margin="0,16,0,16">
+            <Grid Grid.Row="1" Margin="0,16">
                 <VerticalStackLayout x:Name="FormContent" Spacing="8">
                     <Label Text="Propiedades"
-                           FontSize="14"
+                           Style="{StaticResource Caption1}"
                            TextColor="{toolkit:AppThemeResource SecondaryText}" />
 
                     <!-- Toggle: asociación activa. Afecta SOLO la pertenencia a ESTA
                          cuenta fiscal; la cuenta propia del otro usuario sigue intacta,
                          por eso se habla de "colaborador" y nunca de desactivar su cuenta. -->
-                    <Grid x:Name="FilaActiva" ColumnDefinitions="*,20,Auto" ColumnSpacing="6">
+                    <Grid x:Name="FilaActiva" ColumnDefinitions="*,20,Auto" ColumnSpacing="8">
                         <!-- El texto lo fija ActualizarEtiquetaActiva(): Activo / Inactivo -->
                         <Label x:Name="LblActiva"
                                Text="Activo"
-                               VerticalOptions="Center"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               FontAttributes="Bold"
-                               FontSize="15" />
+                               Style="{StaticResource Body2Strong}"
+                               VerticalOptions="Center" />
                         <!-- Opacity (no IsVisible) para que la fila no salte al aparecer -->
                         <ActivityIndicator x:Name="SpinnerActiva"
                                            Grid.Column="1"
@@ -75,18 +53,14 @@
                                            VerticalOptions="Center"
                                            Color="{toolkit:AppThemeResource Primary}" />
                         <Switch x:Name="SwitchActiva"
-                                Grid.Column="2"
-                                OnColor="{toolkit:AppThemeResource Primary}"
-                                Margin="0,0,8,0" />
+                                Grid.Column="2" />
                     </Grid>
 
                     <!-- Toggle: UsuarioCaptura -->
-                    <Grid x:Name="FilaCaptura" ColumnDefinitions="*,20,Auto" ColumnSpacing="6">
-                        <Label Text="Puede Capturar"
-                               VerticalOptions="Center"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               FontAttributes="Bold"
-                               FontSize="15" />
+                    <Grid x:Name="FilaCaptura" ColumnDefinitions="*,20,Auto" ColumnSpacing="8">
+                        <Label Text="Puede capturar"
+                               Style="{StaticResource Body2Strong}"
+                               VerticalOptions="Center" />
                         <ActivityIndicator x:Name="SpinnerCaptura"
                                            Grid.Column="1"
                                            IsRunning="False"
@@ -96,32 +70,24 @@
                                            VerticalOptions="Center"
                                            Color="{toolkit:AppThemeResource Primary}" />
                         <Switch x:Name="SwitchCaptura"
-                                Grid.Column="2"
-                                OnColor="{toolkit:AppThemeResource Primary}"
-                                Margin="0,0,8,0" />
+                                Grid.Column="2" />
                     </Grid>
 
                     <!-- Explica por qué la fila de captura está bloqueada -->
                     <Label x:Name="LblAyudaCaptura"
                            IsVisible="False"
                            Text="Un colaborador inactivo no puede capturar."
-                           FontSize="12"
+                           Style="{StaticResource Caption1}"
                            TextColor="{toolkit:AppThemeResource SecondaryText}" />
 
                     <!-- Panel debug (solo modo dev) -->
                     <Border x:Name="PanelDebug"
                             IsVisible="False"
-                            BackgroundColor="#1A1A1A"
-                            StrokeShape="RoundRectangle 8"
-                            StrokeThickness="1"
-                            Stroke="#00FF99"
+                            Style="{StaticResource EtiquetaBorde}"
                             Margin="0,8,0,0">
                         <Label x:Name="LblDebugInfo"
-                               TextColor="#00FF99"
-                               FontSize="11"
-                               FontFamily="Courier New"
-                               LineBreakMode="WordWrap"
-                               Padding="10,8" />
+                               Style="{StaticResource Caption2}"
+                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
                     </Border>
 
                 </VerticalStackLayout>
@@ -129,7 +95,6 @@
                 <!-- Spinner de la carga inicial (el formulario aún no tiene datos) -->
                 <VerticalStackLayout x:Name="SpinnerPanel"
                                      IsVisible="False"
-                                     Spacing="10"
                                      HorizontalOptions="Center"
                                      VerticalOptions="Center">
                     <ActivityIndicator x:Name="Spinner"

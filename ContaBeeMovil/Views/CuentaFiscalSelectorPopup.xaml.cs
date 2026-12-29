@@ -3,6 +3,7 @@ using Contabee.Api.Crm;
 using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Pages.Perfil;
 using ContaBeeMovil.Services;
+using ContaBeeMovil.Services.Dev;
 using ContaBeeMovil.Services.Device;
 using ContaBeeMovil.Services.Notifications;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +17,7 @@ public partial class CuentaFiscalSelectorPopup : Popup
     public CuentaFiscalSelectorPopup()
     {
         InitializeComponent();
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
         ActualizarToggle();
         ConstruirLista();
     }
@@ -87,39 +89,18 @@ public partial class CuentaFiscalSelectorPopup : Popup
         }
     }
 
-    private VerticalStackLayout CrearEstadoVacio()
+    private ListaVaciaView CrearEstadoVacio() => new()
     {
-        var label = new Label
-        {
-            Text              = "Aún no tienes cuentas fiscales registradas.",
-            TextColor         = UIHelpers.GetColor("SecondaryText"),
-            FontSize          = 14,
-            HorizontalOptions = LayoutOptions.Center,
-            HorizontalTextAlignment = TextAlignment.Center,
-        };
-
-        var boton = new Button
-        {
-            Text            = "Registrar cuenta fiscal",
-            BackgroundColor = UIHelpers.GetColor("Primary"),
-            TextColor       = UIHelpers.GetColor("PrimaryText"),
-            FontAttributes  = FontAttributes.Bold,
-            CornerRadius    = 12,
-            HeightRequest   = 48,
-        };
-
-        boton.Clicked += async (_, _) =>
+        Icono      = Fonts.FluentUIFilled.tag_48_filled,
+        Texto      = "Sin cuentas fiscales",
+        Detalle    = "Registra la tuya para facturar",
+        TextoBoton = "Registrar cuenta fiscal",
+        Comando    = new Command(async () =>
         {
             await CloseAsync();
             await Shell.Current.GoToAsync(nameof(RegistrarRFCsPage));
-        };
-
-        return new VerticalStackLayout
-        {
-            Spacing = 16,
-            Children = { label, boton }
-        };
-    }
+        }),
+    };
 
     private async void OnSeleccionarCuenta(AsociacionCuentaFiscalCompleta cuenta)
     {
@@ -135,7 +116,12 @@ public partial class CuentaFiscalSelectorPopup : Popup
                 await sesion.GetLicenciaAsync();
                 await sesion.GetMisUsuariosAsync();
             }
-            catch { /* errores de red no deben impedir el cierre del popup */ }
+            catch (Exception ex)
+            {
+                // Los errores de red no deben impedir el cierre del popup.
+                IPlatformApplication.Current!.Services.GetRequiredService<IServicioLogs>()
+                    .Warn($"[CuentaFiscalSelector] {ex.GetType().Name}: {ex.Message}");
+            }
         }
 
         AppState.Instance.EstaActualizandoCF = false;

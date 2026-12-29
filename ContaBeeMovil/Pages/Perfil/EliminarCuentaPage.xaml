@@ -2,127 +2,80 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:f="clr-namespace:Fonts"
+             xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ContaBeeMovil.Pages.Perfil.EliminarCuentaPage"
-             BackgroundColor="{toolkit:AppThemeResource Background}"
              Title="Eliminar cuenta"
+             BackgroundColor="{toolkit:AppThemeResource Background}"
              Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
              Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.ForegroundColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.TabBarIsVisible="False">
 
     <Grid>
+    <ScrollView>
+        <VerticalStackLayout Padding="16,16,16,24" Spacing="12">
 
-        <ScrollView>
-            <VerticalStackLayout Padding="24" Spacing="12">
+            <!-- Ícono de advertencia -->
+            <Label Text="{x:Static f:FluentUIFilled.warning_20_filled}" FontFamily="FluentUIFilled"
+                   Style="{StaticResource Icono48}"
+                   TextColor="{toolkit:AppThemeResource Error}"
+                   HorizontalOptions="Center" />
 
-                <!-- Ícono de advertencia -->
-                <Label Text="{x:Static f:FluentUIFilled.warning_20_filled}" FontFamily="FluentUIFilled"
-                             FontSize="56"
-                             TextColor="{toolkit:AppThemeResource Error}"
-                             HorizontalOptions="Center"
-                             Margin="0,16,0,0" />
+            <!-- Título -->
+            <Label Text="Eliminar cuenta permanentemente"
+                   Style="{StaticResource Title3}"
+                   TextColor="{toolkit:AppThemeResource Error}"
+                   HorizontalTextAlignment="Center" />
 
-                <!-- Título -->
-                <Label Text="Eliminar cuenta permanentemente"
-                       FontSize="20"
-                       FontAttributes="Bold"
-                       TextColor="{toolkit:AppThemeResource Error}"
-                       HorizontalOptions="Center"
-                       HorizontalTextAlignment="Center" />
+            <!-- Descripción -->
+            <Label Text="Esta acción es permanente e irreversible. Tu cuenta, datos fiscales y toda la información asociada serán eliminados. No podrás recuperarlos."
+                   Style="{StaticResource Body2}"
+                   TextColor="{toolkit:AppThemeResource SecondaryText}"
+                   HorizontalTextAlignment="Center"
+                   Margin="0,0,0,12" />
 
-                <!-- Descripción -->
-                <Label Text="Esta acción es permanente e irreversible. Tu cuenta, datos fiscales y toda la información asociada serán eliminados. No podrás recuperarlos."
-                       FontSize="14"
-                       TextColor="{toolkit:AppThemeResource SecondaryText}"
-                       HorizontalOptions="Center"
-                       HorizontalTextAlignment="Center"
-                       Margin="0,0,0,8" />
+            <sf:SfTextInputLayout Hint="Contraseña"
+                                  LeadingViewPosition="Inside"
+                                  ShowLeadingView="True">
+                <sf:SfTextInputLayout.LeadingView>
+                    <Label Text="{x:Static f:FluentUIFilled.lock_closed_20_filled}" FontFamily="FluentUIFilled"
+                           Style="{StaticResource InputLeadingIcon}" />
+                </sf:SfTextInputLayout.LeadingView>
+                <sf:SfTextInputLayout.TrailingView>
+                    <views:OjoContrasena />
+                </sf:SfTextInputLayout.TrailingView>
+                <Entry x:Name="ContrasenaEntry" IsPassword="True" ReturnType="Next" TextChanged="OnCampoTextChanged" />
+            </sf:SfTextInputLayout>
 
-                <!-- Contraseña -->
-                <Border StrokeShape="RoundRectangle 10"
-                        Stroke="Transparent"
-                        BackgroundColor="{toolkit:AppThemeResource Alternate}"
-                        Padding="0"
-                        Margin="0,6,0,0">
-                    <Grid ColumnDefinitions="*,Auto" Padding="14">
-                        <Entry x:Name="ContrasenaEntry"
-                               Grid.Column="0"
-                               Placeholder="Contraseña"
-                               IsPassword="True"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                               FontSize="16"
-                               TextChanged="OnCampoTextChanged" />
-                        <Label x:Name="ToggleContrasenas"
-                                     Grid.Column="1"
-                                     Text="{x:Static f:FluentUI.eye_20_regular}" FontFamily="FluentUI"
-                                     TextColor="{toolkit:AppThemeResource Icon}"
-                                     FontSize="25"
-                                     VerticalOptions="Center"
-                                     BackgroundColor="Transparent">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnToggleContrasenasClicked" />
-                            </Label.GestureRecognizers>
-                        </Label>
-                    </Grid>
-                </Border>
+            <sf:SfTextInputLayout x:Name="ConfirmarLayout"
+                                  ErrorText="Las contraseñas no coinciden"
+                                  Hint="Confirmar contraseña"
+                                  LeadingViewPosition="Inside"
+                                  ShowLeadingView="True">
+                <sf:SfTextInputLayout.LeadingView>
+                    <Label Text="{x:Static f:FluentUIFilled.lock_closed_20_filled}" FontFamily="FluentUIFilled"
+                           Style="{StaticResource InputLeadingIcon}" />
+                </sf:SfTextInputLayout.LeadingView>
+                <sf:SfTextInputLayout.TrailingView>
+                    <views:OjoContrasena />
+                </sf:SfTextInputLayout.TrailingView>
+                <Entry x:Name="ConfirmarContrasenaEntry" IsPassword="True" ReturnType="Done" TextChanged="OnCampoTextChanged" />
+            </sf:SfTextInputLayout>
 
-                <!-- Confirmar contraseña -->
-                <Border StrokeShape="RoundRectangle 10"
-                        Stroke="Transparent"
-                        BackgroundColor="{toolkit:AppThemeResource Alternate}"
-                        Padding="0"
-                        Margin="0,6,0,0">
-                    <Grid ColumnDefinitions="*" Padding="14">
-                        <Entry x:Name="ConfirmarContrasenaEntry"
-                               Grid.Column="0"
-                               Placeholder="Confirmar contraseña"
-                               IsPassword="True"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                               FontSize="16"
-                               TextChanged="OnCampoTextChanged" />
-                    </Grid>
-                </Border>
+            <!-- Botón eliminar -->
+            <Button x:Name="BtnEliminar"
+                    Text="Eliminar mi cuenta"
+                    Style="{StaticResource DangerButton}"
+                    IsEnabled="False"
+                    Clicked="OnEliminarClicked"
+                    Margin="0,8,0,0" />
 
-                <!-- Error inline -->
-                <Label x:Name="ErrorLabel"
-                       TextColor="{toolkit:AppThemeResource Error}"
-                       FontSize="13"
-                       Margin="6,0,0,0"
-                       IsVisible="False" />
+        </VerticalStackLayout>
+    </ScrollView>
 
-                <!-- Botón eliminar -->
-                <Button x:Name="BtnEliminar"
-                        Text="Eliminar mi cuenta"
-                        BackgroundColor="{toolkit:AppThemeResource Disabled}"
-                        TextColor="White"
-                        CornerRadius="14"
-                        HeightRequest="52"
-                        FontAttributes="Bold"
-                        FontSize="16"
-                        IsEnabled="False"
-                        Clicked="OnEliminarClicked"
-                        HorizontalOptions="Fill"
-                        Margin="0,18,0,24" />
-
-            </VerticalStackLayout>
-        </ScrollView>
-
-        <!-- Overlay de carga -->
-        <Grid x:Name="LoadingOverlay"
-              IsVisible="False"
-              BackgroundColor="{toolkit:AppThemeResource Shadow}"
-              InputTransparent="False">
-            <ActivityIndicator IsRunning="True"
-                               Color="{toolkit:AppThemeResource Primary}"
-                               WidthRequest="48"
-                               HeightRequest="48"
-                               VerticalOptions="Center"
-                               HorizontalOptions="Center" />
-        </Grid>
-
+    <views:CargandoOverlay x:Name="LoadingOverlay" IsVisible="False" />
     </Grid>
 
 </ContentPage>

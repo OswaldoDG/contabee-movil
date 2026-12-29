@@ -6,15 +6,8 @@
                CanBeDismissedByTappingOutsideOfPopup="False"
                Background="Transparent">
 
-    <Border BackgroundColor="{toolkit:AppThemeResource Background}"
-            Stroke="Transparent"
-            StrokeShape="RoundRectangle 16"
-            Padding="28"
-            HorizontalOptions="Center"
-            VerticalOptions="Center">
-        <Border.Shadow>
-            <Shadow Brush="Black" Offset="0,2" Radius="12" Opacity="0.15" />
-        </Border.Shadow>
+    <Border Style="{StaticResource TarjetaPopup}"
+            Padding="24">
 
         <ActivityIndicator IsRunning="True"
                            Color="{toolkit:AppThemeResource Primary}"

@@ -131,25 +131,23 @@ public partial class SelectorFlotante : ContentView
                 BackgroundColor = seleccionado ? UIHelpers.GetColor("Primary") : Colors.Transparent,
             };
 
-            itemGrid.Add(new Label
-            {
-                Text = texto,
-                FontSize = 14,
-                TextColor = UIHelpers.GetColor("PrimaryText"),
-                FontAttributes = seleccionado ? FontAttributes.Bold : FontAttributes.None,
-                VerticalOptions = LayoutOptions.Center,
-            });
+            // Sobre el amarillo de la opción elegida, el texto es oscuro en los dos temas.
+            var colorTexto = UIHelpers.GetColor(seleccionado ? "OnPrimary" : "PrimaryText");
+
+            var etiqueta = new Label { Text = texto, TextColor = colorTexto, VerticalOptions = LayoutOptions.Center };
+            etiqueta.SetDynamicResource(StyleProperty, seleccionado ? "Body2Strong" : "Body2");
+            itemGrid.Add(etiqueta);
 
             if (seleccionado)
             {
-                itemGrid.Add(new Label
+                var marca = new Label
                 {
                     Text = Fonts.FluentUIFilled.checkmark_20_filled,
                     FontFamily = Fonts.FluentUIFilled.FontFamily,
-                    FontSize = 16,
-                    TextColor = UIHelpers.GetColor("PrimaryText"),
-                    VerticalOptions = LayoutOptions.Center,
-                }, 1);
+                    TextColor = colorTexto,
+                };
+                marca.SetDynamicResource(StyleProperty, "Icono20");
+                itemGrid.Add(marca, 1);
             }
 
             var tap = new TapGestureRecognizer();
@@ -166,7 +164,7 @@ public partial class SelectorFlotante : ContentView
             }
         }
 
-        const double altoItem = 42;
+        const double altoItem = 44;
         double altoEstimado = elementos.Count * altoItem;
         View contenido;
 

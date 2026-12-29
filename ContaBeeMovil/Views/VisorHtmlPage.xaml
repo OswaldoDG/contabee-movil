@@ -11,10 +11,8 @@
 
         <Label x:Name="TituloLabel"
                Grid.Row="0"
-               FontSize="20"
-               FontAttributes="Bold"
-               TextColor="{toolkit:AppThemeResource PrimaryText}"
-               Padding="20,16,20,8" />
+               Style="{StaticResource Title3}"
+               Padding="16,16,16,8" />
 
         <WebView x:Name="Visor"
                  Grid.Row="1"
@@ -24,22 +22,10 @@
         <Button x:Name="BtnRegresar"
                 Grid.Row="2"
                 Text="Regresar"
-                BackgroundColor="{toolkit:AppThemeResource Primary}"
-                TextColor="{toolkit:AppThemeResource PrimaryText}"
-                FontAttributes="Bold"
-                HeightRequest="48"
-                CornerRadius="10"
-                Margin="20,8,20,16"
+                Style="{StaticResource PrimaryButton}"
+                Margin="16,8,16,16"
                 IsEnabled="False"
-                Clicked="OnRegresarClicked">
-            <Button.Triggers>
-                <Trigger TargetType="Button" Property="IsEnabled" Value="False">
-                    <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Disabled}" />
-                    <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
-                    <Setter Property="Opacity" Value="1" />
-                </Trigger>
-            </Button.Triggers>
-        </Button>
+                Clicked="OnRegresarClicked" />
 
     </Grid>
 

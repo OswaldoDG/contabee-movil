@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:f="clr-namespace:Fonts"
+             x:Class="ContaBeeMovil.Views.RequisitosContrasenaView">
+
+    <VerticalStackLayout Spacing="4">
+        <Label Text="Tu contraseña debe contener:"
+               Style="{StaticResource Caption1Strong}"
+               TextColor="{toolkit:AppThemeResource SecondaryText}" />
+        <HorizontalStackLayout Spacing="8" Margin="8,0,0,0">
+            <Label x:Name="IconMin6" Text="{x:Static f:FluentUI.checkmark_20_regular}" Style="{StaticResource Icono20}" VerticalOptions="Center" />
+            <Label Text="Mínimo 6 caracteres" Style="{StaticResource Caption1}" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+        <HorizontalStackLayout Spacing="8" Margin="8,0,0,0">
+            <Label x:Name="IconMayus" Text="{x:Static f:FluentUI.checkmark_20_regular}" Style="{StaticResource Icono20}" VerticalOptions="Center" />
+            <Label Text="Una letra mayúscula" Style="{StaticResource Caption1}" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+        <HorizontalStackLayout Spacing="8" Margin="8,0,0,0">
+            <Label x:Name="IconNumero" Text="{x:Static f:FluentUI.checkmark_20_regular}" Style="{StaticResource Icono20}" VerticalOptions="Center" />
+            <Label Text="Un número" Style="{StaticResource Caption1}" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+        <HorizontalStackLayout Spacing="8" Margin="8,0,0,0">
+            <Label x:Name="IconEspecial" Text="{x:Static f:FluentUI.checkmark_20_regular}" Style="{StaticResource Icono20}" VerticalOptions="Center" />
+            <Label Text="Un carácter especial (@ # $ % &amp; . _)" Style="{StaticResource Caption1}" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+    </VerticalStackLayout>
+
+</ContentView>

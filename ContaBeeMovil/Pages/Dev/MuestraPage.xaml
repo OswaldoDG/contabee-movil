@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
+             xmlns:f="clr-namespace:Fonts"
+             x:Class="ContaBeeMovil.Pages.Dev.MuestraPage"
+             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.TabBarIsVisible="False"
+             Title="Muestra de diseño">
+
+    <!-- Todos los componentes juntos, para revisar un cambio de estilos sin recorrer la app.
+         Solo se llega desde Acerca de con el modo desarrollador. Reglas en .claude/rules/ui.md -->
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <Label Text="Letra" Style="{StaticResource SectionHeader}" />
+
+            <Border Style="{StaticResource ElevatedCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Title1 · 28" Style="{StaticResource Title1}" />
+                    <Label Text="Title2 · 24" Style="{StaticResource Title2}" />
+                    <Label Text="Title3 · 20" Style="{StaticResource Title3}" />
+                    <Label Text="Body1 · 17" Style="{StaticResource Body1}" />
+                    <Label Text="Body1Strong · 17" Style="{StaticResource Body1Strong}" />
+                    <Label Text="Body2 · 15" Style="{StaticResource Body2}" />
+                    <Label Text="Body2Strong · 15" Style="{StaticResource Body2Strong}" />
+                    <Label Text="Caption1 · 13" Style="{StaticResource Caption1}" />
+                    <Label Text="Caption1Strong · 13" Style="{StaticResource Caption1Strong}" />
+                    <Label Text="Caption2 · 11" Style="{StaticResource Caption2}" />
+                    <Label Text="Caption2Strong · 11" Style="{StaticResource Caption2Strong}" />
+                    <Label Text="Texto secundario" Style="{StaticResource Body2}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                    <Label Text="Enlace" Style="{StaticResource LinkLabel}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Botones" Style="{StaticResource SectionHeader}" />
+
+            <Button Text="Principal" Style="{StaticResource PrimaryButton}" />
+            <Button Text="Secundario" Style="{StaticResource SecondaryButton}" />
+            <Button Text="Borrar" Style="{StaticResource DangerButton}" />
+            <Button Text="Desactivado" Style="{StaticResource PrimaryButton}" IsEnabled="False" />
+            <views:BotonCargando x:Name="BotonCarga" Texto="Con carga (tócalo)" Clicked="OnBotonCargaClicked" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button Text="Cancelar" Style="{StaticResource SecondaryButton}" />
+                <Button Grid.Column="1" Text="Guardar" Style="{StaticResource PrimaryButton}" />
+            </Grid>
+            <HorizontalStackLayout Spacing="12">
+                <Border Style="{StaticResource CircleIconButton}">
+                    <Label Text="{x:Static f:FluentUI.edit_20_regular}" Style="{StaticResource CircleIconLabel}" />
+                </Border>
+                <Border Style="{StaticResource FabBorder}">
+                    <Label Text="{x:Static f:FluentUI.add_24_regular}" Style="{StaticResource FabIcon}" />
+                </Border>
+            </HorizontalStackLayout>
+
+            <Label Text="Campos" Style="{StaticResource SectionHeader}" />
+
+            <sf:SfTextInputLayout Hint="Nombre">
+                <Entry ReturnType="Next" />
+            </sf:SfTextInputLayout>
+            <sf:SfTextInputLayout Hint="Correo electrónico" LeadingViewPosition="Inside" ShowLeadingView="True">
+                <sf:SfTextInputLayout.LeadingView>
+                    <Label Text="{x:Static f:FluentUIFilled.mail_20_filled}" Style="{StaticResource InputLeadingIcon}" FontFamily="FluentUIFilled" />
+                </sf:SfTextInputLayout.LeadingView>
+                <Entry Keyboard="Email" Text="nombre@ejemplo.com" ReturnType="Next" />
+            </sf:SfTextInputLayout>
+            <sf:SfTextInputLayout Hint="Contraseña">
+                <sf:SfTextInputLayout.TrailingView>
+                    <views:OjoContrasena />
+                </sf:SfTextInputLayout.TrailingView>
+                <Entry IsPassword="True" Text="contraseña" />
+            </sf:SfTextInputLayout>
+            <sf:SfTextInputLayout Hint="RFC"
+                                  ErrorText="El RFC no es válido"
+                                  HasError="{Binding IsToggled, Source={x:Reference InterruptorError}, x:DataType=Switch}">
+                <Entry Text="XAXX01010100" />
+            </sf:SfTextInputLayout>
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="Mostrar el error del RFC" Style="{StaticResource Body1}" VerticalOptions="Center" />
+                <Switch x:Name="InterruptorError" Grid.Column="1" IsToggled="True" />
+            </Grid>
+            <sf:SfTextInputLayout Hint="Notas">
+                <Editor AutoSize="TextChanges" />
+            </sf:SfTextInputLayout>
+            <views:SelectorFlotante x:Name="Selector" Titulo="Elige una opción" />
+            <HorizontalStackLayout>
+                <views:Casilla IsChecked="True" />
+                <Label Text="Casilla" Style="{StaticResource Body1}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <Label Text="Tarjetas y etiquetas" Style="{StaticResource SectionHeader}" />
+
+            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.key_20_filled}"
+                              Titulo="Fila que se toca"
+                              Detalle="Con detalle"
+                              Tapped="OnAvisoClicked" />
+            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.settings_20_filled}" Titulo="Fila con interruptor">
+                <views:FilaOpcion.Extra>
+                    <Switch />
+                </views:FilaOpcion.Extra>
+            </views:FilaOpcion>
+            <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.delete_20_filled}" Titulo="Fila de peligro" Peligro="True" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <views:SaldoCreditoView Tipo="Captura" ClaveColor="Captura" Cantidad="12" />
+                <views:SaldoCreditoView Grid.Column="1" Tipo="Colaboración" ClaveColor="Colab" Cantidad="5" />
+                <views:SaldoCreditoView Grid.Column="2" Tipo="Autoservicio" ClaveColor="Auto" />
+            </Grid>
+            <Border Style="{StaticResource ElevatedCard}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <BoxView Style="{StaticResource Franja}" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                        <Label Text="Papelería del Centro" Style="{StaticResource Body1Strong}" LineBreakMode="TailTruncation" />
+                        <Label Text="Vence 15/1/27 · 3 archivos" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                    </VerticalStackLayout>
+                    <Border Grid.Column="2" Style="{StaticResource Etiqueta}" VerticalOptions="Start">
+                        <Label Text="Pendiente" Style="{StaticResource EtiquetaTexto}" />
+                    </Border>
+                </Grid>
+            </Border>
+            <FlexLayout Wrap="Wrap">
+                    <Border Style="{StaticResource Etiqueta}" Margin="0,0,8,8">
+                        <Label Text="Neutra" Style="{StaticResource EtiquetaTexto}" />
+                    </Border>
+                    <Border Style="{StaticResource EtiquetaBorde}" Margin="0,0,8,8">
+                        <Label Text="Dato" Style="{StaticResource EtiquetaTexto}" />
+                    </Border>
+                    <Border Style="{StaticResource EtiquetaCaptura}" Margin="0,0,8,8">
+                        <Label Text="Captura" Style="{StaticResource EtiquetaTextoAmarillo}" />
+                    </Border>
+                    <Border Style="{StaticResource EtiquetaAuto}" Margin="0,0,8,8">
+                        <Label Text="Autoservicio" Style="{StaticResource EtiquetaTextoBlanco}" />
+                    </Border>
+                    <Border Style="{StaticResource EtiquetaColab}" Margin="0,0,8,8">
+                        <Label Text="Colaboración" Style="{StaticResource EtiquetaTextoBlanco}" />
+                    </Border>
+                    <Border Style="{StaticResource EtiquetaError}" Margin="0,0,8,8">
+                        <Label Text="Rechazada" Style="{StaticResource EtiquetaTextoBlanco}" />
+                    </Border>
+            </FlexLayout>
+
+            <Label Text="Íconos" Style="{StaticResource SectionHeader}" />
+
+            <HorizontalStackLayout Spacing="16">
+                    <Label Text="{x:Static f:FluentUI.settings_16_regular}" Style="{StaticResource Icono16}" />
+                    <Label Text="{x:Static f:FluentUI.settings_20_regular}" Style="{StaticResource Icono20}" />
+                    <Label Text="{x:Static f:FluentUI.settings_24_regular}" Style="{StaticResource Icono24}" />
+                    <Label Text="{x:Static f:FluentUI.settings_32_regular}" Style="{StaticResource Icono32}" />
+                    <Label Text="{x:Static f:FluentUI.settings_48_regular}" Style="{StaticResource Icono48}" />
+            </HorizontalStackLayout>
+
+            <Label Text="Avisos" Style="{StaticResource SectionHeader}" />
+
+            <Button Text="Ver ventana" Style="{StaticResource SecondaryButton}" Clicked="OnVentanaClicked" />
+            <Button Text="Ver aviso breve" Style="{StaticResource SecondaryButton}" Clicked="OnAvisoClicked" />
+
+            <Label Text="Carga y lista vacía" Style="{StaticResource SectionHeader}" />
+
+            <views:EsqueletoListaView Activo="True" HeightRequest="180" IsClippedToBounds="True" />
+            <Border Style="{StaticResource ElevatedCard}">
+                <views:ListaVaciaView Icono="{x:Static f:FluentUIFilled.receipt_48_filled}"
+                                      Texto="Sin comprobaciones"
+                                      Detalle="Crea la primera para enviar tus gastos"
+                                      TextoBoton="Crear comprobación" />
+            </Border>
+
+            <Label Text="Colores" Style="{StaticResource SectionHeader}" />
+
+            <FlexLayout Wrap="Wrap">
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource Primary}" />
+                        <Label Text="Primary" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource Secondary}" />
+                        <Label Text="Secondary" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource Background}" />
+                        <Label Text="Background" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource CardBackground}" />
+                        <Label Text="CardBackground" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource Alternate}" />
+                        <Label Text="Alternate" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource Accent1}" />
+                        <Label Text="Accent1" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource PrimaryText}" />
+                        <Label Text="PrimaryText" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource SecondaryText}" />
+                        <Label Text="SecondaryText" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource Error}" />
+                        <Label Text="Error" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource ErrorRelleno}" />
+                        <Label Text="ErrorRelleno" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource Success}" />
+                        <Label Text="Success" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource Warning}" />
+                        <Label Text="Warning" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource Captura}" />
+                        <Label Text="Captura" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource Auto}" />
+                        <Label Text="Auto" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource Colab}" />
+                        <Label Text="Colab" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+            </FlexLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

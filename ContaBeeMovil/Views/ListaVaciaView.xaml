@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
+             x:Class="ContaBeeMovil.Views.ListaVaciaView"
+             x:Name="Vista">
+
+    <!-- Lo que se ve cuando una lista no tiene nada: ícono, título y, si hace falta, detalle y botón -->
+    <VerticalStackLayout BindingContext="{x:Reference Vista}"
+                         x:DataType="views:ListaVaciaView"
+                         VerticalOptions="Center"
+                         HorizontalOptions="Center"
+                         Padding="24"
+                         Spacing="4">
+        <Border Style="{StaticResource CirculoVacio}">
+            <Label Text="{Binding Icono}"
+                   FontFamily="FluentUIFilled"
+                   Style="{StaticResource Icono48}"
+                   TextColor="{toolkit:AppThemeResource Primary}"
+                   HorizontalOptions="Center"
+                   AutomationProperties.IsInAccessibleTree="False" />
+        </Border>
+        <Label Text="{Binding Texto}"
+               Style="{StaticResource Title3}"
+               HorizontalTextAlignment="Center" />
+        <Label x:Name="LabelDetalle"
+               IsVisible="False"
+               Text="{Binding Detalle}"
+               Style="{StaticResource Body2}"
+               TextColor="{toolkit:AppThemeResource SecondaryText}"
+               MaximumWidthRequest="240"
+               HorizontalOptions="Center"
+               HorizontalTextAlignment="Center" />
+        <Button x:Name="Boton"
+                IsVisible="False"
+                Text="{Binding TextoBoton}"
+                Command="{Binding Comando}"
+                Style="{StaticResource PrimaryButton}"
+                Padding="24,0"
+                Margin="0,12,0,0"
+                HorizontalOptions="Center" />
+    </VerticalStackLayout>
+
+</ContentView>

@@ -12,13 +12,13 @@
                          Spacing="16"
                          Padding="{StaticResource LayoutPadding}">
 
-        <Label Text="{x:Static f:FluentUI.wifi_off_20_regular}" FontFamily="FluentUI"
-                     FontSize="72"
-                     HorizontalOptions="Center"
-                     TextColor="{toolkit:AppThemeResource SecondaryText}" />
+        <Label Text="{x:Static f:FluentUI.wifi_off_20_regular}"
+               Style="{StaticResource Icono48}"
+               HorizontalOptions="Center"
+               TextColor="{toolkit:AppThemeResource SecondaryText}" />
 
         <Label Text="Sin conexión"
-               Style="{StaticResource Headline}"
+               Style="{StaticResource Title1}"
                HorizontalOptions="Center"
                HorizontalTextAlignment="Center" />
 
@@ -30,7 +30,7 @@
 
         <Button Text="Reintentar"
                 Clicked="OnReintentar"
-                Style="{toolkit:AppThemeResource Primary}"
+                Style="{StaticResource PrimaryButton}"
                 Margin="0,8,0,0"
                 SemanticProperties.Description="Reintentar conexión" />
 

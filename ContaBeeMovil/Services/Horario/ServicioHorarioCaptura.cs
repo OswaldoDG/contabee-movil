@@ -58,14 +58,11 @@ public sealed class ServicioHorarioCaptura : IServicioHorarioCaptura
 
         if (abierto)
             return new EstadoHorarioCaptura(true, ahoraCentral, null,
-                                            string.Empty, string.Empty, string.Empty,
-                                            string.Empty, string.Empty);
+                                            string.Empty, string.Empty, string.Empty);
 
         var proxima = CalcularProximaApertura(ahoraCentral);
         return new EstadoHorarioCaptura(false, ahoraCentral, proxima,
                                         ConstruirMensaje(ahoraCentral, proxima),
-                                        ConstruirResumenCorto(ahoraCentral, proxima),
-                                        ConstruirMensajeBreve(ahoraCentral, proxima),
                                         ConstruirMensajeFranja(ahoraCentral, proxima),
                                         ConstruirMensajeFranjaUrgente(ahoraCentral, proxima));
     }
@@ -127,46 +124,12 @@ public sealed class ServicioHorarioCaptura : IServicioHorarioCaptura
     ///   ("Sigue enviando tus fotos"). Si alguna vista futura lo pinta sin ese título, el
     ///   pronombre queda sin antecedente y hay que darle uno.
     /// · "A primera hora" y no la hora exacta: el compromiso es de prontitud, no de reloj.
-    ///   La hora concreta sí aparece en <see cref="ConstruirMensajeBreve"/>, que es una
-    ///   franja de estado y ahí sí se espera un dato duro.
-    /// · Plural y sin condicional a propósito. De las tres vistas que lo muestran sólo el
-    ///   selector "Quién captura" aparece con un envío en curso; en las otras dos un "si
+    /// · Plural y sin condicional a propósito: el aviso sale antes de enviar, y un "si
     ///   continúas…" le hablaría al usuario de un envío que no está haciendo.
     /// </remarks>
     private static string ConstruirMensaje(DateTime ahoraCentral, DateTime proximaApertura)
         => "Estamos fuera de horario hábil pero las procesaremos a la brevedad " +
            $"{DescribirAperturaPrimeraHora(ahoraCentral, proximaApertura)}, o antes si es posible.";
-
-    /// <summary>
-    /// Variante mínima para huecos estrechos (el flyout "Quién captura"): "reanuda lun 9:00".
-    /// </summary>
-    private static string ConstruirResumenCorto(DateTime ahoraCentral, DateTime proximaApertura)
-    {
-        var hoy = DateOnly.FromDateTime(ahoraCentral);
-        var dia = DateOnly.FromDateTime(proximaApertura);
-
-        var cuando = dia == hoy            ? "hoy"
-                   : dia == hoy.AddDays(1) ? "mañana"
-                   : NombreDia(dia.DayOfWeek)[..3];
-
-        return $"reanuda {cuando} {proximaApertura.Hour}:{proximaApertura.Minute:00}";
-    }
-
-    /// <summary>
-    /// Franja de estado: "Se procesará el lunes 9:00 a.m.". Sin prefijo de "fuera de
-    /// horario" — la franja sólo aparece cuando ya se está fuera, y el reloj que la
-    /// acompaña en la UI da el contexto.
-    /// </summary>
-    /// <remarks>
-    /// Nota de redacción, por si alguien la revisa a futuro: "se procesará" en singular
-    /// puede leerse como que el envío de ESE usuario queda listo a esa hora exacta,
-    /// cuando lo que ocurre a esa hora es que arranca el procesamiento de la cola. Se
-    /// eligió así de forma deliberada por ser más directa; si en soporte aparecen
-    /// reclamos de "dijeron que a las 9 estaría", el cambio a hacer es volver a un
-    /// sujeto en plural del tipo "Procesamos los envíos a partir de…".
-    /// </remarks>
-    private static string ConstruirMensajeBreve(DateTime ahoraCentral, DateTime proximaApertura)
-        => $"Se procesará {DescribirAperturaProceso(ahoraCentral, proximaApertura)}";
 
     /// <summary>
     /// Aviso en una línea para la franja fija de la página de captura:
@@ -239,7 +202,7 @@ public sealed class ServicioHorarioCaptura : IServicioHorarioCaptura
     }
 
     /// <summary>
-    /// Complemento de "Se procesará …": "hoy 9:00 a.m." / "mañana …" / "el lunes …".
+    /// Complemento de "…al reanudar, ": "hoy 9:00 a.m." / "mañana …" / "el lunes …".
     /// El artículo va sólo con el nombre del día — "el hoy" / "el mañana" no se dicen.
     /// Sin "a las" ni "el próximo": la franja es de una sola línea y esos caracteres
     /// son la diferencia entre que quepa o se trunque.

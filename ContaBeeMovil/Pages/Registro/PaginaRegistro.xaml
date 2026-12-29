@@ -2,6 +2,8 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:f="clr-namespace:Fonts"
+             xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ContaBeeMovil.Pages.Registro.PaginaRegistro"
              BackgroundColor="{toolkit:AppThemeResource Background}"
@@ -11,60 +13,48 @@
     <Grid>
         <ScrollView>
         <Grid RowDefinitions="Auto,Auto"
-              Padding="20,0,20,0">
+              Padding="16,16,16,24">
 
             <!-- Header -->
             <VerticalStackLayout Grid.Row="0"
-                                 Spacing="0"
-                                 Padding="0,0,0,50">
-                <Label Text="Crear una cuenta"
-                       FontSize="25"
-                       FontAttributes="Bold"
-                       TextColor="{toolkit:AppThemeResource PrimaryText}"
-                       HorizontalOptions="Start"/>
+                                 Spacing="4"
+                                 Margin="0,0,0,24">
+                <Label Text="Crear una cuenta" Style="{StaticResource Title2}"/>
                 <Label Text="Complete la información."
-                       FontSize="12"
-                       TextColor="{toolkit:AppThemeResource SecondaryText}"
-                       HorizontalOptions="Start"/>
+                       Style="{StaticResource Body2}"
+                       TextColor="{toolkit:AppThemeResource SecondaryText}"/>
             </VerticalStackLayout>
 
             <!-- Form -->
             <VerticalStackLayout Grid.Row="1"
-                                 Spacing="6"
+                                 Spacing="12"
                                  VerticalOptions="Start">
 
                 <!-- Aviso de privacidad y Términos del servicio -->
                 <Grid ColumnDefinitions="Auto,*"
                       ColumnSpacing="2"
                       Margin="2,0,0,0">
-                    <CheckBox x:Name="ChkPrivacidad"
+                    <views:Casilla x:Name="ChkPrivacidad"
                               Grid.Column="0"
                               IsChecked="{Binding AceptaPrivacidad}"
-                              Color="{toolkit:AppThemeResource Primary}"
                               VerticalOptions="Center"/>
                     <FlexLayout Grid.Column="1"
                                 Wrap="Wrap"
                                 AlignItems="Center">
-                        <Label Text="He leído y acepto el "
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               FontSize="12"/>
+                        <Label Text="He leído y acepto el " Style="{StaticResource Caption1}"/>
                         <Label Text="aviso de privacidad"
-                               TextColor="{toolkit:AppThemeResource Primary}"
-                               FontAttributes="Bold"
-                               TextDecorations="Underline"
-                               FontSize="12">
+                               Style="{StaticResource Caption1Strong}"
+                               TextColor="{toolkit:AppThemeResource StatLabel}"
+                               TextDecorations="Underline">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnAvisoPrivacidadTapped"/>
                             </Label.GestureRecognizers>
                         </Label>
-                        <Label Text=" y los "
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               FontSize="12"/>
+                        <Label Text=" y los " Style="{StaticResource Caption1}"/>
                         <Label Text="términos del servicio"
-                               TextColor="{toolkit:AppThemeResource Primary}"
-                               FontAttributes="Bold"
-                               TextDecorations="Underline"
-                               FontSize="12">
+                               Style="{StaticResource Caption1Strong}"
+                               TextColor="{toolkit:AppThemeResource StatLabel}"
+                               TextDecorations="Underline">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnTerminosTapped"/>
                             </Label.GestureRecognizers>
@@ -73,202 +63,80 @@
                 </Grid>
 
                 <!-- Cupón (siempre visible, en la parte superior) -->
-                <Border StrokeShape="RoundRectangle 12"
-                        Stroke="Transparent"
-                        BackgroundColor="{toolkit:AppThemeResource Alternate}"
-                        Padding="12,8">
-                    <Grid ColumnDefinitions="*,Auto"
-                            ColumnSpacing="8">
-                        <Entry x:Name="CuponEntry"
-                               Grid.Column="0"
-                               Placeholder="Cupón de bienvenida (opcional)"
-                               Text="{Binding CuponRegistro}"
-                               Keyboard="Plain"
-                               BackgroundColor="Transparent"
-                               PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                               FontSize="15"/>
-                        <Image Grid.Column="1"
-                               Source="{AppThemeBinding Light=cupon_claro.png, Dark=cupon_oscuro.png}"
-                               WidthRequest="24"
-                               HeightRequest="24"
-                               Aspect="AspectFit"
-                               VerticalOptions="Center"/>
-                    </Grid>
-                </Border>
+                <sf:SfTextInputLayout Hint="Cupón de bienvenida (opcional)"
+                                      LeadingViewPosition="Inside"
+                                      ShowLeadingView="True">
+                    <sf:SfTextInputLayout.LeadingView>
+                        <Label Text="{x:Static f:FluentUIFilled.ticket_diagonal_20_filled}" FontFamily="FluentUIFilled"
+                               Style="{StaticResource InputLeadingIcon}" />
+                    </sf:SfTextInputLayout.LeadingView>
+                    <Entry Text="{Binding CuponRegistro}" Keyboard="Plain" ReturnType="Next" />
+                </sf:SfTextInputLayout>
 
-                <!-- Campos del formulario -->
-                <VerticalStackLayout x:Name="PanelCampos"
-                                     Spacing="8">
+                <sf:SfTextInputLayout Hint="Nombre"
+                                      LeadingViewPosition="Inside"
+                                      ShowLeadingView="True">
+                    <sf:SfTextInputLayout.LeadingView>
+                        <Label Text="{x:Static f:FluentUIFilled.person_20_filled}" FontFamily="FluentUIFilled"
+                               Style="{StaticResource InputLeadingIcon}" />
+                    </sf:SfTextInputLayout.LeadingView>
+                    <Entry Text="{Binding Nombre}" Keyboard="Chat" ReturnType="Next" ClearButtonVisibility="WhileEditing" />
+                </sf:SfTextInputLayout>
 
-                    <!-- Nombre -->
-                    <Border StrokeShape="RoundRectangle 10"
-                            Stroke="Transparent"
-                            BackgroundColor="{toolkit:AppThemeResource Alternate}"
-                            Padding="12,8">
-                        <Entry Placeholder="Nombre"
-                               Text="{Binding Nombre}"
-                               Keyboard="Chat"
-                               BackgroundColor="Transparent"
-                               PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                               FontSize="15"
-                               ClearButtonVisibility="WhileEditing"/>
-                    </Border>
+                <sf:SfTextInputLayout Hint="Correo electrónico"
+                                      LeadingViewPosition="Inside"
+                                      ShowLeadingView="True">
+                    <sf:SfTextInputLayout.LeadingView>
+                        <Label Text="{x:Static f:FluentUIFilled.mail_20_filled}" FontFamily="FluentUIFilled"
+                               Style="{StaticResource InputLeadingIcon}" />
+                    </sf:SfTextInputLayout.LeadingView>
+                    <Entry Text="{Binding Email}" Keyboard="Email" ReturnType="Next" />
+                </sf:SfTextInputLayout>
 
-                    <!-- Correo -->
-                    <Border StrokeShape="RoundRectangle 10"
-                            Stroke="Transparent"
-                            BackgroundColor="{toolkit:AppThemeResource Alternate}"
-                            Padding="12,8">
-                        <Entry Placeholder="Correo Electrónico"
-                               Text="{Binding Email}"
-                               Keyboard="Email"
-                               BackgroundColor="Transparent"
-                               PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                               FontSize="15"/>
-                    </Border>
+                <sf:SfTextInputLayout Hint="Contraseña"
+                                      LeadingViewPosition="Inside"
+                                      ShowLeadingView="True">
+                    <sf:SfTextInputLayout.LeadingView>
+                        <Label Text="{x:Static f:FluentUIFilled.lock_closed_20_filled}" FontFamily="FluentUIFilled"
+                               Style="{StaticResource InputLeadingIcon}" />
+                    </sf:SfTextInputLayout.LeadingView>
+                    <sf:SfTextInputLayout.TrailingView>
+                        <views:OjoContrasena />
+                    </sf:SfTextInputLayout.TrailingView>
+                    <Entry Text="{Binding Password}" IsPassword="True" Keyboard="Plain" ReturnType="Next" />
+                </sf:SfTextInputLayout>
 
-                    <!-- Contraseña -->
-                    <Border StrokeShape="RoundRectangle 10"
-                            Stroke="Transparent"
-                            BackgroundColor="{toolkit:AppThemeResource Alternate}"
-                            Padding="12,8">
-                        <Entry x:Name="PasswordEntry"
-                               Placeholder="Contraseña"
-                               Text="{Binding Password}"
-                               IsPassword="True"
-                               Keyboard="Plain"
-                               BackgroundColor="Transparent"
-                               PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                               FontSize="15"/>
-                    </Border>
+                <sf:SfTextInputLayout x:Name="ConfirmarLayout"
+                                      ErrorText="Las contraseñas no coinciden"
+                                      Hint="Confirmar contraseña"
+                                      LeadingViewPosition="Inside"
+                                      ShowLeadingView="True">
+                    <sf:SfTextInputLayout.LeadingView>
+                        <Label Text="{x:Static f:FluentUIFilled.lock_closed_20_filled}" FontFamily="FluentUIFilled"
+                               Style="{StaticResource InputLeadingIcon}" />
+                    </sf:SfTextInputLayout.LeadingView>
+                    <sf:SfTextInputLayout.TrailingView>
+                        <views:OjoContrasena />
+                    </sf:SfTextInputLayout.TrailingView>
+                    <Entry Text="{Binding ConfirmarPassword}" IsPassword="True" Keyboard="Plain" ReturnType="Done" />
+                </sf:SfTextInputLayout>
 
-                    <!-- Confirmar Contraseña -->
-                    <Border StrokeShape="RoundRectangle 10"
-                            Stroke="Transparent"
-                            BackgroundColor="{toolkit:AppThemeResource Alternate}"
-                            Padding="0">
-                        <Grid ColumnDefinitions="*,Auto"
-                                Padding="12,10">
-                            <Entry x:Name="ConfirmPasswordEntry"
-                                   Grid.Column="0"
-                                   Placeholder="Confirmar Contraseña"
-                                   Text="{Binding ConfirmarPassword}"
-                                   IsPassword="True"
-                                   Keyboard="Plain"
-                                   BackgroundColor="Transparent"
-                                   PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                                   FontSize="15"
-                                   TextChanged="OnConfirmarPasswordTextChanged"/>
-                            <Label x:Name="ToggleConfirmPasswordButton"
-                                         Grid.Column="1"
-                                         Text="{x:Static f:FluentUI.eye_20_regular}" FontFamily="FluentUI"
-                                         TextColor="{toolkit:AppThemeResource Icon}"
-                                         FontSize="22"
-                                         VerticalOptions="Center"
-                                         BackgroundColor="Transparent">
-                                <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnToggleConfirmPasswordClicked"/>
-                                </Label.GestureRecognizers>
-                            </Label>
-                        </Grid>
-                    </Border>
+                <views:RequisitosContrasenaView Contrasena="{Binding Password}" />
 
-                    <!-- Error: contraseñas no coinciden -->
-                    <Label x:Name="ErrorCoincidenciaLabel"
-                           Text="Las contraseñas no coinciden"
-                           TextColor="{toolkit:AppThemeResource Error}"
-                           FontSize="12"
-                           Margin="4,0,0,0"
-                           IsVisible="False"/>
-
-                    <!-- Password requirements -->
-                    <VerticalStackLayout Spacing="2"
-                            Margin="8,0,0,0">
-                        <Label Text="Tu contraseña debe contener:"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}"
-                               FontSize="12"
-                               FontAttributes="Bold"
-                               Margin="0,0,0,1"/>
-                        <VerticalStackLayout Spacing="2"
-                                Margin="10,0,0,0">
-                            <HorizontalStackLayout Spacing="8"
-                                    VerticalOptions="Center">
-                                <Label x:Name="IconMin6"
-                                             Text="{x:Static f:FluentUI.checkmark_20_regular}" FontFamily="FluentUI"
-                                             TextColor="{toolkit:AppThemeResource Disabled}"
-                                             FontSize="16"
-                                             WidthRequest="16"
-                                        HeightRequest="16"/>
-                                <Label Text="Mínimo 6 caracteres"
-                                       TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                       FontSize="12"/>
-                            </HorizontalStackLayout>
-                            <HorizontalStackLayout Spacing="8"
-                                    VerticalOptions="Center">
-                                <Label x:Name="IconMayus"
-                                             Text="{x:Static f:FluentUI.checkmark_20_regular}" FontFamily="FluentUI"
-                                             TextColor="{toolkit:AppThemeResource Disabled}"
-                                             FontSize="16"
-                                             WidthRequest="16"
-                                        HeightRequest="16"/>
-                                <Label Text="Una letra mayúscula"
-                                       TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                       FontSize="12"/>
-                            </HorizontalStackLayout>
-                            <HorizontalStackLayout Spacing="8"
-                                    VerticalOptions="Center">
-                                <Label x:Name="IconNumero"
-                                             Text="{x:Static f:FluentUI.checkmark_20_regular}" FontFamily="FluentUI"
-                                             TextColor="{toolkit:AppThemeResource Disabled}"
-                                             FontSize="16"
-                                             WidthRequest="16"
-                                        HeightRequest="16"/>
-                                <Label Text="Un número"
-                                       TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                       FontSize="12"/>
-                            </HorizontalStackLayout>
-                            <HorizontalStackLayout Spacing="8"
-                                    VerticalOptions="Center">
-                                <Label x:Name="IconEspecial"
-                                             Text="{x:Static f:FluentUI.checkmark_20_regular}" FontFamily="FluentUI"
-                                             TextColor="{toolkit:AppThemeResource Disabled}"
-                                             FontSize="16"
-                                             WidthRequest="16"
-                                        HeightRequest="16"/>
-                                <Label Text="Caracter especial (@ $ % &amp; . _ # )"
-                                       TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                       FontSize="12"/>
-                            </HorizontalStackLayout>
-                        </VerticalStackLayout>
-                    </VerticalStackLayout>
-
-                </VerticalStackLayout>
-
-                <!-- Crear cuenta button -->
-                <Button x:Name="BtnCrearCuenta"
-                        Text="Crear cuenta"
+                <Button Text="Crear cuenta"
                         Command="{Binding RegistrarCommand}"
-                        TextColor="{toolkit:AppThemeResource PrimaryText}"
-                        FontAttributes="Bold"
-                        HeightRequest="44"
-                        CornerRadius="10"
-                        HorizontalOptions="Center"
-                        WidthRequest="220"
-                        Margin="0,10,0,0"/>
+                        Style="{StaticResource PrimaryButton}"
+                        Margin="0,8,0,0"/>
 
                 <!-- Link para iniciar sesión -->
                 <HorizontalStackLayout HorizontalOptions="Center"
-                                       Spacing="6"
-                                       Padding="0,4,0,10">
+                                       Spacing="4">
                     <Label Text="¿Ya tiene una cuenta?"
-                           TextColor="{toolkit:AppThemeResource PrimaryText}"
-                           VerticalOptions="Center"
-                           FontSize="13"/>
+                           Style="{StaticResource Body2}"
+                           VerticalOptions="Center"/>
                     <Label Text="Iniciar sesión"
-                           TextColor="{toolkit:AppThemeResource Primary}"
-                           FontAttributes="Bold"
-                           VerticalOptions="Center"
-                           FontSize="13">
+                           Style="{StaticResource LinkLabel}"
+                           VerticalOptions="Center">
                         <Label.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding IrALoginCommand}"/>
                         </Label.GestureRecognizers>
@@ -280,16 +148,7 @@
         </Grid>
         </ScrollView>
 
-        <!-- Spinner overlay -->
-        <Grid IsVisible="{Binding EstaCargando}"
-              BackgroundColor="#80000000">
-            <ActivityIndicator IsRunning="{Binding EstaCargando}"
-                               Color="{toolkit:AppThemeResource Primary}"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center"
-                               WidthRequest="48"
-                               HeightRequest="48"/>
-        </Grid>
+        <views:CargandoOverlay IsVisible="{Binding EstaCargando}" />
 
     </Grid>
 </ContentPage>

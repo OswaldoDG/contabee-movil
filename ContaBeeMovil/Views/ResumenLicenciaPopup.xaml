@@ -2,33 +2,17 @@
 <toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               xmlns:views="clr-namespace:ContaBeeMovil.Views"
                x:Class="ContaBeeMovil.Views.ResumenLicenciaPopup"
                BackgroundColor="Transparent"
                CanBeDismissedByTappingOutsideOfPopup="False">
 
-    <Border BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}"
-            VerticalOptions="Center"
-            HorizontalOptions="Center"
-            StrokeShape="RoundRectangle 10"
-            Stroke="{toolkit:AppThemeResource Accent1}"
-            StrokeThickness="1"
-            Padding="10"
-            MinimumWidthRequest="360">
-        <Border.Shadow>
-            <Shadow Brush="{toolkit:AppThemeResource Shadow}"
-                    Offset="0,4"
-                    Radius="16"
-                    Opacity="0.4" />
-        </Border.Shadow>
+    <Border x:Name="ContenedorPopup" Style="{StaticResource TarjetaPopup}">
+        <VerticalStackLayout Spacing="12">
 
-        <VerticalStackLayout Spacing="14">
-
-            <!-- Título -->
-            <Label Text="Mis Créditos"
-                   FontAttributes="Bold"
-                   FontSize="20"
-                   HorizontalOptions="Center"
-                   TextColor="{toolkit:AppThemeResource PrimaryText}" />
+            <Label Text="Mis créditos"
+                   Style="{StaticResource Title3}"
+                   HorizontalOptions="Center" />
             <BoxView Style="{StaticResource Divider}" />
 
             <!-- RFC -->
@@ -36,113 +20,20 @@
                 <Label Text="RFC:"
                        Style="{StaticResource Caption1}"
                        TextColor="{toolkit:AppThemeResource SecondaryText}"
-                       VerticalOptions="Center"/>
-                <Label x:Name="LblRfc"
-                       Grid.Column="1"
-                       Text="—"
-                       Style="{StaticResource Body1}"
-                       FontAttributes="Bold"
-                       TextColor="{toolkit:AppThemeResource PrimaryText}"
-                       VerticalOptions="Center"/>
+                       VerticalOptions="Center" />
+                <Label x:Name="LblRfc" Grid.Column="1" Text="—" Style="{StaticResource Body1Strong}" />
             </Grid>
-
-            <BoxView Style="{StaticResource Divider}" />
 
             <!-- Los tres tipos de créditos -->
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-
-                <!-- Captura -->
-                <VerticalStackLayout Grid.Column="0" Spacing="4">
-                    <Label Text="Captura"
-                           Style="{StaticResource Caption1}"
-                           FontAttributes="Bold"
-                           HorizontalOptions="Center"
-                           HorizontalTextAlignment="Center"
-                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                    <Border BackgroundColor="{toolkit:AppThemeResource Background}"
-                            StrokeShape="RoundRectangle 8"
-                            Stroke="{toolkit:AppThemeResource Accent1}"
-                            StrokeThickness="1"
-                            Padding="8,10"
-                            HorizontalOptions="Fill">
-                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                            <Label x:Name="LblCreditosCaptura"
-                                   Text="0"
-                                   FontSize="26"
-                                   FontAttributes="Bold"
-                                   HorizontalOptions="Center"
-                                   TextColor="{toolkit:AppThemeResource Captura}" />
-                            <Label Text="disponibles"
-                                   Style="{StaticResource Caption1}"
-                                   HorizontalOptions="Center"
-                                   TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        </VerticalStackLayout>
-                    </Border>
-                </VerticalStackLayout>
-
-                <!-- Colaboración -->
-                <VerticalStackLayout Grid.Column="1" Spacing="4">
-                    <Label Text="Colaboración"
-                           Style="{StaticResource Caption1}"
-                           FontAttributes="Bold"
-                           HorizontalOptions="Center"
-                           HorizontalTextAlignment="Center"
-                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                    <Border BackgroundColor="{toolkit:AppThemeResource Background}"
-                            StrokeShape="RoundRectangle 8"
-                            Stroke="{toolkit:AppThemeResource Accent1}"
-                            StrokeThickness="1"
-                            Padding="8,10"
-                            HorizontalOptions="Fill">
-                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                            <Label x:Name="LblCreditosColab"
-                                   Text="0"
-                                   FontSize="26"
-                                   FontAttributes="Bold"
-                                   HorizontalOptions="Center"
-                                   TextColor="{toolkit:AppThemeResource Colab}" />
-                            <Label Text="disponibles"
-                                   Style="{StaticResource Caption1}"
-                                   HorizontalOptions="Center"
-                                   TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        </VerticalStackLayout>
-                    </Border>
-                </VerticalStackLayout>
-
-                <!-- Autoservicio -->
-                <VerticalStackLayout Grid.Column="2" Spacing="4">
-                    <Label Text="Autoservicio"
-                           Style="{StaticResource Caption1}"
-                           FontAttributes="Bold"
-                           HorizontalOptions="Center"
-                           HorizontalTextAlignment="Center"
-                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                    <Border BackgroundColor="{toolkit:AppThemeResource Background}"
-                            StrokeShape="RoundRectangle 8"
-                            Stroke="{toolkit:AppThemeResource Accent1}"
-                            StrokeThickness="1"
-                            Padding="8,10"
-                            HorizontalOptions="Fill">
-                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                            <Label x:Name="LblCreditosAuto"
-                                   Text="0"
-                                   FontSize="26"
-                                   FontAttributes="Bold"
-                                   HorizontalOptions="Center"
-                                   TextColor="{toolkit:AppThemeResource Auto}" />
-                            <Label Text="disponibles"
-                                   Style="{StaticResource Caption1}"
-                                   HorizontalOptions="Center"
-                                   TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        </VerticalStackLayout>
-                    </Border>
-                </VerticalStackLayout>
-
+                <views:SaldoCreditoView x:Name="SaldoCaptura" Tipo="Captura" ClaveColor="Captura" />
+                <views:SaldoCreditoView x:Name="SaldoColab" Grid.Column="1" Tipo="Colaboración" ClaveColor="Colab" />
+                <views:SaldoCreditoView x:Name="SaldoAuto" Grid.Column="2" Tipo="Autoservicio" ClaveColor="Auto" />
             </Grid>
 
-            <!-- Botón cerrar -->
             <Button Text="Cerrar"
                     Style="{StaticResource PrimaryButton}"
+                    Margin="0,8,0,0"
                     Clicked="OnCerrar" />
 
         </VerticalStackLayout>

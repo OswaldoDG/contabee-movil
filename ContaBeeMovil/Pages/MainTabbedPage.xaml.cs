@@ -132,34 +132,36 @@ public partial class MainTabbedPage : ContentPage
     // Señales de que el usuario ya necesita el modo completo. Se comparan con las del último
     // vistazo: solo una señal NUEVA lo cambia, así quien regresa a simple a propósito no vuelve
     // a completo en cada recarga de la licencia o de los usuarios.
-    private (bool Colaboracion, bool Equipo, bool Vinculado) _senalesModoCompleto;
+    private SenalesModoCompleto _senalesModoCompleto;
 
-    private static (bool Colaboracion, bool Equipo, bool Vinculado) LeerSenalesModoCompleto()
+    private static SenalesModoCompleto LeerSenalesModoCompleto()
     {
         var estado = AppState.Instance;
-        return (
-            // Solo sirven para reembolsos y comprobaciones.
-            (estado.Licenciamiento?.CreditosColabDisponibles ?? 0) > 0,
-            // MisUsuarios incluye al propio usuario: más de uno = hay equipo en la cuenta.
-            (estado.MisUsuarios?.Count ?? 0) > 1,
+        var rfc = estado.CuentaFiscalActual?.CuentaFiscalId;
+        var licencia = estado.Licenciamiento;
+        return new(
+            rfc,
+            // Solo sirven para reembolsos y comprobaciones. Guid.Empty = usuario sin RFC; al cambiar
+            // de RFC, la licencia sigue siendo la del anterior hasta que responde el servidor.
+            Colaboracion: licencia is not null && (licencia.CuentaFiscalId == rfc || licencia.CuentaFiscalId == Guid.Empty)
+                ? licencia.CreditosColabDisponibles > 0
+                : null,
+            // MisUsuarios incluye al propio usuario: más de uno = hay equipo en la cuenta. Al usuario
+            // sin contraseña no le aplica: nunca ve la pestaña Equipo.
+            Equipo: estado.EsLoginLess ? false
+                : estado.MisUsuarios is { } usuarios ? usuarios.Count > 1
+                : null,
             // Vinculado a la cuenta de alguien más (p. ej. al terminar "Vincularme").
-            estado.CuentasFiscales?.Any(c => c.TipoCuenta == TipoCuenta.Secundaria) == true);
+            Vinculado: estado.CuentasFiscales?.Any(c => c.TipoCuenta == TipoCuenta.Secundaria) == true);
     }
 
     private void EvaluarModoCompleto()
     {
-        var actuales = LeerSenalesModoCompleto();
-        var previas = _senalesModoCompleto;
-        _senalesModoCompleto = actuales;
+        // Sesión cerrada: si se compara contra vacío, volver a entrar parecería novedad.
+        if (AppState.Instance.CuentasFiscales is null) return;
 
-        if (!AppState.Instance.ModoSimple) return;
-
-        string? motivo =
-            actuales.Colaboracion && !previas.Colaboracion ? "para que uses tus créditos de Colaboración"
-            : actuales.Vinculado && !previas.Vinculado     ? "porque te vinculaste a una cuenta"
-            : actuales.Equipo && !previas.Equipo           ? "porque tu cuenta ya tiene equipo"
-            : null;
-        if (motivo is null) return;
+        (var motivo, _senalesModoCompleto) = LeerSenalesModoCompleto().Comparar(_senalesModoCompleto);
+        if (motivo is null || !AppState.Instance.ModoSimple) return;
 
         App.Services.GetRequiredService<IServicioLogs>().Info($"[ModoSimple] Cambio a modo completo: {motivo}");
         AppState.Instance.ModoSimple = false;

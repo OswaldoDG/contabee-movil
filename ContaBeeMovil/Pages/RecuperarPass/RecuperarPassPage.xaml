@@ -2,35 +2,19 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:f="clr-namespace:Fonts"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
              xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ContaBeeMovil.Pages.RecuperarPass.RecuperarPassPage"
-             Shell.NavBarIsVisible="False"
-             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="{toolkit:AppThemeResource Background}"
              Title="Recuperar Contraseña">
 
-    <Grid RowDefinitions="Auto,*">
-
-        <!-- ── Barra superior ── -->
-        <Grid Grid.Row="0"
-              BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
-              Padding="12,12,12,12">
-            <Label Text="{x:Static f:FluentUI.arrow_left_20_regular}" FontFamily="FluentUI"
-                         FontSize="24"
-                         TextColor="{toolkit:AppThemeResource PrimaryText}"
-                         VerticalOptions="Center"
-                         HorizontalOptions="Start">
-                <Label.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnBackClicked" />
-                </Label.GestureRecognizers>
-            </Label>
-        </Grid>
+    <Grid>
 
         <!-- ── Contenido ── -->
-        <ScrollView Grid.Row="1"
-                    BackgroundColor="{toolkit:AppThemeResource Background}">
+        <ScrollView>
             <VerticalStackLayout x:Name="FormContainer"
-                                 Padding="{StaticResource LayoutPadding}"
+                                 Padding="16,16,16,24"
                                  Spacing="16">
 
                 <!-- Logo -->
@@ -44,7 +28,7 @@
 
                 <!-- Título -->
                 <Label Text="Restaurar Contraseña"
-                       Style="{StaticResource Title1}"
+                       Style="{StaticResource Title2}"
                        TextColor="{toolkit:AppThemeResource PrimaryText}" />
 
                 <!-- Subtítulo -->
@@ -55,7 +39,7 @@
 
                 <!-- Campo email -->
                 <sf:SfTextInputLayout x:Name="EmailLayout"
-                                      Hint="Correo Electronico"
+                                      Hint="Correo electrónico"
                                       ErrorText="Ingresa un correo válido"
                                       LeadingViewPosition="Inside"
                                       ShowLeadingView="True">
@@ -75,8 +59,6 @@
                 <Button x:Name="BtnRestablecer"
                         Text="Restablecer"
                         Style="{StaticResource PrimaryButton}"
-                        HorizontalOptions="Center"
-                        WidthRequest="200"
                         IsEnabled="False"
                         Clicked="OnRestablecerClicked"
                         Margin="0,8,0,0" />
@@ -84,16 +66,7 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- ── Indicador de carga ── -->
-        <ActivityIndicator x:Name="LoadingIndicator"
-                           Grid.Row="1"
-                           IsRunning="False"
-                           HeightRequest="40"
-                           WidthRequest="40"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center"
-                           InputTransparent="True"
-                           Color="{toolkit:AppThemeResource Primary}" />
+        <views:CargandoOverlay x:Name="Cargando" IsVisible="False" />
 
     </Grid>
 

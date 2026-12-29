@@ -31,7 +31,7 @@
                            HeightRequest="48" />
 
         <Label Text="Iniciando sesión..."
-               FontSize="18"
+               Style="{StaticResource Body1}"
                TextColor="{toolkit:AppThemeResource SecondaryText}"
                HorizontalOptions="Center" />
 

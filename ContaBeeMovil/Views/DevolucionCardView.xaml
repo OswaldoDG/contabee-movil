@@ -2,84 +2,43 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-             xmlns:f="clr-namespace:Fonts"
              x:Class="ContaBeeMovil.Views.DevolucionCardView">
 
     <Border Style="{StaticResource ElevatedCard}"
-            Margin="5,4"
+            Margin="8,4"
             Padding="0">
-        <Grid ColumnDefinitions="Auto,*,Auto">
+        <Grid ColumnDefinitions="52,*,80">
 
-            <!-- LEFT: Consecutivo + ícono -->
-            <Grid Grid.Column="0"
-                  RowDefinitions="*,*"
-                  Padding="10"
-                  WidthRequest="52"
-                  VerticalOptions="Fill"
-                  HorizontalOptions="Center">
-                <Label Grid.Row="0"
-                       Text="{Binding Consecutivo}"
-                       Style="{StaticResource Body2Strong}"
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center" />
-                <Label Grid.Row="1"
-                             Text="{x:Static f:FluentUI.arrow_download_20_regular}" FontFamily="FluentUI"
-                             FontSize="20"
-                             TextColor="{toolkit:AppThemeResource Disabled}"
-                             HorizontalOptions="Center"
-                             VerticalOptions="Center"
-                             IsEnabled="False"
-                             Opacity="0.4" />
-            </Grid>
+            <Label Text="{Binding Consecutivo}"
+                   Style="{StaticResource Body2Strong}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
 
-            <!-- CENTER: Info principal -->
             <VerticalStackLayout Grid.Column="1"
-                                 Spacing="8"
-                                 Padding="10,10,10,10"
+                                 Spacing="4"
+                                 Padding="8"
                                  VerticalOptions="Center">
 
-                <!-- Pills: Fecha | Creador -->
-                <FlexLayout Direction="Row"
-                            Wrap="Wrap"
+                <FlexLayout Wrap="Wrap"
                             AlignItems="Center"
                             JustifyContent="SpaceBetween">
-                    <Border StrokeShape="RoundRectangle 10"
-                            StrokeThickness="1"
-                            Stroke="{toolkit:AppThemeResource Accent1}"
-                            BackgroundColor="Transparent"
-                            Padding="8,2"
-                            Margin="0,0,8,2"
-                            VerticalOptions="Center">
+                    <Border Style="{StaticResource EtiquetaBorde}" Margin="0,0,8,4">
                         <Label Text="{Binding Datos.Creacion, StringFormat='{0:d/M/yyyy}'}"
-                               Style="{StaticResource Caption1}"
-                               LineBreakMode="NoWrap" />
+                               Style="{StaticResource EtiquetaTexto}" />
                     </Border>
-                    <Border StrokeShape="RoundRectangle 10"
-                            StrokeThickness="1"
-                            Stroke="{toolkit:AppThemeResource Accent1}"
-                            BackgroundColor="Transparent"
-                            Padding="8,2"
-                            Margin="0,0,0,2"
-                            VerticalOptions="Center">
+                    <Border Style="{StaticResource EtiquetaBorde}" Margin="0,0,0,4">
                         <Label Text="{Binding TextoCreador}"
-                               Style="{StaticResource Caption1}"
-                               LineBreakMode="NoWrap" />
+                               Style="{StaticResource EtiquetaTexto}" />
                     </Border>
                 </FlexLayout>
 
-                <!-- Badge: Estado -->
-                <Border BackgroundColor="{toolkit:AppThemeResource Alternate}"
-                        StrokeThickness="0"
-                        StrokeShape="RoundRectangle 10"
-                        Padding="16,6"
-                        HorizontalOptions="Fill">
+                <Border Style="{StaticResource Etiqueta}" Margin="0,0,0,4">
                     <Label Text="{Binding Datos.Estado}"
                            Style="{StaticResource Body2Strong}"
                            HorizontalTextAlignment="Center"
                            LineBreakMode="TailTruncation" />
                 </Border>
 
-                <!-- Descripción -->
                 <Label Text="{Binding Datos.Descripcion}"
                        Style="{StaticResource Body2}"
                        LineBreakMode="TailTruncation"
@@ -87,23 +46,14 @@
 
             </VerticalStackLayout>
 
-            <!-- RIGHT: Monto -->
-            <Border Grid.Column="2"
-                    BackgroundColor="{toolkit:AppThemeResource Alternate}"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 0,16,0,16"
-                    Padding="8,10"
-                    WidthRequest="80"
-                    VerticalOptions="Fill">
-                <VerticalStackLayout Spacing="4"
-                                     VerticalOptions="Center"
-                                     HorizontalOptions="Center">
+            <Border Grid.Column="2" Style="{StaticResource ColumnaTarjeta}">
+                <VerticalStackLayout Spacing="4" VerticalOptions="Center">
                     <Label Text="{Binding Datos.Monto, StringFormat='{0:C0}'}"
                            Style="{StaticResource Body2Strong}"
                            HorizontalTextAlignment="Center"
                            LineBreakMode="NoWrap" />
                     <Label Text="solicitado"
-                           Style="{StaticResource Caption1}"
+                           Style="{StaticResource Caption2}"
                            TextColor="{toolkit:AppThemeResource SecondaryText}"
                            HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>

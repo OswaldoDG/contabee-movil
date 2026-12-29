@@ -6,40 +6,45 @@
              xmlns:views="clr-namespace:ContaBeeMovil.Views"
              x:Class="ContaBeeMovil.Views.FiltrosEquipoView">
 
-    <Border Style="{StaticResource FiltersStyle}" Padding="8">
+    <!-- Más bajos que en un formulario: el panel abierto le quita lugar a la lista -->
+    <ContentView.Resources>
+        <Style TargetType="views:SelectorFlotante">
+            <Setter Property="HeightRequest" Value="44" />
+        </Style>
+    </ContentView.Resources>
+
+    <Border Style="{StaticResource FiltersStyle}">
         <VerticalStackLayout Spacing="8">
 
             <VerticalStackLayout x:Name="PanelFiltros" Spacing="8">
 
-                <Border BackgroundColor="{toolkit:AppThemeResource Background}"
-                        StrokeShape="RoundRectangle 10"
-                        StrokeThickness="1"
-                        Stroke="{toolkit:AppThemeResource Accent1}"
-                        Padding="12,0">
+                <Border Style="{StaticResource Selector}" HeightRequest="44">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding Source={x:Reference EntryTexto}, Path=IsFocused}"
+                                     Value="True">
+                            <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
+                        </DataTrigger>
+                    </Border.Triggers>
                     <Entry x:Name="EntryTexto"
-                           Placeholder="nombre/email"
-                           FontSize="14"
-                           PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                           TextColor="{toolkit:AppThemeResource PrimaryText}"
-                           BackgroundColor="Transparent"
-                           HeightRequest="44"
+                           Style="{StaticResource EntradaFiltro}"
+                           Placeholder="Nombre o correo"
                            Keyboard="Text" />
                 </Border>
 
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalOptions="Center">
 
                     <HorizontalStackLayout Grid.Column="0"
-                                           Spacing="6"
+                                           Spacing="8"
                                            VerticalOptions="Center">
                         <HorizontalStackLayout.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnToggleCaptura" />
                         </HorizontalStackLayout.GestureRecognizers>
-                        <CheckBox x:Name="ChkCaptura"
-                                  Color="{toolkit:AppThemeResource Primary}"
+                        <views:Casilla x:Name="ChkCaptura"
+                                  InputTransparent="True"
                                   VerticalOptions="Center" />
                         <Label Text="Puede capturar"
-                               FontSize="14"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
+                               Style="{StaticResource Body2}"
                                VerticalOptions="Center" />
                     </HorizontalStackLayout>
 
@@ -81,31 +86,20 @@
                         <TapGestureRecognizer Tapped="OnLimpiarFiltrosYActualizar" />
                     </Border.GestureRecognizers>
                     <Label x:Name="IconFiltro"
-                                 Text="{x:Static f:FluentUI.filter_20_regular}" FontFamily="FluentUI"
-                                 FontSize="22"
-                                 TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                 HorizontalOptions="Center"
-                                 VerticalOptions="Center" />
+                                 Style="{StaticResource CircleIconLabel}"
+                                 Text="{x:Static f:FluentUI.filter_20_regular}" />
                 </Border>
 
                 <Border x:Name="BtnBuscar"
                         Grid.Column="3"
-                        BackgroundColor="{toolkit:AppThemeResource Primary}"
-                        StrokeShape="RoundRectangle 20"
-                        StrokeThickness="0"
-                        HeightRequest="44"
-                        WidthRequest="44"
-                        Padding="0"
-                        HorizontalOptions="Center"
+                        Style="{StaticResource CircleIconButtonPrimary}"
                         VerticalOptions="Center">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnBuscarTapped" />
                     </Border.GestureRecognizers>
-                    <Label Text="{x:Static f:FluentUI.search_20_regular}" FontFamily="FluentUI"
-                                 FontSize="20"
-                                 TextColor="{toolkit:AppThemeResource OnPrimary}"
-                                 HorizontalOptions="Center"
-                                 VerticalOptions="Center" />
+                    <Label Text="{x:Static f:FluentUI.search_20_regular}"
+                           Style="{StaticResource CircleIconLabel}"
+                           TextColor="{toolkit:AppThemeResource OnPrimary}" />
                 </Border>
 
                 <Border Grid.Column="4"

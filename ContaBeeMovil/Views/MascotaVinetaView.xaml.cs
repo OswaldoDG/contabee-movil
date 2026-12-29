@@ -6,15 +6,8 @@ namespace ContaBeeMovil.Views;
 /// Entra deslizándose desde la izquierda y las dos piezas brotan una tras otra.
 /// </summary>
 /// <remarks>
-/// Alternativa a <see cref="MascotaAvisoView"/> (cuadro de diálogo horizontal con la
-/// mascota parada sobre el borde superior). Las dos exponen la misma API —
-/// <c>MostrarAsync</c> / <c>OcultarAsync</c> / <c>OcultarInmediato</c> y las propiedades
-/// <c>Titulo</c> y <c>Mensaje</c>— así que cambiar de una a otra es cambiar el tipo en
-/// el XAML de <c>PaginaCaptura</c>, sin tocar el code-behind de la página.
-/// <para>
 /// No bloquea, no lleva velo y <b>no se retrae solo</b>: se queda hasta que lo cierren
-/// con la ✕ o tocando la viñeta.
-/// </para>
+/// con "Entendido" o tocando la viñeta.
 /// </remarks>
 public partial class MascotaVinetaView : ContentView
 {

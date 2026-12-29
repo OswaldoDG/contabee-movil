@@ -3,7 +3,6 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-    xmlns:views="clr-namespace:ContaBeeMovil.Views"
     x:Class="ContaBeeMovil.Pages.Camara.QRPage"
     Title="Escanear QR"
     BackgroundColor="{toolkit:AppThemeResource Background}">
@@ -13,18 +12,15 @@
         <!-- Instrucción -->
         <Label Grid.Row="0"
                Text="Escanea el QR de tu Constancia de Situación Fiscal"
-               FontAttributes="Bold"
-               HorizontalTextAlignment="Center"
-               Padding="0,4"
-               TextColor="{toolkit:AppThemeResource PrimaryText}" />
+               Style="{StaticResource Body1Strong}"
+               HorizontalTextAlignment="Center" />
 
         <!-- Scanner en tiempo real: el CameraBarcodeReaderView se inserta desde código
              hasta tener permiso de cámara (ver QRPage.CrearLector). -->
         <Grid Grid.Row="1" x:Name="CameraGrid">
 
             <!-- Guía visual de encuadre -->
-            <Border StrokeShape="RoundRectangle 10"
-                    Stroke="White"
+            <Border Stroke="White"
                     StrokeThickness="2"
                     BackgroundColor="Transparent"
                     WidthRequest="220"
@@ -34,29 +30,10 @@
                     InputTransparent="True" />
         </Grid>
 
-        <!-- Overlay de carga (span en todas las filas) -->
-        <Grid x:Name="LoadingOverlay"
-              Grid.RowSpan="3"
-              IsVisible="False"
-              BackgroundColor="{toolkit:AppThemeResource Shadow}"
-              InputTransparent="False">
-            <ActivityIndicator IsRunning="True"
-                               Color="{toolkit:AppThemeResource Primary}"
-                               WidthRequest="48"
-                               HeightRequest="48"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center" />
-        </Grid>
-
         <!-- Cancelar -->
         <Button Grid.Row="2"
                 Text="Cancelar"
-                HeightRequest="52"
-                CornerRadius="12"
-                FontAttributes="Bold"
-                FontSize="16"
-                BackgroundColor="{toolkit:AppThemeResource Primary}"
-                TextColor="{toolkit:AppThemeResource OnPrimary}"
+                Style="{StaticResource SecondaryButton}"
                 Clicked="BtnCancelar_Clicked" />
 
     </Grid>

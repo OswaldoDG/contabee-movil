@@ -64,6 +64,16 @@ namespace ContaBeeMovil
 #if ANDROID
                 handlers.AddHandler<Shell, CustomShellRenderer>();
                 handlers.AddHandler<Microsoft.Maui.Controls.DatePicker, ContaBeeDatePickerHandler>();
+
+                // Sin la línea nativa de abajo: en la app, el recuadro lo pone quien contiene el campo.
+                Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("BorderlessEntry", (handler, view) =>
+                {
+                    handler.PlatformView.Background = null;
+                });
+                Microsoft.Maui.Handlers.DatePickerHandler.Mapper.AppendToMapping("BorderlessDatePicker", (handler, view) =>
+                {
+                    handler.PlatformView.Background = null;
+                });
 #endif
 #if WINDOWS
                     Microsoft.Maui.Controls.Handlers.Items.CollectionViewHandler.Mapper.AppendToMapping("KeyboardAccessibleCollectionView", (handler, view) =>
@@ -81,8 +91,6 @@ namespace ContaBeeMovil
 
             builder.ConfigureFonts(fonts =>
             {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 fonts.AddFont("SegoeUI-Semibold.ttf", "SegoeSemibold");
                 fonts.AddFont("FluentSystemIcons-Regular.ttf", FluentUI.FontFamily);
                 fonts.AddFont("FluentSystemIcons-Filled.ttf", Fonts.FluentUIFilled.FontFamily);
@@ -207,9 +215,9 @@ namespace ContaBeeMovil
             builder.Services.AddTransient<AcercaDePage>();
             builder.Services.AddTransient<CambiarContrasenaPage>();
             builder.Services.AddTransient<PaginaCaptura>();
-            builder.Services.AddTransient<VisorImagenPage>();
             builder.Services.AddTransient<TiendaPage>();
             builder.Services.AddTransient<LogsPage>();
+            builder.Services.AddTransient<MuestraPage>();
             builder.Services.AddTransient<PaginaSinConexion>();
             // Cámara pages and view models
             builder.Services.AddTransient<QRPage>();

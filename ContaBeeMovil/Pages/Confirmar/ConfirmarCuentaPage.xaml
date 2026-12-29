@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:f="clr-namespace:Fonts"
              x:Class="ContaBeeMovil.Pages.Confirmar.ConfirmarCuentaPage"
              Title="Bienvenido a Contabee"
              Shell.NavBarIsVisible="True"
@@ -14,14 +15,12 @@
                    HorizontalOptions="Center"
                    VerticalOptions="Center"
                    HorizontalTextAlignment="Center"
-                   FontSize="20"
-                   FontAttributes="Bold"
-                   TextColor="{toolkit:AppThemeResource PrimaryText}" />
+                   Style="{StaticResource Title3}" />
         </Grid>
     </NavigationPage.TitleView>
 
     <ScrollView>
-        <VerticalStackLayout Padding="24,24,24,32"
+        <VerticalStackLayout Padding="16,16,16,24"
                              Spacing="0"
                              VerticalOptions="Center">
 
@@ -51,13 +50,11 @@
                             IsVisible="False"
                             WidthRequest="90"
                             HeightRequest="90"
-                            StrokeShape="RoundRectangle 10"
-                            Stroke="Transparent"
-                            BackgroundColor="{toolkit:AppThemeResource Error}"
+                            BackgroundColor="{toolkit:AppThemeResource ErrorRelleno}"
                             Padding="0"
                             HorizontalOptions="Center">
-                        <Label Text="✕"
-                               FontSize="44"
+                        <Label Text="{x:Static f:FluentUI.dismiss_48_regular}"
+                               Style="{StaticResource Icono48}"
                                TextColor="White"
                                HorizontalOptions="Center"
                                VerticalOptions="Center"/>
@@ -67,9 +64,7 @@
                 <!-- Título -->
                 <Label x:Name="TituloLabel"
                        Text="Verificando tu cuenta..."
-                       FontSize="22"
-                       FontAttributes="Bold"
-                       TextColor="{toolkit:AppThemeResource PrimaryText}"
+                       Style="{StaticResource Title2}"
                        HorizontalOptions="Center"
                        HorizontalTextAlignment="Center"
                        Margin="0,0,0,12"/>
@@ -77,7 +72,7 @@
                 <!-- Mensaje -->
                 <Label x:Name="MensajeLabel"
                        Text="Por favor espera un momento."
-                       FontSize="15"
+                       Style="{StaticResource Body2}"
                        TextColor="{toolkit:AppThemeResource SecondaryText}"
                        HorizontalOptions="Center"
                        HorizontalTextAlignment="Center"
@@ -87,14 +82,7 @@
             <Button x:Name="ContinuarBtn"
                     Text="Continuar"
                     IsVisible="False"
-                    BackgroundColor="{toolkit:AppThemeResource Primary}"
-                    TextColor="{toolkit:AppThemeResource PrimaryText}"
-                    FontSize="16"
-                    FontAttributes="Bold"
-                    CornerRadius="10"
-                    HeightRequest="44"
-                    HorizontalOptions="Center"
-                    WidthRequest="220"
+                    Style="{StaticResource PrimaryButton}"
                     Clicked="OnContinuarClicked"/>
 
         </VerticalStackLayout>

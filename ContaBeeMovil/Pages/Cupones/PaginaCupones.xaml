@@ -1,101 +1,88 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-    xmlns:views="clr-namespace:ContaBeeMovil.Views"
-    x:Class="ContaBee.Pages.Cupones.PaginaCupones"
-    x:Name="Pagina"
-    Title="Cupones"
-    BackgroundColor="{toolkit:AppThemeResource Background}">
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:converters="clr-namespace:ContaBeeMovil.Converters"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
+             xmlns:f="clr-namespace:Fonts"
+             x:Class="ContaBee.Pages.Cupones.PaginaCupones"
+             x:Name="Pagina"
+             Title="Cupones"
+             BackgroundColor="{toolkit:AppThemeResource Background}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"
+             Shell.ForegroundColor="{toolkit:AppThemeResource PrimaryText}"
+             Shell.TabBarIsVisible="False">
 
-    <Grid RowDefinitions="Auto,Auto,1,*,Auto" Padding="0">
+    <ContentPage.Resources>
+        <converters:StringNotEmptyToVisibilityConverter x:Key="StringNotEmpty" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*"
+          BackgroundColor="{toolkit:AppThemeResource Accent1}">
+
         <!-- Banner global: sin cuenta fiscal seleccionada (gestiona su propia visibilidad) -->
-        <views:BannerCuentaFiscalView Grid.Row="0" />
+        <views:BannerCuentaFiscalView />
 
-        <Grid x:Name="BusquedaSection"
-              Grid.Row="1"
-              BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
-              Padding="16,10,16,12">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                <Border StrokeThickness="1"
-                        Stroke="{toolkit:AppThemeResource Accent1}"
-                        StrokeShape="RoundRectangle 10"
-                        BackgroundColor="{toolkit:AppThemeResource Background}"
-                        VerticalOptions="Center"
-                        Padding="14,0">
-                    <Entry Placeholder="Código"
+        <!-- Mismo panel que los filtros de las listas -->
+        <Border Grid.Row="1" Style="{StaticResource FiltersStyle}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Border Style="{StaticResource Selector}" HeightRequest="44">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding Source={x:Reference EntryCodigo}, Path=IsFocused}"
+                                     Value="True">
+                            <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Entry x:Name="EntryCodigo"
+                           Style="{StaticResource EntradaFiltro}"
+                           Placeholder="Código"
                            Text="{Binding CodigoCupon}"
-                           ReturnType="Search"
-                           PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                           TextColor="{toolkit:AppThemeResource PrimaryText}"
-                           BackgroundColor="Transparent"
-                           VerticalOptions="Center" />
+                           ReturnType="Search" />
                 </Border>
-
                 <Button Grid.Column="1"
                         Text="Buscar"
                         Command="{Binding BuscarCuponCommand}"
-                        WidthRequest="120"
-                        HeightRequest="48"
-                        Padding="0"
-                        CornerRadius="12"
-                        BackgroundColor="{toolkit:AppThemeResource Primary}"
-                        TextColor="{toolkit:AppThemeResource OnPrimary}"
-                        FontAttributes="Bold"
-                        VerticalOptions="Center" />
+                        Style="{StaticResource PrimaryButton}"
+                        HeightRequest="44"
+                        Padding="24,0" />
             </Grid>
-        </Grid>
+        </Border>
 
-        <BoxView Grid.Row="2"
-                 HeightRequest="1"
-                 Color="{toolkit:AppThemeResource Accent1}" />
-
-        <CollectionView Grid.Row="3"
-                        Margin="10,10"
+        <CollectionView Grid.Row="2"
+                        Margin="0,4"
                         ItemsSource="{Binding Cupones}"
                         SelectionMode="None">
             <CollectionView.EmptyView>
-                <VerticalStackLayout Spacing="8" Padding="20">
-                    <Label Text="{Binding BindingContext.TextoVacio, Source={x:Reference Pagina}}"
-                           HorizontalTextAlignment="Center"
-                           HorizontalOptions="Center"
-                           FontSize="16"
-                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                </VerticalStackLayout>
+                <!-- Sin texto todavía no se sabe si hay cupones: no se muestra nada -->
+                <views:ListaVaciaView Icono="{x:Static f:FluentUIFilled.ticket_diagonal_48_filled}"
+                                      Texto="{Binding BindingContext.TextoVacio, Source={x:Reference Pagina}}"
+                                      Detalle="{Binding BindingContext.DetalleVacio, Source={x:Reference Pagina}}"
+                                      IsVisible="{Binding BindingContext.TextoVacio, Source={x:Reference Pagina}, Converter={StaticResource StringNotEmpty}}" />
             </CollectionView.EmptyView>
-
-            <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
-            </CollectionView.ItemsLayout>
 
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Border Style="{StaticResource ElevatedCard}" Padding="10">
-                        <Grid ColumnDefinitions="4,*,Auto" ColumnSpacing="10">
-                            <BoxView Grid.Column="0"
-                                     BackgroundColor="{toolkit:AppThemeResource Primary}"
-                                     WidthRequest="4" CornerRadius="2"
-                                     VerticalOptions="Fill" />
+                    <Border Style="{StaticResource ElevatedCard}" Margin="8,4">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <BoxView Style="{StaticResource Franja}" />
 
-                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
                                 <Label Text="{Binding Nombre}"
-                                       Style="{StaticResource Body1}"
-                                       FontAttributes="Bold"
-                                       TextColor="{toolkit:AppThemeResource Primary}"
+                                       Style="{StaticResource Body1Strong}"
                                        LineBreakMode="TailTruncation"
                                        MaxLines="1" />
                                 <Label IsVisible="{Binding Aplicado}"
                                        Text="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.TextoCuentaFiscalAplicacion}"
-                                       FontSize="13"
-                                       FontAttributes="Bold"
-                                       TextColor="{toolkit:AppThemeResource Primary}"
+                                       Style="{StaticResource Caption1Strong}"
+                                       TextColor="{toolkit:AppThemeResource StatLabel}"
                                        LineBreakMode="TailTruncation"
                                        MaxLines="1" />
-                                <Label FontSize="12"
+                                <Label Style="{StaticResource Caption1}"
+                                       TextColor="{toolkit:AppThemeResource SecondaryText}"
                                        LineBreakMode="WordWrap"
-                                       MaxLines="2"
-                                       TextColor="{toolkit:AppThemeResource SecondaryText}">
+                                       MaxLines="2">
                                     <Label.FormattedText>
                                         <FormattedString>
                                             <Span Text="{Binding Codigo}" />
@@ -109,20 +96,16 @@
                             <Button Grid.Column="2"
                                     Text="Aplicar"
                                     IsVisible="{Binding Aplicado, Converter={StaticResource InvertedBoolConverter}}"
-                                    BackgroundColor="{toolkit:AppThemeResource Primary}"
-                                    TextColor="{toolkit:AppThemeResource OnPrimary}"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AplicarCuponCommand}"
                                     CommandParameter="{Binding .}"
-                                    Padding="16,8"
-                                    CornerRadius="12"
-                                    FontAttributes="Bold"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Padding="16,0"
                                     VerticalOptions="Center" />
 
                             <Label Grid.Column="2"
                                    IsVisible="{Binding Aplicado}"
                                    Text="{Binding Fecha, StringFormat='{0:dd/MM/yy}'}"
-                                   FontSize="12"
-                                   FontAttributes="Bold"
+                                   Style="{StaticResource Caption1}"
                                    TextColor="{toolkit:AppThemeResource SecondaryText}"
                                    VerticalOptions="Center" />
                         </Grid>
@@ -131,17 +114,6 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <Grid x:Name="LoadingOverlay"
-              Grid.RowSpan="5"
-              IsVisible="{Binding EstaCargando}"
-              BackgroundColor="{toolkit:AppThemeResource Shadow}"
-              InputTransparent="False">
-            <ActivityIndicator IsRunning="{Binding EstaCargando}"
-                               Color="{toolkit:AppThemeResource Primary}"
-                               WidthRequest="48"
-                               HeightRequest="48"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center" />
-        </Grid>
+        <views:CargandoOverlay Grid.RowSpan="3" IsVisible="{Binding EstaCargando}" />
     </Grid>
 </ContentPage>

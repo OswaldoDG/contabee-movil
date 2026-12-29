@@ -1,4 +1,5 @@
 using CommunityToolkit.Maui.Views;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services;
 using ContaBeeMovil.Services.Device;
 
@@ -23,22 +24,16 @@ public partial class CrearComprobacionPopup : Popup
         InitializeComponent();
         _onResult = onResult;
 
-        var display = DeviceDisplay.MainDisplayInfo;
-        var density = display.Density <= 0 ? 1 : display.Density;
-        var screenWidth = display.Width / density;
-        var screenHeight = display.Height / density;
-
-        CardBorder.WidthRequest = Math.Min(screenWidth - 40, 420);
-        CardBorder.MaximumHeightRequest = Math.Max(320, Math.Min(screenHeight - 64, 680));
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
+        UIHelpers.LimitarAltoPopup(ContenedorPopup);
 
         var creditos = AppState.Instance.Licenciamiento?.CreditosColabDisponibles ?? 0;
-        BadgeColab.IsVisible      = creditos > 0;
+        BadgeColab.IsVisible       = creditos > 0;
         BadgeSinCreditos.IsVisible = creditos <= 0;
-        LblCreditosColab.Text     = creditos.ToString();
+        LblCreditosColab.Text      = $"{creditos} créditos";
 
         var hoy = DateTime.Today;
         LblCreacion.Text = DateTime.Now.ToString("d/M/yyyy");
-        PickerCierre.Format = "dd/MM/yyyy";
         PickerCierre.MinimumDate = hoy;
         PickerCierre.Date = hoy.AddDays(1);
 

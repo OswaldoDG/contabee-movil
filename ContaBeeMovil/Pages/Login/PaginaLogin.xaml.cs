@@ -15,6 +15,7 @@ public partial class PaginaLogin : ContentPage
     private readonly IServicioToast _servicioToast;
     private int _tapCount = 0;
     private bool _entradaMostrada;
+    private VigilanteTeclado? _teclado;
 
     public static bool LimpiarAlNavegar { get; set; }
 
@@ -35,8 +36,7 @@ public partial class PaginaLogin : ContentPage
         FormContainer.TranslationX = 0;
         LogoImage.Opacity = 1;
         LogoImage.Scale = 1;
-        HeaderContainer.IsVisible = true;
-        Adornos.IsVisible = true;
+        AcomodarParaTeclado(abierto: false);
         var logoEnSuLugar = AnimacionEntrada.TerminarAsync(LogoImage);
         if (!_entradaMostrada)
         {
@@ -44,10 +44,7 @@ public partial class PaginaLogin : ContentPage
             _ = MostrarNombreYPanalAsync(logoEnSuLugar);
         }
 
-        EntryEmail.Focused += OnEntryFocused;
-        EntryPassword.Focused += OnEntryFocused;
-        EntryEmail.Unfocused += OnEntryUnfocused;
-        EntryPassword.Unfocused += OnEntryUnfocused;
+        _teclado ??= new VigilanteTeclado(AcomodarParaTeclado, EntryEmail, EntryPassword);
 
         if (LimpiarAlNavegar)
         {
@@ -63,25 +60,15 @@ public partial class PaginaLogin : ContentPage
     {
         base.OnDisappearing();
 
-        EntryEmail.Focused -= OnEntryFocused;
-        EntryPassword.Focused -= OnEntryFocused;
-        EntryEmail.Unfocused -= OnEntryUnfocused;
-        EntryPassword.Unfocused -= OnEntryUnfocused;
+        _teclado?.Detener();
+        _teclado = null;
     }
 
-    private void OnEntryFocused(object? sender, FocusEventArgs e)
+    private void AcomodarParaTeclado(bool abierto)
     {
-        HeaderContainer.IsVisible = false;
-        Adornos.IsVisible = false;
-    }
-
-    private void OnEntryUnfocused(object? sender, FocusEventArgs e)
-    {
-        if (!EntryEmail.IsFocused && !EntryPassword.IsFocused)
-        {
-            HeaderContainer.IsVisible = true;
-            Adornos.IsVisible = true;
-        }
+        LogoImage.IsVisible = !abierto;
+        // Centrado, en pantallas bajas el formulario se encimaría con "Bienvenido de nuevo".
+        FormContainer.VerticalOptions = abierto ? LayoutOptions.Start : LayoutOptions.Center;
     }
 
     /// <summary>Cuando el logo cae en su lugar, sube el nombre y el panal crece hexágono por hexágono.</summary>
@@ -89,7 +76,7 @@ public partial class PaginaLogin : ContentPage
     {
         // Retrasos desiguales a propósito: iguales se ven mecánicos.
         int[] retrasos = [0, 90, 150, 60, 140, 190];
-        var hexagonos = PanalSuperior.Children.Concat(PanalInferior.Children).Cast<VisualElement>()
+        var hexagonos = PanalDerecho.Children.Concat(PanalIzquierdo.Children).Cast<VisualElement>()
             .Select((vista, i) => (vista, opacidad: vista.Opacity, retraso: retrasos[i])).ToList();
 
         try

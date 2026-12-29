@@ -1,3 +1,4 @@
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services.Device;
 
 namespace ContaBeeMovil.Views;
@@ -7,6 +8,7 @@ public partial class ResumenLicenciaPopup : CommunityToolkit.Maui.Views.Popup
     public ResumenLicenciaPopup()
     {
         InitializeComponent();
+        UIHelpers.AjustarAnchoPopup(ContenedorPopup);
         CargarDatos();
     }
 
@@ -17,9 +19,9 @@ public partial class ResumenLicenciaPopup : CommunityToolkit.Maui.Views.Popup
 
         LblRfc.Text = cuenta?.Rfc ?? "—";
 
-        LblCreditosCaptura.Text = (lic?.CreditosDisponibles      ?? 0).ToString();
-        LblCreditosColab.Text   = (lic?.CreditosColabDisponibles ?? 0).ToString();
-        LblCreditosAuto.Text    = (lic?.CreditosAutoDisponibles  ?? 0).ToString();
+        SaldoCaptura.Cantidad = lic?.CreditosDisponibles      ?? 0;
+        SaldoColab.Cantidad   = lic?.CreditosColabDisponibles ?? 0;
+        SaldoAuto.Cantidad    = lic?.CreditosAutoDisponibles  ?? 0;
     }
 
     private async void OnCerrar(object sender, EventArgs e) => await CloseAsync(CancellationToken.None);

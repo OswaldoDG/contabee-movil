@@ -12,10 +12,23 @@ Usa **FluentUI**; recurre a otra fuente solo si el glifo no existe. Material Sym
 
 ```xml
 <!-- xmlns:f="clr-namespace:Fonts" -->
-<Label Text="{x:Static f:FluentUI.arrow_clockwise_20_regular}" FontFamily="FluentUI" FontSize="20" />
+<Label Text="{x:Static f:FluentUI.arrow_clockwise_20_regular}" Style="{StaticResource Icono20}" />
 ```
 
-Los rellenos están en `FluentUIFilled`, con `FontFamily="FluentUIFilled"`.
+Los rellenos están en `FluentUIFilled`, con `FontFamily="FluentUIFilled"` además del estilo. Tamaños: `Icono16`, `20`, `24`, `32` y `48`. Sobre amarillo, `TextColor` es `OnPrimary`.
+
+## Medidas y componentes
+
+- Una pantalla no escribe `FontSize`, `CornerRadius`, `StrokeShape` ni colores: usa los estilos de `AppStyles.xaml`. `DisenoEmparejadoTests` lo revisa.
+- Letra: `Caption2` 11, `Caption1` 13, `Body2` 15, `Body1` 17, `Title3` 20, `Title2` 24 y `Title1` 28. Negritas con `Strong` de `Caption2` a `Body1`.
+- Botones: `PrimaryButton`, `SecondaryButton`, `DangerButton` y `BotonCargando`. Tarjetas: `ElevatedCard`. Ventanas: `TarjetaPopup`. Etiquetas: `Etiqueta*`; en una tarjeta de lista, los datos van en `EtiquetaBorde` y la columna derecha en `ColumnaTarjeta`. Botón redondo: `CircleIconButton`, y `CircleIconButtonPrimary` para la acción principal. Barra fija de abajo: `BarraInferior`. Fila de menú: `FilaOpcion` (la flecha sale sola si tiene `Tapped`; un interruptor o estado va en `Extra`). Saldo de créditos: `SaldoCreditoView`. Persona del equipo: `EquipoCardView`. Instrucciones numeradas: `PasoView`. Letras del código de vinculación: `CajaCodigo`. Lista vacía: `ListaVaciaView` (`Icono` es el del menú de esa sección, o la lupa en una búsqueda; `Texto` es el título, de dos o tres palabras; la explicación va en `Detalle`). Opción que se enciende al tocarla: `ChipOpcion` con `ChipTexto`. Botón flotante: `FabBorder` con `FabIcon`, y su versión `Neutro` para acciones secundarias. Ojo de contraseña: `OjoContrasena` en el `TrailingView`, no `EnablePasswordVisibilityToggle` (ese toma el color del borde). Requisitos de contraseña: `RequisitosContrasenaView`; la regla está en `Helpers/RequisitosContrasena.cs`. Casillas: `Casilla`, no `CheckBox` (su palomita es un hueco que deja ver el fondo y se pierde en claro). Interruptores: `Switch` sin colores propios, salvo la bolita del de modo claro/oscuro, siempre amarilla.
+- Espacios: 4, 8, 12, 16 y 24. Margen de página 16; en las listas con filtros, 8 (filtros, tarjetas y botón flotante): con 16 los datos de la tarjeta se parten en dos renglones.
+- Campos: `SfTextInputLayout` con un `Entry` dentro y sin medidas propias. Miden 48 de alto (`AltoCampo`), igual que `SelectorFlotante` y los botones: con 56 se veían enormes en celulares de baja resolución; en los filtros de las listas y en la captura, 44. En los filtros, el texto va en un `Border` con `Selector` y un `Entry` con `EntradaFiltro`, para verse igual que las listas desplegables. `ErrorText` solo se dibuja con `ReserveSpaceForAssistiveLabels`; el estilo común lo activa cuando `HasError` es verdadero.
+- Para reaccionar al teclado usa `VigilanteTeclado`, no el foco: en Android, al cerrarlo con "atrás", el campo sigue enfocado.
+- Contador de caracteres: estilo `ContadorCampo` en el `TrailingView`, con los estados `Empty`, `Valid` e `Invalid`. El `TrailingView` necesita `WidthRequest`: sin él, el campo le reserva 24.
+- Control de dos o más opciones: estilo `Segmento` en el contenedor (`Alternate`) y en cada opción (`Primary` la elegida).
+- El amarillo y `Warning` no van como texto en modo claro; los enlaces usan `LinkLabel`. Excepción pedida por Beto: "Recupérala" en el login.
+- Al cambiar un estilo, revísalo en la página de muestra: Acerca de → Muestra de diseño, con el modo desarrollador activo.
 
 ## Colores y estilos
 
@@ -39,12 +52,14 @@ Los rellenos están en `FluentUIFilled`, con `FontFamily="FluentUIFilled"`.
 ## Popups
 
 - Viven en `Views/` y usan CommunityToolkit.Maui. `ShowPopupAsync` está en `CommunityToolkit.Maui.Extensions`.
+- El contenido va en un `Border` con `TarjetaPopup`; `UIHelpers.AjustarAnchoPopup` le da el ancho común. Si lleva campos y puede no caber con el teclado abierto, mete el contenido en un `ScrollView` con el estilo `ScrollPopup` (sin él, en Android queda un hueco al final) y llama también a `UIHelpers.LimitarAltoPopup`.
 - `AlertaPopup` es genérico; no le agregues diseño de una pantalla concreta.
 
 ## Pestañas
 
 `MainTabbedPage` cambia su `Content` a mano; no es un `TabbedPage` nativo, y es intencional.
 
+- Las columnas de `SimpleTabBar` no miden lo mismo: "Comprobaciones" no cabe en una quinta parte del ancho. Si cambias un nombre, revisa `Anchos` en su código y `ColumnDefinitions` en el XAML.
 - **`OnAppearing` no corre en las páginas de las pestañas.** Usa `OnTabActivated()`.
 - La visibilidad la decide `TabVisible(i)`: el modo simple ("Vista básica") oculta Devoluciones y Comprobaciones, y Equipo tiene sus propias reglas.
 - En páginas que se crean cada vez que se abren, suscríbete a `AppState.PropertyChanged` en `OnAppearing` y quítalo en `OnDisappearing`; en el constructor, la página nunca se libera.

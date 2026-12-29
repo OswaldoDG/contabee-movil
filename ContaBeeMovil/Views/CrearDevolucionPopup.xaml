@@ -2,84 +2,36 @@
 <toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
                x:Class="ContaBeeMovil.Views.CrearDevolucionPopup"
                BackgroundColor="Transparent"
                CanBeDismissedByTappingOutsideOfPopup="False">
 
-    <Border x:Name="CardBorder"
-            BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}"
-            VerticalOptions="Center"
-            HorizontalOptions="Center"
-            StrokeShape="RoundRectangle 10"
-            Stroke="{toolkit:AppThemeResource Accent1}"
-            StrokeThickness="1"
-            Padding="20">
-        <Border.Shadow>
-            <Shadow Brush="{toolkit:AppThemeResource Shadow}"
-                    Offset="0,4"
-                    Radius="16"
-                    Opacity="0.4" />
-        </Border.Shadow>
+    <Border x:Name="ContenedorPopup" Style="{StaticResource TarjetaPopup}">
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Crear reembolso"
+                   Style="{StaticResource Title3}"
+                   HorizontalOptions="Center" />
+            <Border x:Name="BadgeColab"
+                    Style="{StaticResource EtiquetaColab}"
+                    HorizontalOptions="Center">
+                <Label x:Name="LblCreditosColab" Style="{StaticResource EtiquetaTextoBlanco}" />
+            </Border>
+            <Border x:Name="BadgeSinCreditos"
+                    Style="{StaticResource EtiquetaError}"
+                    HorizontalOptions="Center">
+                <Label Text="Sin créditos" Style="{StaticResource EtiquetaTextoBlanco}" />
+            </Border>
+            <BoxView Style="{StaticResource Divider}" />
 
-        <VerticalStackLayout Spacing="12"
-                             MinimumWidthRequest="280">
-            <!-- Título + badge de créditos de colaboración -->
-            <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
-                <Label Grid.Column="0"
-                       Text="Crear Reembolso"
-                       FontAttributes="Bold"
-                       FontSize="20"
-                       HorizontalOptions="Center"
-                       TextColor="{toolkit:AppThemeResource PrimaryText}" />
-                <Border x:Name="BadgeColab"
-                        Grid.Column="1"
-                        StrokeShape="RoundRectangle 10"
-                        Stroke="Transparent"
-                        StrokeThickness="0"
-                        BackgroundColor="{toolkit:AppThemeResource Colab}"
-                        Padding="10,5"
-                        VerticalOptions="Center">
-                    <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
-                        <Label x:Name="LblCreditosColab"
-                               FontSize="13"
-                               FontAttributes="Bold"
-                               TextColor="White"
-                               VerticalOptions="Center" />
-                        <Label Text="créditos"
-                               FontSize="11"
-                               TextColor="White"
-                               VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-                </Border>
-                <Border x:Name="BadgeSinCreditos"
-                        Grid.Column="1"
-                        IsVisible="False"
-                        StrokeShape="RoundRectangle 10"
-                        Stroke="Transparent"
-                        StrokeThickness="0"
-                        BackgroundColor="{toolkit:AppThemeResource Error}"
-                        Padding="10,5"
-                        VerticalOptions="Center">
-                    <Label Text="Sin créditos"
-                           FontSize="11"
-                           FontAttributes="Bold"
-                           TextColor="White"
-                           VerticalOptions="Center" />
-                </Border>
-            </Grid>
+            <sf:SfTextInputLayout Hint="Descripción" IsHintAlwaysFloated="True">
+                <Editor x:Name="EntryDescripcion" HeightRequest="88" />
+            </sf:SfTextInputLayout>
 
-            <Editor x:Name="EntryDescripcion"
-                    Placeholder="Descripción"
-                    AutoSize="TextChanges"
-                    HeightRequest="90"
-                    TextColor="{toolkit:AppThemeResource PrimaryText}"
-                    PlaceholderColor="{toolkit:AppThemeResource SecondaryText}" />
-
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,8,0,0">
                 <Button Text="Cancelar"
                         Style="{StaticResource SecondaryButton}"
                         Clicked="OnCancelar" />
-
                 <Button Grid.Column="1"
                         Text="Crear"
                         Style="{StaticResource PrimaryButton}"

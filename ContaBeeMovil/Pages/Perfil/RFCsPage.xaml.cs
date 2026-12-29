@@ -48,7 +48,7 @@ public partial class RFCsPage : ContentPage
     {
         var info      = DeviceDisplay.MainDisplayInfo;
         double density  = info.Density > 0 ? info.Density : 1;
-        double cardWidth  = (info.Width / density) - 20; // CollectionView Margin="10,10" → 10×2 horizontal
+        double cardWidth  = (info.Width / density) - 32; // margen de 16 a cada lado de la lista
         double swipeWidth = cardWidth * 0.75;
 
         var cuentas = AppState.Instance.CuentasFiscales ?? new List<AsociacionCuentaFiscalCompleta>();

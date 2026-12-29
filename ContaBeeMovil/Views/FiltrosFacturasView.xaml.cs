@@ -49,13 +49,13 @@ public partial class FiltrosFacturasView : ContentView
     };
 
     private static readonly List<string> _tipos =
-        ["Todos", "Captura individual", "Comprobaçión", "Devolucion"];
+        ["Todos", "Captura individual", "Comprobación", "Devolución"];
 
     private static readonly Dictionary<string, string> _tipoEnum = new()
     {
         ["Captura individual"] = nameof(TipoProcesoCaptura.FacturaIndividual),
-        ["Comprobaçión"]       = nameof(TipoProcesoCaptura.Comprobacion),
-        ["Devolucion"]         = nameof(TipoProcesoCaptura.Devolucion),
+        ["Comprobación"]       = nameof(TipoProcesoCaptura.Comprobacion),
+        ["Devolución"]         = nameof(TipoProcesoCaptura.Devolucion),
     };
 
     private static readonly List<string> _camposOrden =
@@ -225,6 +225,7 @@ public partial class FiltrosFacturasView : ContentView
             }
 
             ActualizarPeriodoTexto();
+            ActualizarIndicadorFiltros();
         }
         finally
         {
@@ -304,8 +305,6 @@ public partial class FiltrosFacturasView : ContentView
         SelectorTipo.IndiceSeleccionado    = 0;
         EntryRfc.Text                      = string.Empty;
 
-        ActualizarPeriodoTexto();
-        ActualizarIndicadorFiltros();
         var busqueda = new Busqueda
         {
             Filtros = filtros,
@@ -325,6 +324,7 @@ public partial class FiltrosFacturasView : ContentView
     private void EjecutarBusqueda(Busqueda busqueda)
     {
         ActualizarPeriodoTexto();
+        ActualizarIndicadorFiltros();
         GuardarEstado();
         if (BuscarCommand?.CanExecute(busqueda) == true)
             BuscarCommand.Execute(busqueda);
@@ -365,8 +365,6 @@ public partial class FiltrosFacturasView : ContentView
         SelectorTipo.IndiceSeleccionado    = 0;
         EntryRfc.Text                      = string.Empty;
 
-        ActualizarIndicadorFiltros();
-        ActualizarPeriodoTexto();
         EjecutarBusqueda(BusquedaActual);
     }
 
@@ -381,7 +379,10 @@ public partial class FiltrosFacturasView : ContentView
 
     private void ActualizarIndicadorFiltros()
     {
-        UIHelpers.AsignarColor(IconFiltro, Label.TextColorProperty, TieneFiltrosExtra() ? "Primary" : "PrimaryText");
+        // El amarillo va de fondo y no en el ícono: sobre blanco no se distingue.
+        var activo = TieneFiltrosExtra();
+        BtnFiltroActivo.BackgroundColor = activo ? UIHelpers.GetColor("Primary") : Colors.Transparent;
+        UIHelpers.AsignarColor(IconFiltro, Label.TextColorProperty, activo ? "OnPrimary" : "SecondaryText");
     }
 
     private void OnToggleOrden(object sender, TappedEventArgs e)

@@ -78,8 +78,8 @@
               VerticalOptions="End">
 
             <!-- ── La PILL del título ───────────────────────────────────────
-                 Cápsula: radio 17 ≈ la mitad de su alto de una línea (13 de texto +
-                 8+8 de padding), que es lo que le da los extremos redondos. Si el
+                 Cápsula: el radio 17 del estilo es la mitad de su alto de una línea,
+                 que es lo que le da los extremos redondos. Si el
                  título se va a dos líneas deja de ser cápsula y se ve como un
                  rectángulo muy redondeado — sigue leyéndose bien, pero es la razón
                  para que el texto sea corto.
@@ -95,7 +95,6 @@
                  porque PrimaryText es casi blanco en tema oscuro y sobre el amarillo
                  desaparecería; OnPrimary es #1e1e1e en los dos temas, que es justo
                  para lo que existe.
-                 Sin trazo y con sombra, igual que el globo.
                  AnchorX=0 / AnchorY=1: brota desde su esquina inferior izquierda,
                  hacia donde está la mascota. -->
             <Border x:Name="Globo1"
@@ -104,60 +103,36 @@
                     AnchorX="0"
                     AnchorY="1"
                     HorizontalOptions="Start"
-                    BackgroundColor="{toolkit:AppThemeResource Primary}"
-                    Stroke="Transparent"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 17"
-                    Padding="14,8">
-                <Border.Shadow>
-                    <Shadow Brush="Black" Offset="0,3" Radius="8" Opacity="0.28" />
-                </Border.Shadow>
+                    Style="{StaticResource GloboTitulo}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnTapped" />
                 </Border.GestureRecognizers>
                 <Label x:Name="LblTitulo"
                        Text="Fuera de horario"
-                       FontSize="13"
-                       FontAttributes="Bold"
+                       Style="{StaticResource Caption1Strong}"
                        LineBreakMode="WordWrap"
                        InputTransparent="True"
                        TextColor="{toolkit:AppThemeResource OnPrimary}" />
             </Border>
 
             <!-- ── Globo 2: el mensaje, lo único que ella "dice" ────────────
-                 Tope: el 60 % del ancho, que es la columna en la que vive.
-                 Va SIN trazo y CON sombra: con borde propio habría que tapar su
-                 línea justo en la base del pico y esa costura siempre se acaba
-                 viendo.
-                 Radius 8 en la sombra y no más: la tira lleva 8 px de margen izquierdo,
-                 y una sombra más ancha que ese margen la recorta Android contra el
-                 borde de la pantalla. -->
+                 Tope: el 60 % del ancho, que es la columna en la que vive. -->
             <Grid Grid.Row="1" Grid.Column="0" RowDefinitions="Auto,Auto">
                 <Border x:Name="Globo2"
                         Grid.Row="0"
                         AnchorX="0"
                         AnchorY="1"
-                        BackgroundColor="{toolkit:AppThemeResource CardBackground}"
-                        Stroke="Transparent"
-                        StrokeThickness="0"
-                        StrokeShape="RoundRectangle 14"
-                        Padding="10,8">
-                    <Border.Shadow>
-                        <Shadow Brush="Black" Offset="0,3" Radius="8" Opacity="0.28" />
-                    </Border.Shadow>
+                        Style="{StaticResource GloboMensaje}">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnTapped" />
                     </Border.GestureRecognizers>
                     <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
 
-                        <!-- 14 y no los 12 de origen: el mensaje es lo que la
-                             mascota dice y es lo único que hay que leer, así que
-                             pesa más que la pill (13), aunque de costumbre el título
-                             sea el grande. El precio es un renglón o dos de más
-                             dentro del 60 %; el sitio está. -->
+                        <!-- Caption1 y no Body2: el mensaje ocupa cuatro renglones y
+                             con letra más grande el globo se sale de la zona de fotos. -->
                         <Label x:Name="LblMensaje"
                                Grid.Row="0"
-                               FontSize="14"
+                               Style="{StaticResource Caption1}"
                                LineBreakMode="WordWrap"
                                InputTransparent="True"
                                TextColor="{toolkit:AppThemeResource PrimaryText}" />
@@ -171,24 +146,17 @@
                              Va DENTRO del globo y alineado a la derecha: es la
                              respuesta a lo que ella dice, y es donde cae el pulgar.
                              Contorno y no relleno: la pill de arriba ya es amarilla
-                             y dos manchas Primary en la misma tira se pelean. Si se
-                             quiere más presencia, es cambiar BackgroundColor a
-                             Primary y el texto a OnPrimary.
-                             Radio 14 ≈ la mitad de su alto (12 de texto + 5+5 de
-                             padding), para que sea cápsula como la pill. -->
+                             y dos manchas Primary en la misma tira se pelean. -->
                         <Border Grid.Row="1"
                                 HorizontalOptions="End"
-                                BackgroundColor="Transparent"
+                                Style="{StaticResource EtiquetaBorde}"
                                 Stroke="{toolkit:AppThemeResource PrimaryText}"
-                                StrokeThickness="1.5"
-                                StrokeShape="RoundRectangle 14"
-                                Padding="14,5">
+                                Padding="12,4">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnCerrarTapped" />
                             </Border.GestureRecognizers>
                             <Label Text="Entendido"
-                                   FontSize="12"
-                                   FontAttributes="Bold"
+                                   Style="{StaticResource Caption1Strong}"
                                    HorizontalOptions="Center"
                                    VerticalOptions="Center"
                                    InputTransparent="True"
@@ -239,7 +207,7 @@
                recortar sin que se note. Si cambia el 280, este número es ≈ -0.2575 ×
                ancho. Si la mascota apareciera cortada por la izquierda, el arreglo es un
                PNG recortado sin tanto aire, no subir más este número.
-             · contabeepet2.png y no contabeepet.png: es la MISMA mascota volteada en
+             · contabeepet2.png es la mascota volteada en
                espejo, para que mire hacia los globos. Ojo: el "TICKET" que sostiene
                queda escrito al revés — es el precio de voltear el PNG entero.
 

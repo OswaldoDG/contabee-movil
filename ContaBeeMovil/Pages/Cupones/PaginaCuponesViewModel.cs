@@ -53,6 +53,13 @@ public class PaginaCuponesViewModel : INotifyPropertyChanged
         private set { _textoVacio = value; OnPropertyChanged(); }
     }
 
+    private string _detalleVacio = string.Empty;
+    public string DetalleVacio
+    {
+        get => _detalleVacio;
+        private set { _detalleVacio = value; OnPropertyChanged(); }
+    }
+
     // Una respuesta de otra cuenta, o anterior a aplicar un cupón, no se guarda ni se pinta.
     private int _versionCarga;
 
@@ -156,13 +163,15 @@ public class PaginaCuponesViewModel : INotifyPropertyChanged
 
     private void PintarError()
     {
-        TextoVacio = "No se pudieron cargar tus cupones. Intenta más tarde.";
+        TextoVacio = "No se pudieron cargar";
+        DetalleVacio = "Intenta más tarde";
         Cupones.Clear();
     }
 
     private void Pintar(List<CuponUsuario> cupones)
     {
-        TextoVacio = "No hay cupones disponibles";
+        TextoVacio = "Sin cupones";
+        DetalleVacio = "Si tienes un código, búscalo arriba";
         Cupones.Clear();
         foreach (var item in cupones)
             Cupones.Add(item);

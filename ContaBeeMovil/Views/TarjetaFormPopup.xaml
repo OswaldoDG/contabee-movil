@@ -2,109 +2,44 @@
 <toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
                x:Class="ContaBeeMovil.Views.TarjetaFormPopup"
                BackgroundColor="Transparent"
                CanBeDismissedByTappingOutsideOfPopup="False">
 
-    <Border x:Name="CardBorder"
-            BackgroundColor="{toolkit:AppThemeResource SecondaryBackground}"
-            VerticalOptions="Center"
-            HorizontalOptions="Center"
-            StrokeShape="RoundRectangle 10"
-            Stroke="{toolkit:AppThemeResource Accent1}"
-            StrokeThickness="1"
-            Padding="20">
-        <Border.Shadow>
-            <Shadow Brush="{toolkit:AppThemeResource Shadow}"
-                    Offset="0,4"
-                    Radius="16"
-                    Opacity="0.4" />
-        </Border.Shadow>
-
+    <Border x:Name="ContenedorPopup" Style="{StaticResource TarjetaPopup}">
         <VerticalStackLayout Spacing="12">
 
             <Label x:Name="LblTitulo"
-                   Text="Crear Tarjeta"
-                   FontAttributes="Bold"
-                   FontSize="20"
-                   HorizontalOptions="Center"
-                   TextColor="{toolkit:AppThemeResource PrimaryText}" />
-                   <BoxView Style="{StaticResource Divider}" />
-
-            <Entry x:Name="EntryAlias"
-                   Placeholder="Alias"
-                   HeightRequest="44"
-                   TextColor="{toolkit:AppThemeResource PrimaryText}"
-                   PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                   TextChanged="OnAliasChanged" />
-
-            <Entry x:Name="EntryDigitos"
-                   Placeholder="Últimos 4 Dígitos"
-                   Keyboard="Numeric"
-                   MaxLength="4"
-                   HeightRequest="44"
-                   TextColor="{toolkit:AppThemeResource PrimaryText}"
-                   PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                   TextChanged="OnDigitosChanged" />
-
-            <Label x:Name="LblContador"
-                   Text="0/4"
-                   HorizontalOptions="End"
-                   TextColor="{toolkit:AppThemeResource SecondaryText}">
-                <VisualStateManager.VisualStateGroups>
-                    <VisualStateGroup x:Name="DigitosValidation">
-                        <VisualState x:Name="Empty">
-                            <VisualState.Setters>
-                                <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
-                            </VisualState.Setters>
-                        </VisualState>
-                        <VisualState x:Name="Valid">
-                            <VisualState.Setters>
-                                <Setter Property="TextColor" Value="{toolkit:AppThemeResource Success}" />
-                            </VisualState.Setters>
-                        </VisualState>
-                        <VisualState x:Name="Invalid">
-                            <VisualState.Setters>
-                                <Setter Property="TextColor" Value="{toolkit:AppThemeResource Error}" />
-                            </VisualState.Setters>
-                        </VisualState>
-                    </VisualStateGroup>
-                </VisualStateManager.VisualStateGroups>
-            </Label>
-
-            <Label x:Name="LblError"
-                   Text=""
-                   TextColor="{toolkit:AppThemeResource Error}"
-                   FontSize="12"
-                   IsVisible="False"
+                   Text="Crear tarjeta"
+                   Style="{StaticResource Title3}"
                    HorizontalOptions="Center" />
+            <BoxView Style="{StaticResource Divider}" />
 
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <sf:SfTextInputLayout Hint="Alias">
+                <Entry x:Name="EntryAlias" ReturnType="Next" TextChanged="OnAliasChanged" />
+            </sf:SfTextInputLayout>
+
+            <sf:SfTextInputLayout Hint="Últimos 4 dígitos">
+                <sf:SfTextInputLayout.TrailingView>
+                    <Label x:Name="LblContador" Text="0/4" Style="{StaticResource ContadorCampo}" />
+                </sf:SfTextInputLayout.TrailingView>
+                <Entry x:Name="EntryDigitos"
+                       Keyboard="Numeric"
+                       MaxLength="4"
+                       TextChanged="OnDigitosChanged" />
+            </sf:SfTextInputLayout>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,8,0,0">
                 <Button Text="Cancelar"
-                        BackgroundColor="Transparent"
-                        BorderColor="{toolkit:AppThemeResource Accent1}"
-                        BorderWidth="1"
-                        TextColor="{toolkit:AppThemeResource PrimaryText}"
-                        CornerRadius="10"
-                        HeightRequest="44"
+                        Style="{StaticResource SecondaryButton}"
                         Clicked="OnCancelar" />
                 <Button x:Name="BtnAccion"
                         Grid.Column="1"
                         Text="Agregar"
-                        BackgroundColor="{toolkit:AppThemeResource Disabled}"
-                        TextColor="{toolkit:AppThemeResource SecondaryText}"
-                        CornerRadius="10"
-                        HeightRequest="44"
+                        Style="{StaticResource PrimaryButton}"
                         IsEnabled="False"
-                        Clicked="OnAceptar">
-                    <Button.Triggers>
-                        <Trigger TargetType="Button" Property="IsEnabled" Value="False">
-                            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Disabled}" />
-                            <Setter Property="TextColor"       Value="{toolkit:AppThemeResource SecondaryText}" />
-                            <Setter Property="Opacity"         Value="1" />
-                        </Trigger>
-                    </Button.Triggers>
-                </Button>
+                        Clicked="OnAceptar" />
             </Grid>
 
         </VerticalStackLayout>

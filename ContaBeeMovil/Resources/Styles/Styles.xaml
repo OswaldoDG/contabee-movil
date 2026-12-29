@@ -14,12 +14,6 @@
         <Setter Property="SelectedIndicatorColor" Value="{toolkit:AppThemeResource  Accent1}"/>
     </Style>
 
-    <Style TargetType="Border">
-        <Setter Property="Stroke" Value="{toolkit:AppThemeResource  Accent1}" />
-        <Setter Property="StrokeShape" Value="Rectangle"/>
-        <Setter Property="StrokeThickness" Value="1"/>
-    </Style>
-
     <Style TargetType="BoxView">
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource  Accent1}" />
     </Style>
@@ -29,7 +23,7 @@
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource  Primary}" />
         <Setter Property="FontFamily" Value="{OnPlatform WinUI=SegoeSemibold, iOS=.SFUI-SemiBold, MacCatalyst=.SFUI-SemiBold, Default=''}"/>
         <Setter Property="FontAttributes" Value="{OnPlatform Default=None, Android=Bold}"/>
-        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontSize" Value="17"/>
         <Setter Property="BorderWidth" Value="0"/>
         <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Padding" Value="10,5"/>
@@ -42,7 +36,7 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource  Accent1}" />
+                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
                             <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Disabled}" />
                         </VisualState.Setters>
                     </VisualState>
@@ -52,29 +46,10 @@
         </Setter>
     </Style>
 
-    <Style TargetType="CheckBox">
-        <Setter Property="Color" Value="{toolkit:AppThemeResource Primary}" />
-        <Setter Property="MinimumHeightRequest" Value="44"/>
-        <Setter Property="MinimumWidthRequest" Value="44"/>
-        <Setter Property="VisualStateManager.VisualStateGroups">
-            <VisualStateGroupList>
-                <VisualStateGroup x:Name="CommonStates">
-                    <VisualState x:Name="Normal" />
-                    <VisualState x:Name="Disabled">
-                        <VisualState.Setters>
-                            <Setter Property="Color" Value="{toolkit:AppThemeResource  Accent1}" />
-                        </VisualState.Setters>
-                    </VisualState>
-                </VisualStateGroup>
-            </VisualStateGroupList>
-        </Setter>
-    </Style>
-
     <Style TargetType="DatePicker">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource  PrimaryText}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
-        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontSize" Value="15"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
         <Setter Property="VisualStateManager.VisualStateGroups">
@@ -91,11 +66,17 @@
         </Setter>
     </Style>
 
+    <Style TargetType="Editor">
+        <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="PlaceholderColor" Value="{toolkit:AppThemeResource SecondaryText}" />
+    </Style>
+
     <Style TargetType="Entry">
         <Setter Property="TextColor" Value="{ toolkit:AppThemeResource PrimaryText}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
-        <Setter Property="FontSize" Value="{OnIdiom 16, Desktop=20}" />
+        <Setter Property="FontSize" Value="17" />
         <Setter Property="PlaceholderColor" Value="{toolkit:AppThemeResource  SecondaryText}" />
         <Setter Property="MinimumHeightRequest" Value="40"/>
         <Setter Property="MinimumWidthRequest" Value="48"/>
@@ -136,39 +117,11 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Label">
-        <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}" />
-        <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="VisualStateManager.VisualStateGroups">
-            <VisualStateGroupList>
-                <VisualStateGroup x:Name="CommonStates">
-                    <VisualState x:Name="Normal" />
-                    <VisualState x:Name="Disabled">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource  Disabled}" />
-                        </VisualState.Setters>
-                    </VisualState>
-                </VisualStateGroup>
-            </VisualStateGroupList>
-        </Setter>
-    </Style>
-
-    <Style TargetType="Label" x:Key="Headline">
-        <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}" />
-        <Setter Property="FontSize" Value="32" />
-        <Setter Property="HorizontalOptions" Value="Center" />
-        <Setter Property="HorizontalTextAlignment" Value="Center" />
-    </Style>
-
-
     <Style TargetType="Picker">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}" />
         <Setter Property="TitleColor" Value="{toolkit:AppThemeResource PrimaryText}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
-        <Setter Property="FontSize" Value="{OnIdiom 18, Desktop=24}" />
+        <Setter Property="FontSize" Value="17" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
         <Setter Property="VisualStateManager.VisualStateGroups">
@@ -177,8 +130,8 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource  Accent1}" />
-                            <Setter Property="TitleColor" Value="{toolkit:AppThemeResource  Accent1}" />
+                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
+                            <Setter Property="TitleColor" Value="{toolkit:AppThemeResource SecondaryText}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -205,7 +158,6 @@
     <Style TargetType="RadioButton">
         <Setter Property="BackgroundColor" Value="Transparent"/>
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -215,7 +167,7 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource  Accent1}" />
+                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -225,11 +177,10 @@
 
 
     <Style TargetType="SearchBar">
-        <Setter Property="TextColor" Value="{toolkit:AppThemeResource  Accent1}" />
+        <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
         <Setter Property="PlaceholderColor" Value="{toolkit:AppThemeResource  Accent1}" />
         <Setter Property="CancelButtonColor" Value="{toolkit:AppThemeResource  Accent1}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -239,7 +190,7 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource  Accent1}" />
+                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
                             <Setter Property="PlaceholderColor" Value="{toolkit:AppThemeResource  Accent1}" />
                         </VisualState.Setters>
                     </VisualState>
@@ -252,7 +203,6 @@
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource  PrimaryText}" />
         <Setter Property="PlaceholderColor" Value="{toolkit:AppThemeResource  SecondaryText}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
@@ -260,7 +210,7 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource  Accent1}" />
+                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
                             <Setter Property="PlaceholderColor" Value="{toolkit:AppThemeResource  Accent1}" />
                         </VisualState.Setters>
                     </VisualState>
@@ -300,39 +250,24 @@
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Background}" />
     </Style>
 
+    <!-- Al encender solo cambia la bolita. En Android se sale de la barra: su color debe verse también sobre la tarjeta. -->
     <Style TargetType="Switch">
-        <Setter Property="OnColor" Value="{toolkit:AppThemeResource  Primary}" />
-        <Setter Property="ThumbColor" Value="{toolkit:AppThemeResource  AppBarPrimary}" />
-        <Setter Property="VisualStateManager.VisualStateGroups">
-            <VisualStateGroupList>
-                <VisualStateGroup x:Name="CommonStates">
-                    <VisualState x:Name="Normal" />
-                    <VisualState x:Name="Disabled">
-                        <VisualState.Setters>
-                            <Setter Property="OnColor" Value="{toolkit:AppThemeResource  Accent1}" />
-                            <Setter Property="ThumbColor" Value="{toolkit:AppThemeResource  Accent1}" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="On">
-                        <VisualState.Setters>
-                            <Setter Property="OnColor" Value="{toolkit:AppThemeResource  AppBarPrimary}" />
-                            <Setter Property="ThumbColor" Value="{toolkit:AppThemeResource  Accent1}" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Off">
-                        <VisualState.Setters>
-                            <Setter Property="ThumbColor" Value="{toolkit:AppThemeResource  Accent1}" />
-                        </VisualState.Setters>
-                    </VisualState>
-                </VisualStateGroup>
-            </VisualStateGroupList>
-        </Setter>
+        <Setter Property="OnColor" Value="{toolkit:AppThemeResource Accent1}" />
+        <Setter Property="OffColor" Value="{toolkit:AppThemeResource Accent1}" />
+        <Setter Property="ThumbColor" Value="{toolkit:AppThemeResource SecondaryText}" />
+        <Style.Triggers>
+            <Trigger TargetType="Switch" Property="IsToggled" Value="True">
+                <Setter Property="ThumbColor" Value="{toolkit:AppThemeResource Primary}" />
+            </Trigger>
+            <Trigger TargetType="Switch" Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <Style TargetType="TimePicker">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource  PrimaryText}" />
         <Setter Property="BackgroundColor" Value="Transparent"/>
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -342,7 +277,7 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource  Accent1}" />
+                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>

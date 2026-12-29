@@ -269,12 +269,6 @@ namespace ContaBeeMovil
             await Shell.Current.GoToAsync(nameof(RFCsPage));
         }
 
-        private async void OnContrasenaClicked(object? sender, EventArgs e)
-        {
-            FlyoutIsPresented = false;
-            await Shell.Current.GoToAsync(nameof(CambiarContrasenaPage));
-        }
-
         private async void OnCuponesClicked(object? sender, EventArgs e)
         {
             FlyoutIsPresented = false;
@@ -285,13 +279,6 @@ namespace ContaBeeMovil
         {
             FlyoutIsPresented = false;
             await Shell.Current.GoToAsync(nameof(MiCuentaPage));
-        }
-
-        private async void OnDiagnosticoClicked(object? sender, EventArgs e)
-        {
-            FlyoutIsPresented = false;
-            await _servicioAlerta.MostrarAsync("Diagnostico", "Próximamente",
-                verBotonCancelar: false, confirmarText: "OK");
         }
 
         private async void OnBuzonClicked(object? sender, EventArgs e)
@@ -346,7 +333,6 @@ namespace ContaBeeMovil
             Routing.RegisterRoute(nameof(PaginaCaptura), typeof(PaginaCaptura));
             Routing.RegisterRoute(nameof(DetalleDevolucionPage), typeof(DetalleDevolucionPage));
             Routing.RegisterRoute(nameof(DetalleComprobacionPage), typeof(DetalleComprobacionPage));
-            Routing.RegisterRoute(nameof(VisorImagenPage), typeof(VisorImagenPage));
             Routing.RegisterRoute(nameof(PaginaVisorPdfPropio), typeof(PaginaVisorPdfPropio));
             Routing.RegisterRoute(nameof(LogsPage), typeof(LogsPage));
             Routing.RegisterRoute(nameof(PaginaCupones), typeof(PaginaCupones));

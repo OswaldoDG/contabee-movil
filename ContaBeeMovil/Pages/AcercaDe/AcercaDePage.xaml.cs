@@ -16,14 +16,9 @@ public partial class AcercaDePage : ContentPage
     private readonly IServicioModoDeveloper _modoDeveloper;
     private readonly IServicioToast _servicioToast;
     private readonly IServicioActualizacion _servicioActualizacion;
-    private CancellationTokenSource? _ctsLoader;
-    private CancellationTokenSource? _ctsLoaderCargaActual;
-    private CancellationTokenSource? _ctsLoaderActualizacion;
+    private CancellationTokenSource? _ctsCargaActual;
     private bool _verificandoActualizacion;
     private int _tapCount = 0;
-
-    private static bool UsuarioLogueado
-        => Application.Current?.Windows.FirstOrDefault()?.Page is Shell;
 
     public AcercaDePage(IServicioSalud servicioSalud, IServicioTranscript servicioTranscript, IServicioSesion servicioSesion, IServicioModoDeveloper modoDeveloper, IServicioToast servicioToast, IServicioActualizacion servicioActualizacion)
     {
@@ -41,6 +36,7 @@ public partial class AcercaDePage : ContentPage
     {
         base.OnAppearing();
         _tapCount = 0;
+        TarjetaMuestra.IsVisible = AppState.Instance.EsDev;
         ActualizarInternet();
         Connectivity.ConnectivityChanged += OnConectividadCambiada;
         await VerificarServiciosAsync();
@@ -52,16 +48,14 @@ public partial class AcercaDePage : ContentPage
     {
         var idDispositivo = await _servicioSesion.LeeIdDeDispositivo();
 
-        LblIdDispositivo.Text = string.IsNullOrWhiteSpace(idDispositivo) ? "No disponible" : idDispositivo;
+        FilaDispositivo.Detalle = string.IsNullOrWhiteSpace(idDispositivo) ? "No disponible" : idDispositivo;
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
         Connectivity.ConnectivityChanged -= OnConectividadCambiada;
-        _ctsLoader?.Cancel();
-        _ctsLoaderCargaActual?.Cancel();
-        _ctsLoaderActualizacion?.Cancel();
+        _ctsCargaActual?.Cancel();
     }
 
     private async void OnBuscarActualizacionTapped(object? sender, TappedEventArgs e)
@@ -74,13 +68,7 @@ public partial class AcercaDePage : ContentPage
         IconoActualizacion.IsVisible = false;
         LoaderActualizacion.IsVisible = true;
 
-        _ctsLoaderActualizacion = new CancellationTokenSource();
-        var animacion = AnimarPuntosActualizacionAsync(_ctsLoaderActualizacion.Token);
-
         var resultado = await _servicioActualizacion.VerificarManualAsync();
-
-        _ctsLoaderActualizacion.Cancel();
-        await animacion;
 
         LoaderActualizacion.IsVisible = false;
         IconoActualizacion.IsVisible = true;
@@ -117,17 +105,10 @@ public partial class AcercaDePage : ContentPage
         if (_tapCount >= 10)
         {
             _modoDeveloper.Activar();
+            TarjetaMuestra.IsVisible = true;
             await _servicioToast.MostrarAsync("Modo Desarrollador activado", ToastIcono.Info, ToastPosicion.Bottom, duracionMs: 1000);
             _tapCount = 0;
         }
-    }
-
-    private async void OnAtrasTapped(object? sender, TappedEventArgs e)
-    {
-        if (UsuarioLogueado && Shell.Current is not null)
-            await Shell.Current.GoToAsync("..");
-        else
-            await Navigation.PopAsync();
     }
 
     private async void OnLogsTapped(object? sender, TappedEventArgs e)
@@ -135,6 +116,9 @@ public partial class AcercaDePage : ContentPage
         var page = MauiProgram.Services.GetRequiredService<LogsPage>();
         await Navigation.PushAsync(page);
     }
+
+    private async void OnMuestraTapped(object? sender, TappedEventArgs e)
+        => await Navigation.PushAsync(MauiProgram.Services.GetRequiredService<MuestraPage>());
 
     private void OnConectividadCambiada(object? sender, ConnectivityChangedEventArgs e)
         => MainThread.BeginInvokeOnMainThread(ActualizarInternet);
@@ -150,13 +134,7 @@ public partial class AcercaDePage : ContentPage
         LoaderServicios.IsVisible = true;
         IconoServicios.IsVisible = false;
 
-        _ctsLoader = new CancellationTokenSource();
-        var animacion = AnimarPuntosAsync(_ctsLoader.Token);
-
         bool ok = await _servicioSalud.VerificarServiciosAsync();
-
-        _ctsLoader.Cancel();
-        await animacion;
 
         LoaderServicios.IsVisible = false;
         IconoServicios.IsVisible = true;
@@ -168,72 +146,20 @@ public partial class AcercaDePage : ContentPage
         LoaderCargaActual.IsVisible = true;
         LabelCargaActual.IsVisible = false;
 
-        _ctsLoaderCargaActual = new CancellationTokenSource();
-        var animacion = AnimarPuntosCargaActualAsync(_ctsLoaderCargaActual.Token);
-
-        var respuesta = await _servicioTranscript.ObtenerInstantaneosAsync(_ctsLoaderCargaActual.Token);
-
-        _ctsLoaderCargaActual.Cancel();
-        await animacion;
+        _ctsCargaActual = new CancellationTokenSource();
+        var respuesta = await _servicioTranscript.ObtenerInstantaneosAsync(_ctsCargaActual.Token);
 
         LoaderCargaActual.IsVisible = false;
         LabelCargaActual.IsVisible = true;
 
-        if (respuesta.Ok && respuesta.Payload is not null)
-        {
-            LabelCargaActual.Text = $"{respuesta.Payload.Pendientes}";
-            LabelCargaActual.TextColor = UIHelpers.GetColor("Error");
-            LabelCargaActual.FontSize = 17;
-        }
-        else
-        {
-            LabelCargaActual.Text = "--";
-            LabelCargaActual.TextColor = UIHelpers.GetColor("SecondaryText");
-            LabelCargaActual.FontSize = 17;
-        }
-    }
-
-    private async Task AnimarPuntosAsync(CancellationToken token)
-    {
-        int i = 0;
-        while (!token.IsCancellationRequested)
-        {
-            LoaderServicios.Text = new string('.', (i % 3) + 1);
-            i++;
-            try { await Task.Delay(400, token); }
-            catch (TaskCanceledException) { break; }
-        }
-    }
-
-    private async Task AnimarPuntosCargaActualAsync(CancellationToken token)
-    {
-        int i = 0;
-        while (!token.IsCancellationRequested)
-        {
-            LoaderCargaActual.Text = new string('.', (i % 3) + 1);
-            i++;
-            try { await Task.Delay(400, token); }
-            catch (TaskCanceledException) { break; }
-        }
-    }
-
-    private async Task AnimarPuntosActualizacionAsync(CancellationToken token)
-    {
-        int i = 0;
-        while (!token.IsCancellationRequested)
-        {
-            LoaderActualizacion.Text = new string('.', (i % 3) + 1);
-            i++;
-            try { await Task.Delay(400, token); }
-            catch (TaskCanceledException) { break; }
-        }
+        var pendientes = respuesta.Ok ? respuesta.Payload?.Pendientes : null;
+        LabelCargaActual.Text = pendientes?.ToString() ?? "--";
+        UIHelpers.AsignarColor(LabelCargaActual, Label.TextColorProperty, pendientes is null ? "SecondaryText" : "Error");
     }
 
     private void AplicarIconoEstado(Label icono, bool ok)
     {
         icono.Text = ok ? FluentUIFilled.checkmark_circle_20_filled : FluentUIFilled.dismiss_circle_20_filled;
-        icono.TextColor = ok
-            ? UIHelpers.GetColor("Success")
-            : UIHelpers.GetColor("Error");
+        UIHelpers.AsignarColor(icono, Label.TextColorProperty, ok ? "Success" : "Error");
     }
 }

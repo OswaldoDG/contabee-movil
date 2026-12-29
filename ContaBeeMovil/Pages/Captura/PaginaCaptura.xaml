@@ -12,40 +12,20 @@
              BackgroundColor="{toolkit:AppThemeResource Background}">
 
     <ContentPage.Resources>
-        <!-- Chip de opción (Sólo evidencia / Urgente / Desglosar IEPS). El estado
-             activo lo pintan DataTriggers en cada chip, porque cada uno se enlaza a
-             una propiedad distinta y eso no se puede meter en el Style. -->
-        <Style x:Key="ChipOpcion" TargetType="Border">
-            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Background}" />
-            <Setter Property="Stroke" Value="{toolkit:AppThemeResource Accent1}" />
-            <Setter Property="StrokeThickness" Value="1" />
-            <Setter Property="StrokeShape" Value="RoundRectangle 10" />
-            <Setter Property="HeightRequest" Value="40" />
-            <Setter Property="Padding" Value="4,0" />
-        </Style>
-
-        <Style x:Key="ChipTexto" TargetType="Label">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="HorizontalOptions" Value="Center" />
-            <Setter Property="VerticalOptions" Value="Center" />
-            <Setter Property="HorizontalTextAlignment" Value="Center" />
-            <Setter Property="LineBreakMode" Value="TailTruncation" />
-            <!-- Para que el tap llegue al Border que lo contiene -->
-            <Setter Property="InputTransparent" Value="True" />
-            <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}" />
+        <!-- Más bajos que en un formulario: le quitan lugar a las fotos -->
+        <Style TargetType="views:SelectorFlotante">
+            <Setter Property="HeightRequest" Value="44" />
         </Style>
     </ContentPage.Resources>
 
     <Shell.TitleView>
-        <Grid ColumnDefinitions="*,Auto,Auto" VerticalOptions="Center" Padding="0,0,2,0">
+        <Grid ColumnDefinitions="*,Auto,Auto" VerticalOptions="Center" Padding="0,0,8,0">
             <!-- El tap sólo hace algo con Modo Desarrollador activo: recorre los
                  horarios simulados para poder ver el aviso sin esperar a que sea
                  de noche o fin de semana. -->
             <Label Grid.Column="0"
                    Text="Captura"
-                   FontSize="25"
-                   FontAttributes="Bold"
-                   TextColor="{toolkit:AppThemeResource PrimaryText}"
+                   Style="{StaticResource Title2}"
                    VerticalOptions="Center">
                 <Label.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnTituloCapturaTapped" />
@@ -56,15 +36,10 @@
                  desarrollador y alterna directamente Clásico/Nuevo. -->
             <Border Grid.Column="1"
                     IsVisible="{Binding EsDev}"
-                    Margin="0,0,6,0"
-                    WidthRequest="30"
-                    HeightRequest="30"
-                    Padding="0"
-                    BackgroundColor="Transparent"
+                    Style="{StaticResource EtiquetaBorde}"
                     Stroke="{toolkit:AppThemeResource Auto}"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 8"
-                    VerticalOptions="Center">
+                    Margin="0,0,8,0"
+                    Padding="4">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnCambiarEstiloHorarioTapped" />
                 </Border.GestureRecognizers>
@@ -74,12 +49,8 @@
                     </DataTrigger>
                 </Border.Triggers>
                 <Label Text="{x:Static f:FluentUI.settings_20_regular}"
-                       FontFamily="FluentUI"
-                       FontSize="17"
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center"
-                       InputTransparent="True"
-                       TextColor="{toolkit:AppThemeResource Auto}">
+                       Style="{StaticResource Icono20}"
+                       InputTransparent="True">
                     <Label.Triggers>
                         <DataTrigger TargetType="Label" Binding="{Binding UsarEstiloNuevoHorario}" Value="True">
                             <Setter Property="TextColor" Value="White" />
@@ -88,130 +59,28 @@
                 </Label>
             </Border>
 
-            <!-- Badge: solo créditos de captura (sin autoservicio). -->
+            <!-- Con ambos créditos no se muestra etiqueta: el tipo se elige en el botón Enviar. -->
             <Border Grid.Column="2"
                     IsVisible="{Binding SoloCaptura}"
                     Opacity="{Binding OpacidadCreditos}"
-                    StrokeShape="RoundRectangle 10"
-                    Stroke="Transparent"
-                    StrokeThickness="0"
-                    BackgroundColor="{toolkit:AppThemeResource Primary}"
-                    Padding="10,7"
-                    VerticalOptions="Center">
-                <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
-                    <Label Text="{Binding CreditosCaptura}"
-                                   FontSize="14"
-                                   FontAttributes="Bold"
-                                   TextColor="{toolkit:AppThemeResource OnPrimary}"
-                                   VerticalOptions="Center" />
-                    <Label Text="créditos"
-                                   FontSize="12"
-                                   TextColor="{toolkit:AppThemeResource OnPrimary}"
-                                   VerticalOptions="Center" />
-                </HorizontalStackLayout>
+                    Style="{StaticResource EtiquetaCaptura}">
+                <Label Text="{Binding CreditosCaptura, StringFormat='{0} créditos'}"
+                       Style="{StaticResource EtiquetaTextoAmarillo}" />
             </Border>
-
-            <!-- Badge: solo créditos de autoservicio (sin captura). -->
             <Border Grid.Column="2"
                     IsVisible="{Binding SoloAutoservicio}"
                     Opacity="{Binding OpacidadCreditos}"
-                    StrokeShape="RoundRectangle 10"
-                    Stroke="Transparent"
-                    StrokeThickness="0"
-                    BackgroundColor="{toolkit:AppThemeResource Auto}"
-                    Padding="10,7"
-                    VerticalOptions="Center">
-                <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
-                    <Label Text="{Binding CreditosAutoservicio}"
-                           FontSize="14"
-                           FontAttributes="Bold"
-                           TextColor="White"
-                           VerticalOptions="Center" />
-                    <Label Text="créditos"
-                           FontSize="12"
-                           TextColor="White"
-                           VerticalOptions="Center" />
-                </HorizontalStackLayout>
+                    Style="{StaticResource EtiquetaAuto}">
+                <Label Text="{Binding CreditosAutoservicio, StringFormat='{0} créditos'}"
+                       Style="{StaticResource EtiquetaTextoBlanco}" />
             </Border>
-
-            <!-- Badge: sin créditos de ningún tipo. -->
             <Border Grid.Column="2"
                     IsVisible="{Binding SinCreditos}"
                     Opacity="{Binding OpacidadCreditos}"
-                    StrokeShape="RoundRectangle 10"
-                    Stroke="Transparent"
-                    StrokeThickness="0"
-                    BackgroundColor="{toolkit:AppThemeResource Error}"
-                    Padding="10,7"
-                    VerticalOptions="Center">
+                    Style="{StaticResource EtiquetaError}">
                 <Label Text="Sin créditos"
-                       FontSize="12"
-                       FontAttributes="Bold"
-                       TextColor="White"
-                       VerticalOptions="Center" />
+                       Style="{StaticResource EtiquetaTextoBlanco}" />
             </Border>
-
-            <!-- Con AMBOS créditos no se muestra badge: el tipo se elige en el botón Enviar. -->
-
-            <!-- [DESHABILITADO] Selector interactivo de tipo de crédito (píldora de dos secciones,
-                 tocable, alternaba Captura / Autoservicio). Reemplazado por el badge informativo de
-                 arriba + el dropdown del botón Enviar. Se conserva comentado por si se necesita revertir.
-            <Border Grid.Column="1"
-                    IsVisible="{Binding TieneAmbosCreditos}"
-                    Opacity="{Binding OpacidadCreditos}"
-                    InputTransparent="{Binding EstaEnviando}"
-                    Stroke="Transparent"
-                    StrokeThickness="0"
-                    BackgroundColor="Transparent"
-                    Padding="0"
-                    VerticalOptions="Center">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnCambiarTipoCredito" />
-                </Border.GestureRecognizers>
-                <Grid ColumnDefinitions="Auto,Auto" VerticalOptions="Center">
-                    <Border Grid.Column="1"
-                            BackgroundColor="{toolkit:AppThemeResource Disabled}"
-                            Stroke="Black"
-                            StrokeThickness="0"
-                            StrokeShape="RoundRectangle 10"
-                            Padding="18,7,5,7"
-                            Margin="-18,0,5,0"
-                            VerticalOptions="Center">
-                        <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
-                            <Label Text="{Binding CreditosActivos}"
-                                   FontSize="14"
-                                   FontAttributes="Bold"
-                                   TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                   VerticalOptions="Center" />
-                            <Label Text="créditos"
-                                   FontSize="12"
-                                   TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                    </Border>
-                    <Border Grid.Column="0"
-                            BackgroundColor="{Binding ColorCreditoActivo}"
-                            Stroke="Transparent"
-                            StrokeThickness="0"
-                            StrokeShape="RoundRectangle 10"
-                            Padding="10,7"
-                            ZIndex="1"
-                            VerticalOptions="Center"
-                            Margin="5">
-                        <Border.Shadow>
-                            <Shadow Brush="Black" Offset="1,0" Radius="2" Opacity="0.25" />
-                        </Border.Shadow>
-                        <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
-                            <Label Text="{Binding TipoCreditoActivo}"
-                                   FontSize="14"
-                                   FontAttributes="Bold"
-                                   TextColor="{Binding ColorContrasteCredito}"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                    </Border>
-                </Grid>
-            </Border>
-            -->
         </Grid>
     </Shell.TitleView>
 
@@ -221,10 +90,8 @@
         <!-- ══════════════════════════════════════════════════════════════════════
              CONTENIDO PRINCIPAL
              ══════════════════════════════════════════════════════════════════════ -->
-        <!-- La fila 2 es de la franja de horario y la 3 de la barra de botones. Son dos
-             filas Auto seguidas y no una sola con las dos cosas dentro porque hay DOS
-             barras (con capturas y sin capturas) que se alternan: metiendo la franja en
-             cada una habría que mantenerla dos veces. -->
+        <!-- La fila 2 es de la franja de horario y la 3, de la barra de botones: hay dos
+             barras (con y sin capturas) que se alternan en ella. -->
         <Grid RowDefinitions="Auto,*,Auto,Auto" Padding="0">
 
             <!-- ── Zona de controles (scroll por si el teclado sube) ─────────────
@@ -234,199 +101,147 @@
             <ScrollView x:Name="ScrollControles"
                         Grid.Row="0"
                         VerticalScrollBarVisibility="Never">
-                <VerticalStackLayout Spacing="0" Padding="5,0,5,4">
+                <VerticalStackLayout>
 
-                    <!-- 1. Barra RFC / CP -->
-                    <views:RfcCpBarView Margin="-12,0" ConFondo="False" EnColumnas="True" Padding="5,0" />
+                    <views:RfcCpBarView />
 
-                    <!-- 2+3. Forma de pago y Tarjeta -->
-                    <Grid ColumnDefinitions="*,*"
-                          Margin="0,8,0,0"
-                          ColumnSpacing="8">
+                    <VerticalStackLayout Padding="8,8,8,4">
 
-                        <!-- Forma de pago -->
-                        <views:SelectorFlotante Grid.Column="0"
-                                               x:Name="SelectorFormaPago"
-                                               AnchoDropdownExpandido="True"
-                                               Titulo="Medio Pago" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <views:SelectorFlotante Grid.Column="0"
+                                                    x:Name="SelectorFormaPago"
+                                                    AnchoDropdownExpandido="True"
+                                                    Titulo="Medio Pago" />
 
-                        <!-- Tarjeta (incluye la opción "Sin tarjeta") -->
-                        <views:SelectorFlotante Grid.Column="1"
-                                               x:Name="SelectorTarjeta"
-                                               IsVisible="{Binding MostrarSelectorTarjeta}"
-                                               Titulo="Tarjeta" />
-                    </Grid>
+                            <!-- Incluye la opción "Sin tarjeta" -->
+                            <views:SelectorFlotante Grid.Column="1"
+                                                    x:Name="SelectorTarjeta"
+                                                    IsVisible="{Binding MostrarSelectorTarjeta}"
+                                                    Titulo="Tarjeta" />
+                        </Grid>
 
-                    <!-- 4. Uso CFDI (ancho completo desde que IEPS se fue al desplegable) -->
-                    <views:SelectorFlotante x:Name="SelectorUsoCfdi"
-                                            Margin="0,8,0,0"
-                                            AnchoDropdownExpandido="True"
-                                            Titulo="Uso Factura" />
+                        <views:SelectorFlotante x:Name="SelectorUsoCfdi"
+                                                Margin="0,8,0,0"
+                                                AnchoDropdownExpandido="True"
+                                                Titulo="Uso Factura" />
 
-                    <!-- ── Cabecera "Más opciones" ──────────────────────────────
-                         Lo de uso frecuente (medio de pago, tarjeta, uso CFDI) queda
-                         siempre visible; el resto se colapsa para que el área de fotos
-                         no quede aplastada en pantallas chicas. El resumen de la
-                         derecha evita que queden opciones activas escondidas. -->
-                    <Grid ColumnDefinitions="Auto,Auto,*"
-                          Margin="0,10,0,0"
-                          ColumnSpacing="6"
-                          Padding="2,4">
-                        <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnMasOpcionesTapped" />
-                        </Grid.GestureRecognizers>
+                        <!-- ── Cabecera "Más opciones" ──────────────────────────────
+                             Lo de uso frecuente (medio de pago, tarjeta, uso CFDI) queda
+                             siempre visible; el resto se colapsa para que el área de fotos
+                             no quede aplastada en pantallas chicas. El resumen de la
+                             derecha evita que queden opciones activas escondidas. -->
+                        <Grid ColumnDefinitions="Auto,Auto,*"
+                              ColumnSpacing="8"
+                              Padding="4,10">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnMasOpcionesTapped" />
+                            </Grid.GestureRecognizers>
 
-                        <Label Grid.Column="0"
-                               Text="{Binding IconoMasOpciones}"
-                               FontFamily="FluentUI"
-                               FontSize="16"
-                               VerticalOptions="Center"
-                               InputTransparent="True"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        <Label Grid.Column="1"
-                               Text="Más opciones"
-                               FontSize="13"
-                               VerticalOptions="Center"
-                               InputTransparent="True"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        <Label Grid.Column="2"
-                               Text="{Binding ResumenOpcionesAvanzadas}"
-                               FontSize="11"
-                               HorizontalTextAlignment="End"
-                               LineBreakMode="TailTruncation"
-                               VerticalOptions="Center"
-                               InputTransparent="True"
-                               TextColor="{toolkit:AppThemeResource Primary}" />
-                    </Grid>
+                            <Label Grid.Column="0"
+                                   Text="{Binding IconoMasOpciones}"
+                                   Style="{StaticResource Icono16}"
+                                   InputTransparent="True"
+                                   TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                            <Label Grid.Column="1"
+                                   Text="Más opciones"
+                                   Style="{StaticResource Caption1}"
+                                   VerticalOptions="Center"
+                                   InputTransparent="True"
+                                   TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                            <Label Grid.Column="2"
+                                   Text="{Binding ResumenOpcionesAvanzadas}"
+                                   Style="{StaticResource Caption1Strong}"
+                                   HorizontalTextAlignment="End"
+                                   LineBreakMode="TailTruncation"
+                                   VerticalOptions="Center"
+                                   InputTransparent="True"
+                                   TextColor="{toolkit:AppThemeResource StatLabel}" />
+                        </Grid>
 
-                    <!-- ── Contenido colapsable ───────────────────────────────── -->
-                    <VerticalStackLayout IsVisible="{Binding OpcionesAvanzadasVisibles}"
-                                         Spacing="0">
+                        <!-- ── Contenido colapsable ───────────────────────────────── -->
+                        <VerticalStackLayout IsVisible="{Binding OpcionesAvanzadasVisibles}"
+                                             Spacing="8"
+                                             Padding="0,0,0,4">
 
-                    <!-- 6. Opciones de evidencia — las tres en una sola fila.
-                         Se sustituyeron los CheckBox por chips: el CheckBox de MAUI
-                         reserva ~40dp fijos antes del texto, así que a un tercio de
-                         ancho no quedaba espacio para la etiqueta y hacían falta dos
-                         filas. El chip usa el ancho completo para el texto y el estado
-                         se lee por relleno: activo = amarillo Primary + negrita;
-                         inactivo = sólo contorno. -->
-                    <Grid ColumnDefinitions="*,*,*"
-                          Margin="0,8,0,0"
-                          ColumnSpacing="6">
+                            <!-- Chips y no casillas: las tres opciones caben en una sola fila -->
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                <Border Grid.Column="0" Style="{StaticResource ChipOpcion}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnSoloEvidenciaTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding SoloEvidencia}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
+                                            <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="Sólo evidencia" Style="{StaticResource ChipTexto}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding SoloEvidencia}" Value="True">
+                                                <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
+                                                <Setter Property="FontAttributes" Value="Bold" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
 
-                        <!-- Sólo evidencia -->
-                        <Border Grid.Column="0" Style="{StaticResource ChipOpcion}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnSoloEvidenciaTapped" />
-                            </Border.GestureRecognizers>
-                            <Border.Triggers>
-                                <DataTrigger TargetType="Border" Binding="{Binding SoloEvidencia}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
-                                    <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
-                                </DataTrigger>
-                            </Border.Triggers>
-                            <Label Text="Sólo evidencia" Style="{StaticResource ChipTexto}">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding SoloEvidencia}" Value="True">
-                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
-                                        <Setter Property="FontAttributes" Value="Bold" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
-                        </Border>
+                                <!-- Se atenúa después de las 20 h: ya no da tiempo -->
+                                <Border Grid.Column="1" Style="{StaticResource ChipOpcion}" Opacity="{Binding OpacidadUrgente}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnEsUrgenteTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding EsUrgente}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
+                                            <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="Urgente" Style="{StaticResource ChipTexto}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding EsUrgente}" Value="True">
+                                                <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
+                                                <Setter Property="FontAttributes" Value="Bold" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
 
-                        <!-- Urgente (se atenúa después de las 20 h: ya no da tiempo) -->
-                        <Border Grid.Column="1"
-                                Style="{StaticResource ChipOpcion}"
-                                Opacity="{Binding OpacidadUrgente}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnEsUrgenteTapped" />
-                            </Border.GestureRecognizers>
-                            <Border.Triggers>
-                                <DataTrigger TargetType="Border" Binding="{Binding EsUrgente}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
-                                    <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
-                                </DataTrigger>
-                            </Border.Triggers>
-                            <Label Text="Urgente" Style="{StaticResource ChipTexto}">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding EsUrgente}" Value="True">
-                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
-                                        <Setter Property="FontAttributes" Value="Bold" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
-                        </Border>
-
-                        <!-- Desglosar IEPS -->
-                        <Border Grid.Column="2" Style="{StaticResource ChipOpcion}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnDesglosarIepsTapped" />
-                            </Border.GestureRecognizers>
-                            <Border.Triggers>
-                                <DataTrigger TargetType="Border" Binding="{Binding DesglosarIeps}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
-                                    <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
-                                </DataTrigger>
-                            </Border.Triggers>
-                            <Label Text="Desglosar IEPS" Style="{StaticResource ChipTexto}">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding DesglosarIeps}" Value="True">
-                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
-                                        <Setter Property="FontAttributes" Value="Bold" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
-                        </Border>
-                    </Grid>
-
-                    <!-- Fila C: Captura remota (oculto — siempre se envía false) -->
-                    <Grid ColumnDefinitions="*,*"
-                          Margin="0,8,0,0"
-                          ColumnSpacing="8"
-                          IsVisible="False">
-                        <Border Grid.Column="0"
-                                BackgroundColor="{toolkit:AppThemeResource Background}"
-                                StrokeShape="RoundRectangle 10"
-                                StrokeThickness="1"
-                                Stroke="{toolkit:AppThemeResource Accent1}"
-                                Padding="4,0">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnCapturaRemotaTapped" />
-                            </Border.GestureRecognizers>
-                            <Grid ColumnDefinitions="Auto,*"
-                                  ColumnSpacing="0"
-                                  VerticalOptions="Center"
-                                  InputTransparent="True">
-                                <CheckBox Grid.Column="0"
-                                          IsChecked="{Binding CapturaRemota}"
-                                          Color="{toolkit:AppThemeResource Primary}"
-                                          VerticalOptions="Center" />
-                                <Label Grid.Column="1"
-                                       Text="Captura remota"
-                                       FontSize="12"
-                                       VerticalOptions="Center"
-                                       LineBreakMode="WordWrap"
-                                       TextColor="{toolkit:AppThemeResource PrimaryText}" />
+                                <Border Grid.Column="2" Style="{StaticResource ChipOpcion}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDesglosarIepsTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding DesglosarIeps}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
+                                            <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="Desglosar IEPS" Style="{StaticResource ChipTexto}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding DesglosarIeps}" Value="True">
+                                                <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
+                                                <Setter Property="FontAttributes" Value="Bold" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
                             </Grid>
-                        </Border>
-                    </Grid>
 
-                    <!-- 7. Notas adicionales -->
-                    <Border Margin="0,8,0,0"
-                            BackgroundColor="{toolkit:AppThemeResource Background}"
-                            StrokeShape="RoundRectangle 10"
-                            StrokeThickness="1"
-                            Stroke="{toolkit:AppThemeResource Accent1}"
-                            Padding="12,0">
-                        <Entry Placeholder="Notas adicionales Opcional"
-                               Text="{Binding NotasAdicionales}"
-                               HeightRequest="44"
-                               FontSize="14"
-                               PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               BackgroundColor="Transparent" />
-                    </Border>
+                            <Border Style="{StaticResource Selector}" HeightRequest="44">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border"
+                                                 Binding="{Binding Source={x:Reference EntryNotas}, Path=IsFocused}"
+                                                 Value="True">
+                                        <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Entry x:Name="EntryNotas"
+                                       Style="{StaticResource EntradaFiltro}"
+                                       Placeholder="Notas adicionales (opcional)"
+                                       Text="{Binding NotasAdicionales}" />
+                            </Border>
+
+                        </VerticalStackLayout>
 
                     </VerticalStackLayout>
 
@@ -438,99 +253,30 @@
                   Grid.Row="1"
                   SizeChanged="OnZonaCapturasSizeChanged">
 
-                <!-- [DESACTIVADO] Aviso amplio: fuera de horario y sin fotos todavía.
-                     Ocupaba la zona central en lugar del estado vacío. Se apagó al
-                     quedar el coach mark de la mascota como ÚNICO aviso de horario:
-                     con dos mascotas —ésta en grande al entrar, y la del coach mark al
-                     tomar la primera foto— el mismo mensaje se daba dos veces seguidas.
-                     Sin fotos ya no se dice nada del horario; el aviso llega cuando el
-                     usuario captura, que es cuando le sirve.
-                     Para reactivarlo: IsVisible="{Binding MostrarAvisoHorarioAmplio}" y
-                     devolver MostrarEstadoVacio a "!TieneCapturas && !MostrarAvisoHorario". -->
-                <Grid Grid.Row="0"
-                      IsVisible="False"
-                      RowDefinitions="*,Auto,Auto"
-                      RowSpacing="14"
-                      Padding="24,10,24,6">
-
-                    <!-- La mascota se queda con todo el alto sobrante: luce lo más
-                         grande que permita la pantalla y se encoge sola en equipos
-                         chicos sin empujar el texto fuera de vista. -->
-                    <Image Grid.Row="0"
-                           Source="contabeepet.png"
-                           Aspect="AspectFit"
-                           VerticalOptions="Fill"
-                           HorizontalOptions="Center"
-                           MinimumHeightRequest="110" />
-
-                    <!-- Título del aviso. Va fijo aquí y no en IServicioHorarioCaptura
-                         porque no depende de la fecha. Es además el antecedente del
-                         "las procesaremos" del mensaje de abajo: si se cambia, revisar
-                         que el pronombre siga teniendo a qué referirse. -->
-                    <Label Grid.Row="1"
-                           Text="Sigue enviando tus fotos"
-                           FontSize="17"
-                           FontAttributes="Bold"
-                           HorizontalTextAlignment="Center"
-                           LineBreakMode="WordWrap"
-                           TextColor="{toolkit:AppThemeResource PrimaryText}" />
-
-                    <Label Grid.Row="2"
-                           Text="{Binding MensajeHorario}"
-                           FontSize="14"
-                           HorizontalTextAlignment="Center"
-                           LineBreakMode="WordWrap"
-                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                </Grid>
-
-                <!-- Estado vacío -->
-                <VerticalStackLayout VerticalOptions="Center"
-                                     HorizontalOptions="Center"
-                                     Spacing="8"
-                                     Grid.Row="0"
-                                     IsVisible="{Binding MostrarEstadoVacio}">
-                    <Label Text="{x:Static f:FluentUI.copy_20_regular}" FontFamily="FluentUI"
-                                 FontSize="52"
-                                 HorizontalOptions="Center"
-                                 TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                    <Label Text="Sin Capturas"
-                           FontSize="18"
-                           FontAttributes="Bold"
-                           HorizontalOptions="Center"
-                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                    <Label Text="¡Vaya! Parece que no hay nada aquí"
-                           FontSize="13"
-                           HorizontalOptions="Center"
-                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                </VerticalStackLayout>
+                <!-- Sin Detalle: con "Más opciones" abierto queda poco alto -->
+                <views:ListaVaciaView Icono="{x:Static f:FluentUIFilled.camera_28_filled}"
+                                      Texto="Sin capturas"
+                                      IsVisible="{Binding TieneCapturas, Converter={StaticResource InvertedBoolConverter}}" />
 
                 <!-- Lista horizontal de capturas -->
                 <CarouselView x:Name="CarruselCapturas"
                               ItemsSource="{Binding Capturas}"
-                              Grid.Row="0"
                               Loop="False"
                               CurrentItem="{Binding CapturaSeleccionada, Mode=TwoWay}"
                               IsVisible="{Binding TieneCapturas}">
                     <CarouselView.ItemTemplate>
                         <DataTemplate x:DataType="models:CapturaLote">
-                            <Grid Margin="1,1"
-                                  RowDefinitions="*,Auto"
+                            <Grid RowDefinitions="*,Auto"
                                   WidthRequest="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=CapturaItemWidth}"
                                   HeightRequest="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=CapturaItemHeight}"
                                   HorizontalOptions="Center"
                                   VerticalOptions="Center"
-                                  Padding="20,10,20,10">
+                                  Padding="8,4,8,8">
 
-                                <!-- Imagen encerrada en border con sombra y esquinas redondeadas -->
                                 <Border Grid.Row="0"
-                                        StrokeShape="RoundRectangle 10"
-                                        StrokeThickness="0"
-                                        BackgroundColor="{toolkit:AppThemeResource Background}"
+                                        Style="{StaticResource ElevatedCard}"
                                         Padding="0">
-                                    <Border.Shadow>
-                                        <Shadow Brush="Black" Offset="0,4" Radius="5" Opacity="0.22" />
-                                    </Border.Shadow>
-                                    <Grid Padding="0">
+                                    <Grid>
                                         <Image Source="{Binding DisplayPath, Converter={StaticResource FilePathToImageConverter}}"
                                                Aspect="AspectFill"
                                                HorizontalOptions="Fill"
@@ -543,55 +289,47 @@
                                         </Image>
 
                                         <!-- Botón eliminar: esquina superior derecha -->
-                                        <Border HorizontalOptions="End"
-                                                VerticalOptions="Start"
-                                                Margin="0,10,10,0"
-                                                StrokeShape="RoundRectangle 10"
+                                        <Border Style="{StaticResource CircleIconButton}"
+                                                BackgroundColor="{toolkit:AppThemeResource DarkSurface}"
                                                 StrokeThickness="0"
-                                                BackgroundColor="#CC000000"
-                                                WidthRequest="38"
-                                                HeightRequest="38"
-                                                Padding="0">
+                                                HorizontalOptions="End"
+                                                VerticalOptions="Start"
+                                                Margin="0,8,8,0">
                                             <Border.GestureRecognizers>
                                                 <TapGestureRecognizer
                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=EliminarCapturaCommand}"
                                                     CommandParameter="{Binding .}" />
                                             </Border.GestureRecognizers>
-                                            <Label Text="{x:Static f:FluentUI.delete_20_regular}" FontFamily="FluentUI"
-                                                         FontSize="20"
-                                                         TextColor="White"
-                                                         HorizontalOptions="Center"
-                                                         VerticalOptions="Center"
-                                                         InputTransparent="True" />
+                                            <Label Text="{x:Static f:FluentUI.delete_20_regular}"
+                                                   Style="{StaticResource CircleIconLabel}"
+                                                   TextColor="White"
+                                                   InputTransparent="True" />
                                         </Border>
                                     </Grid>
                                 </Border>
 
                                 <Border Grid.Row="1"
-                                        Margin="0,10,0,0"
-                                        IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=MostrarMontoTicketInput}"
-                                        BackgroundColor="{toolkit:AppThemeResource Background}"
-                                        StrokeShape="RoundRectangle 10"
-                                        StrokeThickness="1"
-                                        Stroke="{toolkit:AppThemeResource Accent1}"
-                                        Padding="10,0">
-                                    <Grid ColumnDefinitions="Auto,*"
-                                          ColumnSpacing="6">
-                                        <Label Grid.Column="0"
-                                               Text="$"
-                                               FontSize="16"
-                                               FontAttributes="Bold"
-                                               VerticalOptions="Center"
-                                               TextColor="{toolkit:AppThemeResource PrimaryText}" />
-                                        <Entry Grid.Column="1"
+                                        Style="{StaticResource Selector}"
+                                        HeightRequest="44"
+                                        Margin="0,8,0,0"
+                                        IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=MostrarMontoTicketInput}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding Source={x:Reference EntryMonto}, Path=IsFocused}"
+                                                     Value="True">
+                                            <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                        <Label Text="$"
+                                               Style="{StaticResource Body2Strong}"
+                                               VerticalOptions="Center" />
+                                        <Entry x:Name="EntryMonto"
+                                               Grid.Column="1"
+                                               Style="{StaticResource EntradaFiltro}"
                                                Placeholder="{Binding MontoTitulo}"
                                                Text="{Binding MontoTexto, Mode=TwoWay}"
-                                               Keyboard="Numeric"
-                                               HeightRequest="42"
-                                               FontSize="14"
-                                               PlaceholderColor="{toolkit:AppThemeResource SecondaryText}"
-                                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                                               BackgroundColor="Transparent" />
+                                               Keyboard="Numeric" />
                                     </Grid>
                                 </Border>
 
@@ -604,249 +342,95 @@
 
             <!-- ── [PROPUESTA] Franja de horario ────────────────────────────────
                  El aviso de horario como una franja fija, en lugar del coach mark de la
-                 mascota (seleccionable sólo desde el control [DEV]). Es el
-                 cambio de fondo de la propuesta: el aviso deja de ser un momento —algo
-                 que aparece, se anima y hay que cerrar— y pasa a ser un estado, ahí
-                 puesto mientras dure. Por eso no lleva ✕ ni animación de entrada, y por
-                 eso su texto (MensajeFranjaHorario) se basta solo: no tiene ningún
-                 título encima del que tomar contexto.
+                 mascota (seleccionable sólo desde el control [DEV]). El aviso deja de ser un
+                 momento —algo que aparece, se anima y hay que cerrar— y pasa a ser un estado,
+                 ahí puesto mientras dure. Por eso no lleva ✕ ni animación de entrada, y por
+                 eso su texto (MensajeFranjaHorario) se basta solo.
 
-                 Va PEGADA A LOS BOTONES, y no arriba con los campos donde estuvo
-                 primero: el aviso sólo importa en el instante de decidir si se envía, y
-                 ese instante ocurre con el pulgar sobre "Enviar". Arriba se leía al
-                 entrar y se olvidaba; aquí se lee justo cuando sirve.
+                 Va PEGADA A LOS BOTONES: el aviso sólo importa en el instante de decidir si
+                 se envía, y ese instante ocurre con el pulgar sobre "Enviar".
                  Fuera del ScrollView de los controles a propósito: ahí se iba de la
-                 pantalla al subir el teclado o al desplegar "Más opciones".
-
-                 El texto y el ícono van en OnPrimary (#1e1e1e, negro fijo en los dos
-                 temas), y el FONDO cambia con el tema porque ese negro no funciona igual
-                 en los dos:
-                 · Claro: amarillo al 12 %. Basta para que se lea como aviso sin competir
-                   con los botones, que son lo accionable, y el negro contrasta de sobra
-                   sobre una superficie clara.
-                 · Oscuro: amarillo SÓLIDO. El mismo tinte al 15 % sobre el #141414 del
-                   fondo daba una superficie casi negra y el texto negro desaparecía.
-                   Relleno lleno es el par Primary/OnPrimary de los botones, que es justo
-                   para lo que existe OnPrimary.
-                 O sea que en oscuro la franja pesa más que en claro. Es a propósito: es
-                 el precio de que el texto sea negro. -->
+                 pantalla al subir el teclado o al desplegar "Más opciones". -->
             <Border Grid.Row="2"
                     IsVisible="{Binding MostrarFranjaHorario}"
-                    Margin="12,0,12,2"
-                    Padding="10,7"
-                    StrokeThickness="0"
-                    Stroke="Transparent"
-                    StrokeShape="RoundRectangle 10"
-                    BackgroundColor="{AppThemeBinding Light=#1FFEC001, Dark=#FEC001}">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
-                    <Label Grid.Column="0"
-                           Text="{x:Static f:FluentUIFilled.clock_20_filled}"
-                           FontFamily="FluentUIFilled"
-                           FontSize="14"
-                           VerticalOptions="Start"
-                           TextColor="{toolkit:AppThemeResource OnPrimary}" />
-                    <!-- WordWrap y no TailTruncation: aquí el dato que se truncaría es
-                         justo la hora, que es lo único que el usuario necesita de esta
-                         franja. Que ocupe dos renglones antes que perderla. -->
+                    Style="{StaticResource ElevatedCard}"
+                    Margin="8,0,8,4"
+                    Padding="8">
+                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+                    <BoxView Style="{StaticResource Franja}" />
                     <Label Grid.Column="1"
+                           Text="{x:Static f:FluentUI.clock_20_regular}"
+                           Style="{StaticResource Icono20}" />
+                    <!-- WordWrap y no TailTruncation: lo que se truncaría es justo la hora,
+                         que es lo único que el usuario necesita de esta franja. -->
+                    <Label Grid.Column="2"
                            Text="{Binding MensajeFranjaHorario}"
-                           FontSize="12"
+                           Style="{StaticResource Caption1}"
                            LineBreakMode="WordWrap"
-                           VerticalOptions="Center"
-                           TextColor="{toolkit:AppThemeResource OnPrimary}" />
+                           VerticalOptions="Center" />
                 </Grid>
             </Border>
 
-            <!-- ── Barra de acciones: sin capturas (Cancelar + Cámara al 50%) ── -->
+            <!-- Las dos barras miden 60 de alto (4 + 48 + 8). Si cambia, ajusta MargenInferiorAviso y
+                 MargenInferiorFlyout en el code-behind.
+                 El tamaño del ícono de la cámara también se fija ahí. -->
+
+            <!-- ── Barra de acciones: sin capturas ─────────────────────────── -->
             <Grid Grid.Row="3"
                   ColumnDefinitions="*,*"
-                  Padding="12,8,12,12"
+                  Padding="8,4,8,8"
                   ColumnSpacing="8"
                   BackgroundColor="{toolkit:AppThemeResource Background}"
                   IsVisible="{Binding TieneCapturas, Converter={StaticResource InvertedBoolConverter}}">
 
-                <Button Grid.Column="0"
-                        Text="Cancelar"
+                <Button Text="Cancelar"
                         Command="{Binding CancelarCommand}"
-                        BackgroundColor="Transparent"
-                        TextColor="{toolkit:AppThemeResource PrimaryText}"
-                        BorderColor="{toolkit:AppThemeResource SecondaryText}"
-                        BorderWidth="1.5"
-                        CornerRadius="12"
-                        HeightRequest="52"
-                        Padding="0"
-                        FontSize="15" />
+                        Style="{StaticResource SecondaryButton}" />
 
                 <Button x:Name="BtnCamaraSin"
                         Grid.Column="1"
                         Command="{Binding TomarFotoCommand}"
                         IsEnabled="{Binding EstaEnviando, Converter={StaticResource InvertedBoolConverter}}"
-                        BackgroundColor="{toolkit:AppThemeResource Primary}"
-                        TextColor="{toolkit:AppThemeResource OnPrimary}"
-                        CornerRadius="12"
-                        HeightRequest="52">
-                    <Button.Shadow>
-                        <Shadow Brush="{toolkit:AppThemeResource Shadow}" Offset="0,3" Radius="6" Opacity="0.35" />
-                    </Button.Shadow>
-                </Button>
-
+                        Style="{StaticResource PrimaryButton}"
+                        FontAttributes="None" />
             </Grid>
 
-            <!-- ── Barra de acciones: con capturas (franja de horario + los 3 botones) ── -->
-            <VerticalStackLayout Grid.Row="3"
-                                 Spacing="0"
-                                 Padding="8,4,8,8"
-                                 BackgroundColor="{toolkit:AppThemeResource Background}"
-                                 IsVisible="{Binding TieneCapturas}">
+            <!-- ── Barra de acciones: con capturas ─────────────────────────── -->
+            <Grid Grid.Row="3"
+                  ColumnDefinitions="*,*,*"
+                  Padding="8,4,8,8"
+                  ColumnSpacing="8"
+                  BackgroundColor="{toolkit:AppThemeResource Background}"
+                  IsVisible="{Binding TieneCapturas}">
 
-            <!-- [DESACTIVADO] Franja de estado ("Se procesará el lunes 9:00 a.m." con
-                 reloj y chevron). Se apagó al quedar el coach mark de la mascota como
-                 único aviso de horario.
-                 ⚠ Al apagarla se perdió la ÚNICA forma de volver a leer el aviso: el
-                 coach mark sale una vez por lote y se retrae solo, y era el tap en esta
-                 franja lo que lo volvía a llamar. Si hace falta recuperar eso, esto es
-                 lo primero que hay que reactivar: IsVisible="{Binding MostrarAvisoHorario}".
-                 El handler OnAvisoHorarioTapped sigue existiendo y sigue apuntando al
-                 coach mark, así que revivirla es cambiar sólo esta línea. -->
-            <Grid IsVisible="False"
-                  ColumnDefinitions="Auto,*,Auto"
-                  ColumnSpacing="6"
-                  Padding="4,2,2,6">
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnAvisoHorarioTapped" />
-                </Grid.GestureRecognizers>
-                <Label Grid.Column="0"
-                       Text="{x:Static f:FluentUIFilled.clock_20_filled}"
-                       FontFamily="FluentUIFilled"
-                       FontSize="14"
-                       VerticalOptions="Center"
-                       InputTransparent="True"
-                       TextColor="{toolkit:AppThemeResource Primary}" />
-                <Label Grid.Column="1"
-                       Text="{Binding MensajeBreveHorario}"
-                       FontSize="11"
-                       VerticalOptions="Center"
-                       LineBreakMode="TailTruncation"
-                       InputTransparent="True"
-                       TextColor="{toolkit:AppThemeResource PrimaryText}" />
-                <Label Grid.Column="2"
-                       Text="{x:Static f:FluentUI.chevron_right_20_regular}"
-                       FontFamily="FluentUI"
-                       FontSize="14"
-                       VerticalOptions="Center"
-                       InputTransparent="True"
-                       TextColor="{toolkit:AppThemeResource SecondaryText}" />
-            </Grid>
-
-            <!-- Botones a 44 px (antes 50): la franja cuesta ~26 px y así se recuperan
-                 6. 44 es el mínimo táctil de Apple; no bajar más. -->
-            <Grid ColumnDefinitions="*,*,*"
-                  ColumnSpacing="8">
-
-                <Button Grid.Column="0"
-                        Text="Cancelar"
+                <Button Text="Cancelar"
                         Command="{Binding CancelarCommand}"
                         IsEnabled="{Binding EstaEnviando, Converter={StaticResource InvertedBoolConverter}}"
-                        BackgroundColor="Transparent"
-                        TextColor="{toolkit:AppThemeResource PrimaryText}"
-                        BorderColor="{toolkit:AppThemeResource SecondaryText}"
-                        BorderWidth="1.5"
-                        CornerRadius="12"
-                        HeightRequest="44"
-                        Padding="0"
-                        FontSize="15" />
+                        Style="{StaticResource SecondaryButton}"
+                        Padding="0" />
 
                 <Button x:Name="BtnCamaraCon"
                         Grid.Column="1"
                         Command="{Binding TomarFotoCommand}"
                         IsEnabled="{Binding EstaEnviando, Converter={StaticResource InvertedBoolConverter}}"
-                        BackgroundColor="{toolkit:AppThemeResource Primary}"
-                        TextColor="{toolkit:AppThemeResource OnPrimary}"
-                        CornerRadius="12"
-                        HeightRequest="44">
-                    <Button.Shadow>
-                        <Shadow Brush="{toolkit:AppThemeResource Shadow}" Offset="0,3" Radius="6" Opacity="0.35" />
-                    </Button.Shadow>
-                </Button>
-
-                <!-- Enviar + su badge de horario. El badge va montado en la esquina del
-                     botón porque es justo donde va a mirar el usuario cuando ya tiene
-                     fotos; así el aviso no necesita robar una fila del cuerpo. -->
-                <Grid Grid.Column="2">
+                        Style="{StaticResource PrimaryButton}"
+                        FontAttributes="None" />
 
                 <!-- Enviar: mismo aspecto siempre. Con un solo crédito envía directo; con ambos
                      abre el selector "Quién captura" y al elegir se hace el envío (IniciarEnvioCommand). -->
-                <Button Text="Enviar"
+                <Button Grid.Column="2"
+                        Text="Enviar"
                         Command="{Binding IniciarEnvioCommand}"
                         IsEnabled="{Binding PuedeEnviar}"
-                        BackgroundColor="{toolkit:AppThemeResource Primary}"
-                        TextColor="{toolkit:AppThemeResource OnPrimary}"
-                        CornerRadius="12"
-                        HeightRequest="44"
-                        Padding="14,0"
-                        FontSize="15"
-                        FontAttributes="Bold"
-                        ContentLayout="Left,6">
+                        Style="{StaticResource PrimaryButton}"
+                        ContentLayout="Left,8">
                     <Button.ImageSource>
                         <FontImageSource FontFamily="FluentUIFilled"
                                          Glyph="{x:Static f:FluentUIFilled.arrow_upload_20_filled}"
                                          Color="{toolkit:AppThemeResource OnPrimary}" />
                     </Button.ImageSource>
-                    <Button.Triggers>
-                        <DataTrigger TargetType="Button"
-                                     Binding="{Binding PuedeEnviar}"
-                                     Value="False">
-                            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Disabled}" />
-                            <Setter Property="Shadow" Value="{x:Null}" />
-                        </DataTrigger>
-                    </Button.Triggers>
-                    <Button.Shadow>
-                        <Shadow Brush="{toolkit:AppThemeResource Shadow}" Offset="0,3" Radius="6" Opacity="0.35" />
-                    </Button.Shadow>
                 </Button>
-
-                <!-- [DESACTIVADO] Badge de horario en la esquina del botón. Se apagó
-                     al entrar la franja de estado: con el texto ya visible arriba, el
-                     reloj sólo repetía el aviso sin decir nada por su cuenta. Se
-                     conserva por si se decide volver a él — para reactivarlo, cambiar
-                     IsVisible por {Binding MostrarAvisoHorario}.
-                     Queda medio fuera del botón a propósito: así el tap que abre el
-                     mensaje no se come el área útil de Enviar. El relieve lo dan el
-                     contorno negro y la sombra propia sobre el amarillo del botón. -->
-                <Border IsVisible="False"
-                        HorizontalOptions="End"
-                        VerticalOptions="Start"
-                        TranslationX="4"
-                        TranslationY="-8"
-                        WidthRequest="28"
-                        HeightRequest="28"
-                        Padding="0"
-                        StrokeShape="RoundRectangle 14"
-                        Stroke="Black"
-                        StrokeThickness="0"
-                        BackgroundColor="{toolkit:AppThemeResource Background}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnAvisoHorarioTapped" />
-                    </Border.GestureRecognizers>
-                    <Border.Shadow>
-                        <Shadow Brush="Black" Offset="0,3" Radius="5" Opacity="0.45" />
-                    </Border.Shadow>
-                    <!-- PrimaryText, no OnPrimary: el fondo ahora sigue al tema y en
-                         oscuro un glifo #1e1e1e sobre #141414 sería invisible. -->
-                    <Label Text="{x:Static f:FluentUIFilled.clock_20_filled}"
-                           FontFamily="FluentUIFilled"
-                           FontSize="25"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center"
-                           InputTransparent="True"
-                           TextColor="{toolkit:AppThemeResource PrimaryText}" />
-                </Border>
-
-                </Grid>
-
             </Grid>
-
-            </VerticalStackLayout>
 
         </Grid>
 
@@ -890,91 +474,64 @@
               InputTransparent="True"
               CascadeInputTransparent="False">
 
-        <!-- Tarjeta única: aviso de horario (si aplica) + selector "Quién captura".
-             Antes eran dos tarjetas apiladas de anchos distintos; ahora es una sola pieza.
-             El aviso vive aquí y no encima del botón Enviar porque es el único momento en
-             que el dato es ACCIONABLE: el usuario todavía puede mandar el lote a Mi
-             Equipo, que no depende del horario de Contabee. Sólo aparece con ambos
-             créditos, que es la única vía que abre este selector.
-             La superficie clara no es decorativa: contabeepet.png es line-art negro sobre
-             transparente y sobre el velo oscuro desaparecería.
-             Tres cosas de la sombra que es fácil romper:
-             · El Margin lateral tiene que ser MAYOR que el Radius de la sombra. Con
-               margin 8 y radius 10 la sombra no cabía y Android la recortaba contra el
-               borde de la pantalla — ese era el corte que se veía. Hoy: margin 20 sobre
-               radius 16.
-             · Opacity BAJO (0.35). Con Opacity=1 no se lee como sombra sino como una
-               mancha negra con filo duro.
-             · Stroke hairline: en tema oscuro una sombra negra sobre #141414 no se
-               distingue, y el filo claro es lo único que define el borde de la tarjeta
-               contra el scrim. -->
+        <!-- El Margin lateral de estas tarjetas tiene que ser MAYOR que el Radius de la sombra de
+             TarjetaPopup (16): si no cabe, Android la recorta contra el borde de la pantalla. -->
 
         <!-- ESTILO CLÁSICO (predeterminado): selector horizontal de la captura de
              referencia. La mascota se pinta en una capa posterior y esta tarjeta se
              recorre a la derecha cuando ambas coinciden. Tocar una opción envía. -->
         <Border x:Name="FlyoutCreditoClasico"
                 IsVisible="{Binding UsarEstiloClasicoHorario}"
-                BackgroundColor="{toolkit:AppThemeResource CardBackground}"
-                Stroke="{AppThemeBinding Light=#14000000, Dark=#33FFFFFF}"
-                StrokeThickness="1"
-                StrokeShape="RoundRectangle 20"
-                Padding="16,18"
+                Style="{StaticResource TarjetaPopup}"
                 HorizontalOptions="Fill"
                 VerticalOptions="End"
-                Margin="20,0,20,74">
-            <Border.Shadow>
-                <Shadow Brush="Black" Offset="0,6" Radius="16" Opacity="0.35" />
-            </Border.Shadow>
-            <VerticalStackLayout Spacing="14">
+                Margin="20,0,20,78">
+            <VerticalStackLayout Spacing="12">
                 <Label Text="Quién captura"
-                       HorizontalOptions="Center"
-                       FontSize="13"
-                       FontAttributes="Bold"
-                       TextColor="{toolkit:AppThemeResource PrimaryText}" />
+                       Style="{StaticResource Body2Strong}"
+                       HorizontalOptions="Center" />
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                     <!-- Mi Equipo (Autoservicio) -->
                     <Border Grid.Column="0"
-                            BackgroundColor="{toolkit:AppThemeResource Auto}"
-                            StrokeShape="RoundRectangle 22"
-                            StrokeThickness="0"
-                            Padding="6,10">
+                            Style="{StaticResource Segmento}"
+                            HeightRequest="56"
+                            BackgroundColor="{toolkit:AppThemeResource Auto}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSeleccionarCreditoAuto" />
                         </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="1" InputTransparent="True">
+                        <VerticalStackLayout VerticalOptions="Center" InputTransparent="True">
                             <Label Text="Mi Equipo"
-                                   FontAttributes="Bold"
-                                   FontSize="14"
+                                   Style="{StaticResource Body2Strong}"
                                    HorizontalOptions="Center"
+                                   LineBreakMode="NoWrap"
                                    TextColor="White" />
                             <Label Text="{Binding CreditosAutoservicio, StringFormat='{0} créditos'}"
-                                   FontSize="10"
-                                   Opacity="0.85"
+                                   Style="{StaticResource Caption2}"
                                    HorizontalOptions="Center"
+                                   LineBreakMode="NoWrap"
                                    TextColor="White" />
                         </VerticalStackLayout>
                     </Border>
 
                     <!-- Contabee (Captura) -->
                     <Border Grid.Column="1"
-                            BackgroundColor="{toolkit:AppThemeResource Captura}"
-                            StrokeShape="RoundRectangle 22"
-                            StrokeThickness="0"
-                            Padding="6,10">
+                            Style="{StaticResource Segmento}"
+                            HeightRequest="56"
+                            BackgroundColor="{toolkit:AppThemeResource Captura}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSeleccionarCreditoCaptura" />
                         </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="1" InputTransparent="True">
+                        <VerticalStackLayout VerticalOptions="Center" InputTransparent="True">
                             <Label Text="Contabee"
-                                   FontAttributes="Bold"
-                                   FontSize="14"
+                                   Style="{StaticResource Body2Strong}"
                                    HorizontalOptions="Center"
+                                   LineBreakMode="NoWrap"
                                    TextColor="{toolkit:AppThemeResource OnPrimary}" />
                             <Label Text="{Binding CreditosCaptura, StringFormat='{0} créditos'}"
-                                   FontSize="10"
-                                   Opacity="0.85"
+                                   Style="{StaticResource Caption2}"
                                    HorizontalOptions="Center"
+                                   LineBreakMode="NoWrap"
                                    TextColor="{toolkit:AppThemeResource OnPrimary}" />
                         </VerticalStackLayout>
                     </Border>
@@ -988,105 +545,30 @@
              sube desde abajo y pasa a ser un modal de decisión. No es sólo estética —
              pegada abajo, la tarjeta caía bajo el pulgar justo donde el usuario acababa
              de tocar Enviar, y era fácil encadenar el segundo toque sin leerla. En el
-             centro hay que subir la vista y la mano.
-             El Margin lo recalcula ActualizarMargenFlyout(); lo de aquí es el valor
-             inicial. -->
+             centro hay que subir la vista y la mano. -->
         <Border x:Name="FlyoutCreditoNuevo"
                 IsVisible="{Binding UsarEstiloNuevoHorario}"
-                BackgroundColor="{toolkit:AppThemeResource CardBackground}"
-                Stroke="{AppThemeBinding Light=#14000000, Dark=#33FFFFFF}"
-                StrokeThickness="1"
-                StrokeShape="RoundRectangle 20"
-                Padding="16,18"
+                Style="{StaticResource TarjetaPopup}"
                 HorizontalOptions="Fill"
-                VerticalOptions="Center"
-                Margin="20,0,20,0">
-            <Border.Shadow>
-                <Shadow Brush="Black" Offset="0,6" Radius="16" Opacity="0.35" />
-            </Border.Shadow>
-            <VerticalStackLayout Spacing="14">
-
-                <!-- [DESACTIVADO] Bloque del aviso de horario dentro del selector
-                     (mascota + título + mensaje + separador). Se apagó al quedar el
-                     coach mark como único aviso de horario.
-                     Era el aviso más defendible de los tres, porque es el único momento
-                     en que el dato es ACCIONABLE: aquí el usuario todavía puede mandar
-                     el lote a Mi Equipo, que no depende del horario de Contabee. Si
-                     alguno de los tres merece volver, es éste.
-                     Para reactivarlo: devolver los CUATRO elementos de abajo a
-                     IsVisible="{Binding FueraDeHorario}".
-                     Los cuatro comparten el mismo IsVisible en vez de ir envueltos en un
-                     layout extra: dentro de un VerticalStackLayout un hijo oculto no deja
-                     hueco ni arrastra su Spacing, así que la tarjeta queda exactamente
-                     como el selector de siempre. -->
-                <Image IsVisible="False"
-                       Source="contabeepet.png"
-                       Aspect="AspectFit"
-                       HeightRequest="150"
-                       HorizontalOptions="Center" />
-
-                <HorizontalStackLayout IsVisible="False"
-                                       Spacing="8"
-                                       HorizontalOptions="Center">
-                    <Label Text="{x:Static f:FluentUIFilled.clock_20_filled}"
-                           FontFamily="FluentUIFilled"
-                           FontSize="22"
-                           VerticalOptions="Center"
-                           TextColor="{toolkit:AppThemeResource Primary}" />
-                    <!-- Mismo título que el aviso amplio y el coach mark: es de donde
-                         toma su antecedente el "las procesaremos" del mensaje. -->
-                    <Label Text="Sigue enviando tus fotos"
-                           FontSize="17"
-                           FontAttributes="Bold"
-                           VerticalOptions="Center"
-                           TextColor="{toolkit:AppThemeResource PrimaryText}" />
-                </HorizontalStackLayout>
-
-                <Label IsVisible="False"
-                       Text="{Binding MensajeHorario}"
-                       FontSize="15"
-                       HorizontalTextAlignment="Center"
-                       LineBreakMode="WordWrap"
-                       TextColor="{toolkit:AppThemeResource SecondaryText}" />
-
-                <!-- Separador entre el aviso y el selector. Grid y no BoxView: el estilo
-                     implícito de BoxView le mete un BackgroundColor propio y en iOS el
-                     Color no pinta. -->
-                <Grid IsVisible="False"
-                      HeightRequest="1"
-                      BackgroundColor="{AppThemeBinding Light=#14000000, Dark=#33FFFFFF}" />
+                Margin="20,0">
+            <VerticalStackLayout Spacing="12">
 
                 <!-- ── [PROPUESTA] Modal de decisión ────────────────────────────
-                     Antes eran dos tarjetas de color lleno, una junto a otra, y tocar
-                     cualquiera de las dos ENVIABA en ese mismo toque. Eran botones de
-                     envío disfrazados de selector: no había manera de abrir el selector,
-                     mirar los dos saldos y salirse.
-                     Ahora son dos filas que sólo se marcan, y el envío lo dispara
-                     "Confirmar envío". Eso obliga a dos cambios más que van juntos:
-                     · Filas y no columnas: cada opción necesita una línea que explique
-                       qué implica ("Tu personal captura los datos"), y eso no cabe en
-                       media tarjeta. Es la información que faltaba para poder decidir.
-                     · Color de la marca y no de relleno: con las dos tarjetas pintadas a
-                       tope no se distinguía la ELEGIDA de la otra. Ahora el relleno es
-                       tenue y el trazo grueso es lo que dice cuál está marcada. -->
-                <Label Text="¿Quién captura estos tickets?"
-                       FontSize="17"
-                       FontAttributes="Bold"
-                       TextColor="{toolkit:AppThemeResource PrimaryText}" />
-
-                <!-- El costo va aquí arriba y no junto al botón: es la consecuencia de
-                     la decisión, y se lee ANTES de elegir. -->
-                <Label Text="Se descontará 1 crédito por ticket."
-                       Margin="0,-10,0,0"
-                       FontSize="12.5"
-                       TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                     Dos filas que sólo se marcan; el envío lo dispara "Confirmar envío". Así se
+                     puede abrir, mirar los dos saldos y salir sin enviar.
+                     Filas y no columnas: cada opción necesita una línea que explique qué
+                     implica, y eso no cabe en media tarjeta.
+                     El costo va arriba y no junto al botón: es la consecuencia de la decisión y
+                     se lee ANTES de elegir. -->
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="¿Quién captura estos tickets?" Style="{StaticResource Title3}" />
+                    <Label Text="Se descontará 1 crédito por ticket."
+                           Style="{StaticResource Caption1}"
+                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                </VerticalStackLayout>
 
                 <!-- Mi equipo (Autoservicio) -->
-                <Border BackgroundColor="{AppThemeBinding Light=#0A2456C9, Dark=#1A2456C9}"
-                        Stroke="{AppThemeBinding Light=#14000000, Dark=#33FFFFFF}"
-                        StrokeThickness="1"
-                        StrokeShape="RoundRectangle 14"
-                        Padding="12,10">
+                <Border Style="{StaticResource Selector}" Padding="12">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnSeleccionarCreditoAuto" />
                     </Border.GestureRecognizers>
@@ -1097,31 +579,21 @@
                         </DataTrigger>
                     </Border.Triggers>
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" InputTransparent="True">
-                        <Label Grid.Row="0" Grid.Column="0"
-                               Text="Mi equipo"
-                               FontSize="15"
-                               FontAttributes="Bold"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}" />
-                        <Label Grid.Row="0" Grid.Column="1"
+                        <Label Text="Mi equipo" Style="{StaticResource Body2Strong}" />
+                        <Label Grid.Column="1"
                                Text="{Binding CreditosAutoservicio, StringFormat='{0} créditos'}"
-                               FontSize="12"
-                               FontAttributes="Bold"
+                               Style="{StaticResource Caption1Strong}"
                                VerticalOptions="Center"
                                TextColor="{Binding ColorCreditosAutoservicio}" />
-                        <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                        <Label Grid.Row="1" Grid.ColumnSpan="2"
                                Text="Tu personal captura los datos."
-                               FontSize="12"
+                               Style="{StaticResource Caption1}"
                                TextColor="{toolkit:AppThemeResource SecondaryText}" />
                     </Grid>
                 </Border>
 
                 <!-- Contabee (Captura) -->
-                <Border Margin="0,-6,0,0"
-                        BackgroundColor="{AppThemeBinding Light=#14FEC001, Dark=#1AFEC001}"
-                        Stroke="{AppThemeBinding Light=#14000000, Dark=#33FFFFFF}"
-                        StrokeThickness="1"
-                        StrokeShape="RoundRectangle 14"
-                        Padding="12,10">
+                <Border Style="{StaticResource Selector}" Padding="12">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnSeleccionarCreditoCaptura" />
                     </Border.GestureRecognizers>
@@ -1132,50 +604,30 @@
                         </DataTrigger>
                     </Border.Triggers>
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" InputTransparent="True">
-                        <Label Grid.Row="0" Grid.Column="0"
-                               Text="Contabee"
-                               FontSize="15"
-                               FontAttributes="Bold"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}" />
-                        <Label Grid.Row="0" Grid.Column="1"
+                        <Label Text="Contabee" Style="{StaticResource Body2Strong}" />
+                        <Label Grid.Column="1"
                                Text="{Binding CreditosCaptura, StringFormat='{0} créditos'}"
-                               FontSize="12"
-                               FontAttributes="Bold"
+                               Style="{StaticResource Caption1Strong}"
                                VerticalOptions="Center"
                                TextColor="{Binding ColorCreditosCaptura}" />
-                        <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                        <Label Grid.Row="1" Grid.ColumnSpan="2"
                                Text="Nosotros capturamos por ti."
-                               FontSize="12"
+                               Style="{StaticResource Caption1}"
                                TextColor="{toolkit:AppThemeResource SecondaryText}" />
                     </Grid>
                 </Border>
 
                 <!-- Volver a la izquierda y angosto, Confirmar a la derecha ocupando el
-                     resto: el peso visual tiene que estar en la acción, no en la salida.
-                     Confirmar toma el color del crédito MARCADO (ColorCreditoActivo), así
-                     que cambia de azul a amarillo al cambiar de fila — es el eco que
-                     confirma qué se eligió sin tener que volver a mirar arriba. -->
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                    <Button Grid.Column="0"
-                            Text="Volver"
+                     resto: el peso visual tiene que estar en la acción, no en la salida. -->
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Button Text="Volver"
                             Clicked="OnVolverFlyoutCredito"
-                            BackgroundColor="Transparent"
-                            TextColor="{toolkit:AppThemeResource PrimaryText}"
-                            BorderColor="{toolkit:AppThemeResource SecondaryText}"
-                            BorderWidth="1.5"
-                            CornerRadius="12"
-                            HeightRequest="44"
-                            Padding="18,0"
-                            FontSize="15" />
+                            Style="{StaticResource SecondaryButton}"
+                            Padding="16,0" />
                     <Button Grid.Column="1"
                             Text="Confirmar envío"
                             Clicked="OnConfirmarEnvio"
-                            BackgroundColor="{Binding ColorCreditoActivo}"
-                            TextColor="{Binding ColorContrasteCredito}"
-                            CornerRadius="12"
-                            HeightRequest="44"
-                            FontSize="15"
-                            FontAttributes="Bold" />
+                            Style="{StaticResource PrimaryButton}" />
                 </Grid>
             </VerticalStackLayout>
         </Border>
@@ -1193,17 +645,11 @@
              ⚠ El Margin lo RECALCULA la página en ActualizarMargenAviso(); lo de aquí
              es sólo el valor inicial. El superior sale de dónde empieza la zona de
              fotos (para no tapar los formularios, cuyo alto cambia al desplegar "Más
-             opciones") y el inferior se estira para librar el selector cuando se abre.
-             Para volver al cuadro de diálogo horizontal: cambiar el tipo por
-             views:MascotaAvisoView, que expone la misma API de mostrar/ocultar. Lo que
-             NO expone es AnchoOcupado, que ActualizarMargenFlyout() usa para acomodar el
-             selector en el hueco a la derecha de la mascota; en un cuadro horizontal ese
-             hueco no existe, así que el cambio de tipo pide también volver el selector a
-             su ancho completo. -->
+             opciones") y el inferior libra la barra de botones. -->
         <views:MascotaVinetaView x:Name="AvisoMascotaHorario"
                                  Titulo="Sigue enviando tus fotos"
                                  Mensaje="{Binding MensajeHorario}"
-                                 Margin="0,0,0,56" />
+                                 Margin="0,0,0,60" />
 
         <!-- ══════════════════════════════════════════════════════════════════════
              OVERLAY DE ENVÍO
@@ -1217,11 +663,9 @@
                                  Spacing="24"
                                  Padding="40">
 
-                <Label Text="Enviando Capturas ..."
-                       FontSize="20"
-                       FontAttributes="Bold"
-                       HorizontalOptions="Center"
-                       TextColor="{toolkit:AppThemeResource PrimaryText}" />
+                <Label Text="Enviando capturas…"
+                       Style="{StaticResource Title3}"
+                       HorizontalOptions="Center" />
 
                 <!-- Círculo de progreso -->
                 <Grid WidthRequest="160" HeightRequest="160"
@@ -1232,11 +676,9 @@
                                   HorizontalOptions="Center"
                                   VerticalOptions="Center" />
                     <Label Text="{Binding EnviandoProgreso, StringFormat='{0:P0}'}"
-                           FontSize="24"
-                           FontAttributes="Bold"
+                           Style="{StaticResource Title2}"
                            HorizontalOptions="Center"
-                           VerticalOptions="Center"
-                           TextColor="{toolkit:AppThemeResource PrimaryText}" />
+                           VerticalOptions="Center" />
                 </Grid>
 
             </VerticalStackLayout>

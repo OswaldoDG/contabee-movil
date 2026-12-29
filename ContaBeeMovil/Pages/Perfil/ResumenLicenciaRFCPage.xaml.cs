@@ -84,9 +84,9 @@ public partial class ResumenLicenciaRFCPage : ContentPage
 
     private void Pintar(DtoLicenciamiento2 lic)
     {
-        LblCreditosCaptura.Text = lic.CreditosDisponibles.ToString();
-        LblCreditosColab.Text   = lic.CreditosColabDisponibles.ToString();
-        LblCreditosAuto.Text    = lic.CreditosAutoDisponibles.ToString();
+        SaldoCaptura.Cantidad = lic.CreditosDisponibles;
+        SaldoColab.Cantidad   = lic.CreditosColabDisponibles;
+        SaldoAuto.Cantidad    = lic.CreditosAutoDisponibles;
     }
 
     private void SetLoading(bool cargando)
