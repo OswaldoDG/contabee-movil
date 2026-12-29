@@ -30,18 +30,20 @@
                 </sf:SfTextInputLayout>
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                    <views:SelectorFlotante x:Name="SelectorPersona" Titulo="Persona" />
+                    <views:SelectorFlotante x:Name="SelectorPersona" Style="{StaticResource SelectorCampo}" Titulo="Persona" />
 
-                    <!-- El error va corto: el campo mide media pantalla -->
+                    <!-- Mide media pantalla: el error va corto y el nombre siempre arriba, porque adentro no cabe junto al contador -->
                     <sf:SfTextInputLayout x:Name="LayoutCp"
                                           Grid.Column="1"
                                           Hint="Código postal"
+                                          IsHintAlwaysFloated="True"
                                           ErrorText="Son 5 dígitos."
                                           VerticalOptions="Start">
                         <sf:SfTextInputLayout.TrailingView>
                             <Label x:Name="LabelCpCounter" Text="0/5" Style="{StaticResource ContadorCampo}" />
                         </sf:SfTextInputLayout.TrailingView>
                         <Entry x:Name="EntryCp"
+                               Placeholder="5 dígitos"
                                Keyboard="Numeric"
                                MaxLength="5"
                                TextChanged="EntryCp_TextChanged" />
@@ -49,7 +51,7 @@
                 </Grid>
 
                 <VerticalStackLayout Spacing="4">
-                    <views:SelectorFlotante x:Name="SelectorRegimen" Titulo="Régimen" />
+                    <views:SelectorFlotante x:Name="SelectorRegimen" Style="{StaticResource SelectorCampo}" Titulo="Régimen" />
                     <Label x:Name="LblRegimenError"
                            Text="Selecciona un régimen fiscal."
                            Style="{StaticResource Caption1}"
@@ -102,7 +104,7 @@
                         <Entry x:Name="EntryMunicipio" ReturnType="Done" />
                     </sf:SfTextInputLayout>
 
-                    <views:SelectorFlotante x:Name="SelectorEntidadFederativa" Titulo="Entidad federativa" />
+                    <views:SelectorFlotante x:Name="SelectorEntidadFederativa" Style="{StaticResource SelectorCampo}" Titulo="Entidad federativa" />
                 </VerticalStackLayout>
 
                 <views:Casilla x:Name="ChkCompartido" IsChecked="True" IsVisible="False" />

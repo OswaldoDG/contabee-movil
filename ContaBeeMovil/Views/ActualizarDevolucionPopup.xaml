@@ -14,7 +14,6 @@
                 <Label Text="Editar"
                        Style="{StaticResource Title3}"
                        HorizontalOptions="Center" />
-                <BoxView Style="{StaticResource Divider}" />
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                     <VerticalStackLayout Spacing="4">

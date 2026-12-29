@@ -26,7 +26,6 @@
                         HorizontalOptions="Center">
                     <Label Text="Sin créditos" Style="{StaticResource EtiquetaTextoError}" />
                 </Border>
-                <BoxView Style="{StaticResource Divider}" />
 
                 <!-- Creación y vencimiento -->
                 <Grid ColumnDefinitions="2*,3*"
@@ -42,7 +41,7 @@
                     <Label Grid.Column="1" Text="Vence" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                     <Border Grid.Row="1"
                             Grid.Column="1"
-                            Style="{StaticResource Selector}"
+                            Style="{StaticResource SelectorCampoFondo}"
                             HeightRequest="{StaticResource AltoCampo}">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                             <Label Text="{x:Static f:FluentUI.calendar_ltr_20_regular}"
@@ -60,6 +59,8 @@
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Para" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                     <views:SelectorFlotante x:Name="SelectorDestinatario"
+                                            Style="{StaticResource SelectorCampo}"
+                                            Margin="0"
                                             Titulo="Destinatario"
                                             MaxAltoLista="240" />
                 </VerticalStackLayout>

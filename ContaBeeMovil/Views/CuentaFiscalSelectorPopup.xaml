@@ -66,10 +66,9 @@
                     </Border>
                 </Grid>
             </Border>
-            <BoxView Style="{StaticResource Divider}" />
 
             <ScrollView MaximumHeightRequest="300">
-                <VerticalStackLayout x:Name="PanelLista" Spacing="8" />
+                <VerticalStackLayout x:Name="PanelLista" Spacing="4" />
             </ScrollView>
 
         </VerticalStackLayout>

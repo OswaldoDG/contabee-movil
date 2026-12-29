@@ -1,5 +1,4 @@
 using ContaBeeMovil.Helpers;
-using Microsoft.Maui.Controls.Shapes;
 
 namespace ContaBeeMovil.Services.Notifications;
 
@@ -138,10 +137,8 @@ public class ServicioToast : IServicioToast
         return capaFallback;
     }
 
-    private static Grid ConstruirVista(string mensaje, ToastIcono icono, ToastPosicion posicion, CancellationTokenSource cts)
+    private static Border ConstruirVista(string mensaje, ToastIcono icono, ToastPosicion posicion, CancellationTokenSource cts)
     {
-        var color = UIHelpers.GetColor("Primary");
-
         var (verticalOptions, margin) = posicion switch
         {
             // Mismo margen a ambos lados (arriba y al centro quedaba cargado a la izquierda).
@@ -151,17 +148,41 @@ public class ServicioToast : IServicioToast
             _                    => (LayoutOptions.Start,  new Thickness(20, 50, 20, 0))
         };
 
-        var frame = new Border
+        var iconoLabel = new Label
         {
-            BackgroundColor = Color.FromArgb("00FFFFFF"),
-            StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(5, 5, 5, 150) },
-            HorizontalOptions = LayoutOptions.Fill,
-            VerticalOptions = LayoutOptions.Center,
-            // Explícito: el estilo implícito de Border pone 15 parejo.
-            Padding = new Thickness(14, 12, 12, 12),
+            Text = icono switch
+            {
+                ToastIcono.Error   => Fonts.FluentUIFilled.dismiss_circle_24_filled,
+                ToastIcono.Warning => Fonts.FluentUIFilled.warning_24_filled,
+                _                  => Fonts.FluentUIFilled.info_24_filled,
+            },
         };
+        UIHelpers.AsignarEstilo(iconoLabel, "Icono24");
+        iconoLabel.FontFamily = Fonts.FluentUIFilled.FontFamily;
+        // Arriba: con varias líneas acompaña a la primera en vez de flotar a media altura.
+        iconoLabel.VerticalOptions = LayoutOptions.Start;
+        iconoLabel.TextColor = UIHelpers.GetColor(icono switch
+        {
+            ToastIcono.Error   => "Error",
+            ToastIcono.Warning => "Warning",
+            _                  => "Success",
+        });
 
-        var grid = new Grid
+        var mensajeLabel = new Label
+        {
+            Text = mensaje,
+            MaxLines = 4,
+            LineBreakMode = LineBreakMode.TailTruncation,
+            VerticalOptions = LayoutOptions.Center,
+        };
+        UIHelpers.AsignarEstilo(mensajeLabel, "Body2Strong");
+
+        var cerrarLabel = new Label { Text = Fonts.FluentUI.dismiss_20_regular };
+        UIHelpers.AsignarEstilo(cerrarLabel, "Icono20");
+        cerrarLabel.VerticalOptions = LayoutOptions.Start;
+        cerrarLabel.TextColor = UIHelpers.GetColor("SecondaryText");
+
+        var contenido = new Grid
         {
             ColumnDefinitions =
             {
@@ -170,130 +191,20 @@ public class ServicioToast : IServicioToast
                 new ColumnDefinition { Width = GridLength.Auto },
             },
             ColumnSpacing = 12,
-            VerticalOptions = LayoutOptions.Center,
-            HorizontalOptions = LayoutOptions.Fill,
         };
+        contenido.Add(iconoLabel, 0, 0);
+        contenido.Add(mensajeLabel, 1, 0);
+        contenido.Add(cerrarLabel, 2, 0);
 
-        var colorIcono = UIHelpers.GetColor(icono switch
-        {
-            ToastIcono.Error   => "Error",
-            ToastIcono.Warning => "Warning",
-            _                  => "Success",
-        });
-        var textoIcono = icono switch
-        {
-            ToastIcono.Info    => "i",
-            ToastIcono.Warning => "!",
-            ToastIcono.Error   => "✕",
-            _                  => "i"
-        };
-
-        var iconFrame = new Border
-        {
-            BackgroundColor = colorIcono,
-            StrokeShape = new RoundRectangle { CornerRadius = 14 },
-            Stroke = Colors.Transparent,
-            WidthRequest = 28,
-            HeightRequest = 28,
-            Padding = 0,
-            // Arriba: con varias líneas acompaña a la primera en vez de flotar a media altura.
-            VerticalOptions = LayoutOptions.Start,
-            Shadow = new Shadow
-            {
-                Brush = new SolidColorBrush(Colors.Black),
-                Offset = new Point(0, 2),
-                Radius = 4f,
-                Opacity = 0.25f,
-            },
-            Content = new Label
-            {
-                Text = textoIcono,
-                TextColor = Colors.White,
-                FontSize = 14,
-                FontAttributes = FontAttributes.Bold,
-                HorizontalOptions = LayoutOptions.Center,
-                VerticalOptions = LayoutOptions.Center,
-            }
-        };
-
-        var label = new Label
-        {
-            Text = mensaje,
-            TextColor = UIHelpers.GetColor("PrimaryText"),
-            FontSize = 15,
-            FontAttributes = FontAttributes.Bold,
-            LineHeight = 1.15,
-            MaxLines = 4,
-            LineBreakMode = LineBreakMode.TailTruncation,
-            VerticalOptions = LayoutOptions.Center,
-            HorizontalOptions = LayoutOptions.Fill,
-        };
-
-        var closeLabel = new Label
-        {
-            Text = "✕",
-            TextColor = Color.FromArgb("#999999"),
-            FontSize = 16,
-            // Arriba a la derecha: con mensajes largos ya no queda junto a la curva.
-            VerticalOptions = LayoutOptions.Start,
-            Margin = new Thickness(0, 3, 0, 0),
-        };
-
-        var accent = new BoxView
-        {
-            Color = color,
-            CornerRadius = new CornerRadius(5, 5, 5, 5),
-            BackgroundColor = Color.FromArgb("00FFFFFF"),
-            Shadow = new Shadow
-            {
-                Brush = new SolidColorBrush(Colors.Black),
-                Offset = new Point(0, 8),
-                Radius = 20f,
-                Opacity = 0.35f,
-            },
-        };
-
-        var accent2 = new BoxView
-        {
-            Color = UIHelpers.GetColor("Background"),
-            CornerRadius = new CornerRadius(5, 5, 5, 150),
-            BackgroundColor = Color.FromArgb("00FFFFFF"),
-            // Volumen: el panel se levanta un poco sobre el marco amarillo.
-            Shadow = new Shadow
-            {
-                Brush = new SolidColorBrush(Colors.Black),
-                Offset = new Point(0, 1.5),
-                Radius = 4f,
-                Opacity = 0.18f,
-            },
-        };
-
-        var stack = new Grid { HorizontalOptions = LayoutOptions.Fill };
-
-        var wrapper = new Grid
-        {
-            Margin = margin,
-            VerticalOptions = verticalOptions,
-            HorizontalOptions = LayoutOptions.Fill,
-        };
-
-        grid.Add(iconFrame, 0, 0);
-        grid.Add(label, 1, 0);
-        grid.Add(closeLabel, 2, 0);
-
-        frame.Content = grid;
-
-        stack.Children.Add(accent2);
-        stack.Children.Add(frame);
-        stack.Padding = new Thickness(3, 3);
-
-        wrapper.Children.Add(accent);
-        wrapper.Children.Add(stack);
+        var toast = new Border { Content = contenido };
+        UIHelpers.AsignarEstilo(toast, "Toast");
+        toast.Margin = margin;
+        toast.VerticalOptions = verticalOptions;
 
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => cts.Cancel();
-        wrapper.GestureRecognizers.Add(tap);
+        toast.GestureRecognizers.Add(tap);
 
-        return wrapper;
+        return toast;
     }
 }

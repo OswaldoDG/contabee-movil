@@ -84,6 +84,7 @@
             <sf:SfTextInputLayout Hint="Notas">
                 <Editor AutoSize="TextChanges" />
             </sf:SfTextInputLayout>
+            <views:SelectorFlotante Style="{StaticResource SelectorCampo}" Titulo="En un formulario" />
             <views:SelectorFlotante x:Name="Selector" Titulo="Elige una opción" />
             <HorizontalStackLayout Spacing="8">
                 <views:SelectorFlotante x:Name="ChipConValor" Style="{StaticResource ChipFiltro}" />

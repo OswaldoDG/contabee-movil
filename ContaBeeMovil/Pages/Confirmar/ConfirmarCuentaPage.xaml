@@ -48,14 +48,11 @@
                     <!-- Error -->
                     <Border x:Name="ErrorIcon"
                             IsVisible="False"
-                            WidthRequest="90"
-                            HeightRequest="90"
-                            BackgroundColor="{toolkit:AppThemeResource ErrorRelleno}"
-                            Padding="0"
-                            HorizontalOptions="Center">
+                            Style="{StaticResource CirculoVacio}"
+                            BackgroundColor="{toolkit:AppThemeResource EstadoError}">
                         <Label Text="{x:Static f:FluentUI.dismiss_48_regular}"
                                Style="{StaticResource Icono48}"
-                               TextColor="White"
+                               TextColor="{toolkit:AppThemeResource EstadoErrorTexto}"
                                HorizontalOptions="Center"
                                VerticalOptions="Center"/>
                     </Border>

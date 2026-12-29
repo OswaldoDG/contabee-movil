@@ -8,38 +8,30 @@
                Background="Transparent">
 
     <Border x:Name="ContenedorPopup" Style="{StaticResource TarjetaPopup}">
-        <VerticalStackLayout Spacing="8">
+        <VerticalStackLayout Spacing="12">
 
             <!-- Título -->
             <Label Text="Confirmar registro"
                    Style="{StaticResource Title3}"
                    HorizontalOptions="Center" />
 
-            <BoxView Style="{StaticResource Divider}" />
-
-            <!-- RFC destacado -->
-            <Border BackgroundColor="{toolkit:AppThemeResource Primary}" Padding="12">
+            <!-- RFC y nombre o razón social -->
+            <VerticalStackLayout Spacing="4">
                 <Label x:Name="LblRfc"
-                       Style="{StaticResource Title3}"
-                       TextColor="{toolkit:AppThemeResource OnPrimary}"
+                       Style="{StaticResource Title2}"
+                       HorizontalOptions="Center" />
+                <Label x:Name="LblNombre"
+                       Style="{StaticResource Body2Strong}"
                        HorizontalOptions="Center"
-                       CharacterSpacing="2" />
-            </Border>
-
-            <!-- Nombre / Razón social -->
-            <Label x:Name="LblNombre"
-                   Style="{StaticResource Body2Strong}"
-                   HorizontalOptions="Center"
-                   HorizontalTextAlignment="Center" />
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
 
             <BoxView Style="{StaticResource Divider}" />
 
             <!-- Régimen ancho completo -->
             <VerticalStackLayout Spacing="2">
-                <Label Text="Régimen" Style="{StaticResource SectionHeader}" Margin="0" />
-                <Label x:Name="LblRegimenCodigo"
-                       Style="{StaticResource Body2Strong}"
-                       TextColor="{toolkit:AppThemeResource StatLabel}" />
+                <Label Text="Régimen" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                <Label x:Name="LblRegimenCodigo" Style="{StaticResource Body2Strong}" />
                 <Label x:Name="LblRegimenDesc"
                        Style="{StaticResource Caption1}"
                        MaxLines="2"
@@ -48,14 +40,11 @@
 
             <!-- Direcciones (visible solo si existen) -->
             <VerticalStackLayout x:Name="SeccionDireccion" Spacing="4">
-                <BoxView Style="{StaticResource Divider}" />
-                <Label Text="Dirección fiscal" Style="{StaticResource SectionHeader}" Margin="0" />
+                <Label Text="Dirección fiscal" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                 <ScrollView x:Name="ScrollDirecciones">
                     <VerticalStackLayout x:Name="ContenedorDirecciones" Spacing="8" />
                 </ScrollView>
             </VerticalStackLayout>
-
-            <BoxView Style="{StaticResource Divider}" />
 
             <!-- Tipo de persona -->
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">

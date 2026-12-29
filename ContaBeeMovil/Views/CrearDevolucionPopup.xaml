@@ -22,7 +22,6 @@
                     HorizontalOptions="Center">
                 <Label Text="Sin créditos" Style="{StaticResource EtiquetaTextoError}" />
             </Border>
-            <BoxView Style="{StaticResource Divider}" />
 
             <sf:SfTextInputLayout Hint="Descripción" IsHintAlwaysFloated="True">
                 <Editor x:Name="EntryDescripcion" HeightRequest="88" />

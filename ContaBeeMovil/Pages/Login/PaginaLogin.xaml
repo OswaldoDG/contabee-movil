@@ -120,9 +120,7 @@
 
             <!-- Banner: cuenta no activada -->
             <Border IsVisible="{Binding CuentaNoActivada}"
-                    StrokeThickness="1"
-                    Stroke="{toolkit:AppThemeResource Warning}"
-                    BackgroundColor="{toolkit:AppThemeResource CardBackground}"
+                    Style="{StaticResource ElevatedCard}"
                     Padding="12"
                     Margin="0,0,0,4">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">

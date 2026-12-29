@@ -116,7 +116,7 @@
                     <FontImageSource Glyph="{x:Static f:FluentUI.send_20_regular}"
                                      FontFamily="FluentUI"
                                      Size="20"
-                                     Color="{toolkit:AppThemeResource OnPrimary}" />
+                                     Color="{Binding TextColor, Source={x:Reference BtnEnviar}, x:DataType=Button}" />
                 </Button.ImageSource>
             </Button>
             <Label Text="Corrige el correo marcado para continuar"

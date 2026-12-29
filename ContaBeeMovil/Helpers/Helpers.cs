@@ -76,15 +76,14 @@ public static class UIHelpers
         var label = new Label
         {
             Text              = texto,
-            FontAttributes    = FontAttributes.Bold,
+            FontAttributes    = seleccionado ? FontAttributes.Bold : FontAttributes.None,
             FontSize          = 15,
-            HorizontalOptions = LayoutOptions.Center,
-            TextColor         = seleccionado ? GetColor("OnPrimary") : GetColor("SecondaryText"),
+            TextColor         = seleccionado ? GetColor("OnPrimary") : GetColor("PrimaryText"),
         };
 
         var borde = new Border
         {
-            BackgroundColor = seleccionado ? GetColor("Primary") : GetColor("Alternate"),
+            BackgroundColor = seleccionado ? GetColor("Primary") : Colors.Transparent,
             StrokeThickness = 0,
             StrokeShape     = new RoundRectangle { CornerRadius = 12 },
             Padding         = new Thickness(16, 14),

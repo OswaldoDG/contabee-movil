@@ -356,14 +356,12 @@
                     Style="{StaticResource ElevatedCard}"
                     Margin="8,0,8,4"
                     Padding="8">
-                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
-                    <BoxView Style="{StaticResource Franja}" />
-                    <Label Grid.Column="1"
-                           Text="{x:Static f:FluentUI.clock_20_regular}"
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Label Text="{x:Static f:FluentUI.clock_20_regular}"
                            Style="{StaticResource Icono20}" />
                     <!-- WordWrap y no TailTruncation: lo que se truncaría es justo la hora,
                          que es lo único que el usuario necesita de esta franja. -->
-                    <Label Grid.Column="2"
+                    <Label Grid.Column="1"
                            Text="{Binding MensajeFranjaHorario}"
                            Style="{StaticResource Caption1}"
                            LineBreakMode="WordWrap"
@@ -418,7 +416,8 @@
 
                 <!-- Enviar: mismo aspecto siempre. Con un solo crédito envía directo; con ambos
                      abre el selector "Quién captura" y al elegir se hace el envío (IniciarEnvioCommand). -->
-                <Button Grid.Column="2"
+                <Button x:Name="BtnEnviar"
+                        Grid.Column="2"
                         Text="Enviar"
                         Command="{Binding IniciarEnvioCommand}"
                         IsEnabled="{Binding PuedeEnviar}"
@@ -427,7 +426,7 @@
                     <Button.ImageSource>
                         <FontImageSource FontFamily="FluentUIFilled"
                                          Glyph="{x:Static f:FluentUIFilled.arrow_upload_20_filled}"
-                                         Color="{toolkit:AppThemeResource OnPrimary}" />
+                                         Color="{Binding TextColor, Source={x:Reference BtnEnviar}, x:DataType=Button}" />
                     </Button.ImageSource>
                 </Button>
             </Grid>
@@ -442,9 +441,8 @@
              la animación de entrada y durante esos milisegundos dejaría los bordes de la
              pantalla sin cubrir.
              Grid y no BoxView: en iOS el BoxView no pintaba el Color (la página se veía
-             sin atenuar) y encima el estilo implícito de BoxView le mete un
-             BackgroundColor gris opaco que hay que anular a mano. BackgroundColor sobre
-             un layout se comporta igual en las dos plataformas.
+             sin atenuar). BackgroundColor sobre un layout se comporta igual en las dos
+             plataformas.
              Overlay y no el color Background: pintar el fondo de la página con su propio
              color no atenúa nada, sólo lo tapa y se pierde la noción de que hay algo
              detrás. -->

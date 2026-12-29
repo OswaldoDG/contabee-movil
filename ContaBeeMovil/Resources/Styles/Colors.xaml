@@ -55,7 +55,6 @@
     <!-- ACCENT COLORS                             -->
     <!-- ========================================= -->
     <toolkit:AppThemeColor x:Key="Accent1" Light="#cdced0" Dark="#4a4a4a" />
-    <toolkit:AppThemeColor x:Key="Accent3" Light="#fefdfc" Dark="#d8d9db" />
 
     <!-- ========================================= -->
     <!-- SEMANTIC COLORS                           -->

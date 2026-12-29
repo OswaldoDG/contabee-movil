@@ -10,10 +10,9 @@
         <VerticalStackLayout Spacing="12">
 
             <Label Text="Dirección fiscal" Style="{StaticResource Title3}" HorizontalOptions="Center" />
-            <BoxView Style="{StaticResource Divider}" />
 
             <ScrollView MaximumHeightRequest="340">
-                <VerticalStackLayout x:Name="PanelLista" Spacing="8" />
+                <VerticalStackLayout x:Name="PanelLista" Spacing="4" />
             </ScrollView>
 
         </VerticalStackLayout>

@@ -17,7 +17,6 @@
                 <Label Text="Vincular usuario"
                        Style="{StaticResource Title3}"
                        HorizontalOptions="Center" />
-                <BoxView Style="{StaticResource Divider}" />
 
                 <sf:SfTextInputLayout Hint="Nombre">
                     <Entry Text="{Binding Nombre}" IsEnabled="{Binding NoCargando}" />

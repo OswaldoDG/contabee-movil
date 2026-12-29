@@ -14,7 +14,6 @@
                    Text="Crear tarjeta"
                    Style="{StaticResource Title3}"
                    HorizontalOptions="Center" />
-            <BoxView Style="{StaticResource Divider}" />
 
             <sf:SfTextInputLayout Hint="Alias">
                 <Entry x:Name="EntryAlias" ReturnType="Next" TextChanged="OnAliasChanged" />

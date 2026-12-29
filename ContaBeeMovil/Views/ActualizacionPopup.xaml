@@ -10,95 +10,70 @@
     <!-- Popup dedicado al aviso de nueva versión. NO reutiliza AlertaPopup a
          propósito: aquél es el alert genérico de toda la app y no debe cargar
          con la identidad visual de esta pantalla. -->
-    <Border x:Name="ContenedorPopup"
-            Style="{StaticResource TarjetaPopup}"
-            Padding="0">
+    <Border x:Name="ContenedorPopup" Style="{StaticResource TarjetaPopup}">
 
-        <VerticalStackLayout Spacing="0">
+        <VerticalStackLayout Spacing="12">
 
-            <!-- ── HERO: banda de marca con el ícono ── -->
-            <Grid HeightRequest="118"
-                  BackgroundColor="{toolkit:AppThemeResource Primary}">
-
-                <!-- Círculos decorativos, apenas visibles sobre el amarillo -->
-                <Ellipse WidthRequest="150" HeightRequest="150"
-                         Fill="White" Opacity="0.16"
-                         HorizontalOptions="Start" VerticalOptions="Start"
-                         TranslationX="-55" TranslationY="-70"
-                         InputTransparent="True" />
-                <Ellipse WidthRequest="90" HeightRequest="90"
-                         Fill="White" Opacity="0.12"
-                         HorizontalOptions="End" VerticalOptions="End"
-                         TranslationX="30" TranslationY="40"
-                         InputTransparent="True" />
-
-                <Ellipse WidthRequest="72" HeightRequest="72"
-                         Fill="{toolkit:AppThemeResource Accent3}"
-                         HorizontalOptions="Center" VerticalOptions="Center" />
+            <Border Style="{StaticResource CirculoVacio}" Margin="0,8,0,0">
                 <Label Text="{x:Static f:FluentUIFilled.arrow_download_24_filled}"
                        Style="{StaticResource Icono32}"
                        FontFamily="FluentUIFilled"
-                       TextColor="{toolkit:AppThemeResource OnPrimary}"
                        HorizontalOptions="Center" />
-            </Grid>
+            </Border>
 
-            <!-- ── CUERPO ── -->
-            <VerticalStackLayout Padding="16" Spacing="12">
+            <Label x:Name="LblTitulo"
+                   Text="Actualización disponible"
+                   Style="{StaticResource Title3}"
+                   TextColor="{toolkit:AppThemeResource PrimaryText}"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center" />
 
-                <Label x:Name="LblTitulo"
-                       Text="Actualización disponible"
-                       Style="{StaticResource Title3}"
-                       TextColor="{toolkit:AppThemeResource PrimaryText}"
-                       HorizontalOptions="Center"
-                       HorizontalTextAlignment="Center" />
+            <Label x:Name="LblMensaje"
+                   Style="{StaticResource Body2}"
+                   TextColor="{toolkit:AppThemeResource SecondaryText}"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center" />
 
-                <Label x:Name="LblMensaje"
-                       Style="{StaticResource Body2}"
-                       TextColor="{toolkit:AppThemeResource SecondaryText}"
-                       HorizontalOptions="Center"
-                       HorizontalTextAlignment="Center" />
+            <!-- Píldora instalada → nueva -->
+            <Border x:Name="PildoraVersiones"
+                    Style="{StaticResource Etiqueta}"
+                    Padding="12,8"
+                    HorizontalOptions="Center">
+                <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                    <Label x:Name="LblVersionInstalada"
+                           Style="{StaticResource Caption1}"
+                           TextColor="{toolkit:AppThemeResource SecondaryText}"
+                           VerticalOptions="Center" />
+                    <Label Text="{x:Static f:FluentUIFilled.arrow_right_20_filled}"
+                           Style="{StaticResource Icono16}"
+                           FontFamily="FluentUIFilled"
+                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                    <Label x:Name="LblVersionNueva"
+                           Style="{StaticResource Body2Strong}"
+                           TextColor="{toolkit:AppThemeResource PrimaryText}"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
 
-                <!-- Píldora instalada → nueva -->
-                <Border x:Name="PildoraVersiones"
-                        Style="{StaticResource Etiqueta}"
-                        Padding="12,8"
-                        HorizontalOptions="Center">
-                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
-                        <Label x:Name="LblVersionInstalada"
-                               Style="{StaticResource Caption1}"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}"
-                               VerticalOptions="Center" />
-                        <Label Text="{x:Static f:FluentUIFilled.arrow_right_20_filled}"
-                               Style="{StaticResource Icono16}"
-                               FontFamily="FluentUIFilled"
-                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                        <Label x:Name="LblVersionNueva"
-                               Style="{StaticResource Body2Strong}"
-                               TextColor="{toolkit:AppThemeResource PrimaryText}"
-                               VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-                </Border>
+            <Button x:Name="BtnActualizar"
+                    Text="Actualizar"
+                    Style="{StaticResource PrimaryButton}"
+                    Margin="0,8,0,0"
+                    Clicked="OnActualizar" />
 
-                <Button x:Name="BtnActualizar"
-                        Text="Actualizar"
-                        Style="{StaticResource PrimaryButton}"
-                        Margin="0,8,0,0"
-                        Clicked="OnActualizar" />
+            <!-- "Ahora no" como texto plano: acción secundaria, sin peso visual -->
+            <Label x:Name="LblAhoraNo"
+                   Text="Ahora no"
+                   Style="{StaticResource Body2Strong}"
+                   TextColor="{toolkit:AppThemeResource SecondaryText}"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center"
+                   Padding="24,12">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnAhoraNo" />
+                </Label.GestureRecognizers>
+            </Label>
 
-                <!-- "Ahora no" como texto plano: acción secundaria, sin peso visual -->
-                <Label x:Name="LblAhoraNo"
-                       Text="Ahora no"
-                       Style="{StaticResource Body2Strong}"
-                       TextColor="{toolkit:AppThemeResource SecondaryText}"
-                       HorizontalOptions="Center"
-                       HorizontalTextAlignment="Center"
-                       Padding="24,12">
-                    <Label.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnAhoraNo" />
-                    </Label.GestureRecognizers>
-                </Label>
-
-            </VerticalStackLayout>
         </VerticalStackLayout>
     </Border>
 

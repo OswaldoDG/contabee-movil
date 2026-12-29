@@ -15,8 +15,6 @@
         <!-- Banner: cupones disponibles -->
         <Border IsVisible="{Binding TieneCuponBienvenida}"
                 Style="{StaticResource ElevatedCard}"
-                Stroke="{toolkit:AppThemeResource Primary}"
-                StrokeThickness="1"
                 Margin="16,4,16,8">
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Command="{Binding VerCuponesCommand}" />

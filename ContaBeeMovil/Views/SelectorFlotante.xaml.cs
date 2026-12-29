@@ -44,6 +44,11 @@ public partial class SelectorFlotante : ContentView
         BindableProperty.Create(nameof(Chip), typeof(bool), typeof(SelectorFlotante),
             defaultValue: false, propertyChanged: OnFormaChanged);
 
+    // Forma de un campo de texto (estilo SelectorCampo), para un formulario.
+    public static readonly BindableProperty CampoProperty =
+        BindableProperty.Create(nameof(Campo), typeof(bool), typeof(SelectorFlotante),
+            defaultValue: false, propertyChanged: OnFormaChanged);
+
     // Un chip con ícono no muestra el texto ni la flecha (botón de ordenar).
     public static readonly BindableProperty IconoProperty =
         BindableProperty.Create(nameof(Icono), typeof(string), typeof(SelectorFlotante),
@@ -101,6 +106,12 @@ public partial class SelectorFlotante : ContentView
     {
         get => (bool)GetValue(ChipProperty);
         set => SetValue(ChipProperty, value);
+    }
+
+    public bool Campo
+    {
+        get => (bool)GetValue(CampoProperty);
+        set => SetValue(CampoProperty, value);
     }
 
     public string? Icono
@@ -248,6 +259,12 @@ public partial class SelectorFlotante : ContentView
 
     private void AplicarForma()
     {
+        if (Campo)
+        {
+            UIHelpers.AsignarEstilo(Trigger, "SelectorCampoFondo");
+            UIHelpers.AsignarEstilo(LabelTexto, "Body1");
+        }
+
         if (!Chip) return;
 
         bool soloIcono = Icono is not null;

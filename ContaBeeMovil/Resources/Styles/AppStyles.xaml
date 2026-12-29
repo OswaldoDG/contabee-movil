@@ -146,6 +146,7 @@
 
     <Style TargetType="sf:SfTextInputLayout">
         <Setter Property="ContainerType" Value="Outlined"/>
+        <!-- Sin relleno: el control lo recorta detrás del nombre y se ve un rectángulo del color de la página. -->
         <Setter Property="ContainerBackground" Value="Transparent"/>
         <Setter Property="OutlineCornerRadius" Value="12"/>
         <Setter Property="Stroke" Value="{toolkit:AppThemeResource SecondaryText}"/>
@@ -191,7 +192,7 @@
     <Style x:Key="InputLeadingIcon" TargetType="Label">
         <Setter Property="FontFamily" Value="FluentUI"/>
         <Setter Property="FontSize" Value="20"/>
-        <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}"/>
+        <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}"/>
         <Setter Property="VerticalOptions" Value="Center"/>
     </Style>
 
@@ -246,7 +247,7 @@
         </Setter>
     </Style>
 
-    <!-- Fondo del ícono de una lista vacía. No es un botón. -->
+    <!-- Fondo del ícono grande de una lista vacía, un aviso o una opción que llena la tarjeta. No es un botón. -->
     <Style x:Key="CirculoVacio" TargetType="Border">
         <Setter Property="StrokeShape" Value="RoundRectangle 40"/>
         <Setter Property="HeightRequest" Value="80"/>
@@ -398,7 +399,6 @@
         <Setter Property="WidthRequest" Value="10"/>
         <Setter Property="HeightRequest" Value="10"/>
         <Setter Property="CornerRadius" Value="5"/>
-        <Setter Property="BackgroundColor" Value="Transparent"/>
         <Setter Property="VerticalOptions" Value="Center"/>
     </Style>
 
@@ -463,14 +463,6 @@
         </Setter>
     </Style>
 
-    <!-- Franja amarilla a la izquierda de una fila o tarjeta -->
-    <Style x:Key="Franja" TargetType="BoxView">
-        <Setter Property="Color" Value="{toolkit:AppThemeResource Primary}"/>
-        <Setter Property="WidthRequest" Value="4"/>
-        <Setter Property="CornerRadius" Value="2"/>
-        <Setter Property="VerticalOptions" Value="Fill"/>
-    </Style>
-
     <!-- ========================================= -->
     <!-- VENTANA (contenido de los popups)         -->
     <!-- ========================================= -->
@@ -488,6 +480,21 @@
                     Offset="0,4"
                     Radius="16"
                     Opacity="0.4"/>
+        </Setter>
+    </Style>
+
+    <!-- Aviso breve de IServicioToast. Con borde: en oscuro la sombra no lo separa de las tarjetas que tapa. -->
+    <Style x:Key="Toast" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 14"/>
+        <Setter Property="Stroke" Value="{toolkit:AppThemeResource Accent1}"/>
+        <Setter Property="StrokeThickness" Value="1"/>
+        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource CardBackground}"/>
+        <Setter Property="Padding" Value="16,12"/>
+        <Setter Property="Shadow">
+            <Shadow Brush="{toolkit:AppThemeResource Shadow}"
+                    Offset="0,4"
+                    Radius="12"
+                    Opacity="0.5"/>
         </Setter>
     </Style>
 
@@ -510,7 +517,7 @@
         <Setter Property="VerticalOptions" Value="Center"/>
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Alternate}"/>
     </Style>
-    <!-- Dato suelto dentro de una tarjeta de lista: solo contorno -->
+    <!-- Solo contorno -->
     <Style x:Key="EtiquetaBorde" TargetType="Border" BasedOn="{StaticResource Etiqueta}">
         <Setter Property="BackgroundColor" Value="Transparent"/>
         <Setter Property="Stroke" Value="{toolkit:AppThemeResource Accent1}"/>
@@ -562,6 +569,20 @@
     <!-- Igual que un campo de texto. Los filtros de las listas y la captura lo bajan a 44 en su propia vista. -->
     <Style TargetType="views:SelectorFlotante">
         <Setter Property="HeightRequest" Value="{StaticResource AltoCampo}"/>
+    </Style>
+
+    <!-- El mismo selector con el aspecto de un SfTextInputLayout, para ponerlo junto a uno.
+         El margen de 7 es lo que ese control reserva arriba para su nombre: así quedan a la misma altura. -->
+    <Style x:Key="SelectorCampo" TargetType="views:SelectorFlotante">
+        <Setter Property="Campo" Value="True"/>
+        <Setter Property="HeightRequest" Value="{StaticResource AltoCampo}"/>
+        <Setter Property="Margin" Value="0,7,0,0"/>
+        <Setter Property="VerticalOptions" Value="Start"/>
+    </Style>
+    <Style x:Key="SelectorCampoFondo" TargetType="Border" BasedOn="{StaticResource Selector}">
+        <Setter Property="Stroke" Value="{toolkit:AppThemeResource SecondaryText}"/>
+        <Setter Property="BackgroundColor" Value="Transparent"/>
+        <Setter Property="Padding" Value="16,0"/>
     </Style>
 
     <!-- Filtros de una lista: el mismo selector con forma de chip. Mide 36 y se toca en 44.
@@ -664,7 +685,7 @@
         <Setter Property="Color" Value="{toolkit:AppThemeResource SecondaryText}"/>
         <Setter Property="HeightRequest" Value="10"/>
         <Setter Property="CornerRadius" Value="5"/>
-        <Setter Property="Opacity" Value="0.14"/>
+        <Setter Property="Opacity" Value="0.2"/>
     </Style>
 
     <!-- ========================================= -->
@@ -672,7 +693,7 @@
     <!-- ========================================= -->
     <Style x:Key="Divider" TargetType="BoxView">
         <Setter Property="HeightRequest" Value="1"/>
-        <Setter Property="Color" Value="{toolkit:AppThemeResource Accent1}"/>
+        <Setter Property="Color" Value="{toolkit:AppThemeResource Alternate}"/>
         <Setter Property="HorizontalOptions" Value="Fill"/>
         <Setter Property="Margin" Value="0,4"/>
     </Style>

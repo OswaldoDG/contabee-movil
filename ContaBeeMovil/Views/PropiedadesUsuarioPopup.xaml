@@ -20,11 +20,10 @@
                        HorizontalTextAlignment="Center" />
                 <Border x:Name="BadgeYo"
                         IsVisible="False"
-                        Style="{StaticResource EtiquetaCaptura}"
+                        Style="{StaticResource Etiqueta}"
                         HorizontalOptions="Center">
-                    <Label Text="Yo" Style="{StaticResource EtiquetaTextoAmarillo}" />
+                    <Label Text="Yo" Style="{StaticResource EtiquetaTexto}" />
                 </Border>
-                <BoxView Style="{StaticResource Divider}" />
             </VerticalStackLayout>
 
             <!-- Contenido: formulario + spinner de carga inicial -->

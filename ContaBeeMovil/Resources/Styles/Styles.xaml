@@ -14,10 +14,6 @@
         <Setter Property="SelectedIndicatorColor" Value="{toolkit:AppThemeResource  Accent1}"/>
     </Style>
 
-    <Style TargetType="BoxView">
-        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource  Accent1}" />
-    </Style>
-
     <Style TargetType="Button">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource  Primary}" />

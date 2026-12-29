@@ -1,6 +1,6 @@
 # Renovar la imagen de la app (etapa B)
 
-**Estado:** aprobado el 2026-12-29. Etapas 1 a 4 listas; la 5, en curso.
+**Estado:** aprobado el 2026-12-29. Las 5 etapas están programadas y vistas en Android; falta iOS.
 
 ## Objetivo
 
@@ -42,7 +42,7 @@ Se compararon con bocetos de Inicio, Facturación y Mi cuenta, en claro y en osc
 | Clave | Claro | Oscuro | Uso |
 |---|---|---|---|
 | `Background` | `#fefdfc` → `#eeeeec` | `#141414` → `#121212` | Fondo de toda pantalla, encabezado y barra de pestañas |
-| `CardBackground` | `#ffffff` | `#1E1E1E` → `#212121` | Tarjetas, ventanas y campos |
+| `CardBackground` | `#ffffff` | `#1E1E1E` → `#212121` | Tarjetas, ventanas y listas desplegables. Los campos de texto no llevan relleno |
 | `Alternate` | `#f2f1f0` → `#e0e0dd` | `#3a3a3a` → `#333333` | Botones de ícono, controles de opciones y estados neutros |
 | `GraficaSolicitados` | `#E65100` | `#E65100` → `#ff8a4c` | Línea y leyenda de la gráfica |
 | `AutoMarca` (nueva) | `#2456C9` | `#6f97f5` | Punto que identifica al crédito de Autoservicio |
@@ -145,7 +145,8 @@ La paginación es una línea al final ("Encontrados 22", página y flechas), sin
 | Login y registro | Conservan panal, logo y animación. Cambian el fondo y los campos |
 | Captura | Fondo, tarjetas y encabezado. No se mueve ningún control ni las fotos |
 | Cámara y visores | Sin cambio: fondo oscuro fijo |
-| Ventanas y avisos | Esquina y colores nuevos; mismo contenido |
+| Ventanas y avisos | Esquina y colores nuevos; mismo contenido. Sin línea bajo el título ni adornos amarillos. El aviso breve pasa a ser una tarjeta con ícono |
+| Registrar cuenta fiscal | Una tarjeta por opción, manual y QR, que se toca completa |
 
 ## Etapas
 
