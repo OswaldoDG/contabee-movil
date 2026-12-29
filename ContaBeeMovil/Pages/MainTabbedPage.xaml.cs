@@ -54,11 +54,6 @@ public partial class MainTabbedPage : ContentPage
         _equipoView         = _equipoPage.Content;
 
         MonthNavBar.BindingContext = _dashboardPage.BindingContext;
-        _comprobacionesPage.Filtros.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(Views.FiltrosComprobacionesView.PeriodoTexto) && _currentIndex == 3)
-                LabelTitulo.Text = "Comprobaciones";
-        };
 
         EquipoRequested += ForceEquipoTab;
         ResaltarCreditosRequested += OnResaltarCreditosRequested;

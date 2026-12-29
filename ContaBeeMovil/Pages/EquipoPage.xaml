@@ -13,13 +13,13 @@
 
         <!-- Usuarios vinculados: se desliza para eliminar -->
         <DataTemplate x:Key="TemplateVinculado" x:DataType="vm:EquipoUsuarioItem">
-            <!-- El fondo va fijo: sin él, Android deja ver el gris de la lista -->
+            <!-- El fondo va aquí y en el contenido: si solo va aquí, MAUI lo copia una vez y no cambia con el tema -->
             <SwipeView BackgroundColor="{toolkit:AppThemeResource Background}">
                 <SwipeView.LeftItems>
                     <SwipeItems Mode="Execute" SwipeBehaviorOnInvoked="Close">
                         <SwipeItemView Command="{Binding DeleteCommand}">
                             <Border BackgroundColor="{toolkit:AppThemeResource ErrorRelleno}"
-                                    Margin="8,4,0,8"
+                                    Margin="12,0,0,12"
                                     Padding="12,0"
                                     WidthRequest="{Binding SwipeItemWidth}">
                                 <Label Text="{x:Static f:FluentUI.delete_20_regular}"
@@ -31,8 +31,7 @@
                     </SwipeItems>
                 </SwipeView.LeftItems>
 
-                <!-- El relleno deja lugar a la sombra: SwipeView recorta lo que sale de él -->
-                <Grid Padding="8,4,8,8">
+                <Grid Padding="12,0,12,12" BackgroundColor="{toolkit:AppThemeResource Background}">
                     <views:EquipoCardView />
                 </Grid>
             </SwipeView>
@@ -40,7 +39,7 @@
 
         <!-- Usuario en sesión: no se puede eliminar -->
         <DataTemplate x:Key="TemplatePropio" x:DataType="vm:EquipoUsuarioItem">
-            <Grid Padding="8,4,8,8">
+            <Grid Padding="12,0,12,12">
                 <views:EquipoCardView />
             </Grid>
         </DataTemplate>
@@ -73,7 +72,7 @@
         <VerticalStackLayout Grid.Row="1"
                              HorizontalOptions="End"
                              VerticalOptions="End"
-                             Margin="0,0,8,4"
+                             Margin="0,0,12,12"
                              Spacing="12">
 
             <VerticalStackLayout x:Name="SubBotonesPanel"

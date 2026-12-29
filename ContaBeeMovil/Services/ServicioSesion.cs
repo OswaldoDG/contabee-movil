@@ -9,7 +9,6 @@ using ContaBeeMovil.Services.Dev;
 using ContaBeeMovil.Services.Device;
 using ContaBeeMovil.Services.Notifications;
 using ContaBeeMovil.Services.Sesion;
-using ContaBeeMovil.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Storage;
 
@@ -419,8 +418,7 @@ public class ServicioSesion : IServicioSesion
 
     public async Task PosLoginAsync()
     {
-        FiltrosDevolucionesView.LimpiarEstadoPersistido();
-        FiltrosComprobacionesView.LimpiarEstadoPersistido();
+        FiltrosGuardados.LimpiarAlCambiarSesion();
 
         _posLoginAbortado = false;
 
@@ -720,8 +718,7 @@ public class ServicioSesion : IServicioSesion
 
     public async Task PostEliminarCuentaAsync()
     {
-        FiltrosDevolucionesView.LimpiarEstadoPersistido();
-        FiltrosComprobacionesView.LimpiarEstadoPersistido();
+        FiltrosGuardados.LimpiarAlCambiarSesion();
 
         // Borrar tarjetas del usuario del SecureStorage
         if (await ClaveTarjetasAsync() is { } clave)

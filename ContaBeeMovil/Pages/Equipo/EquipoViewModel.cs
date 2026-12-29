@@ -52,7 +52,7 @@ public class EquipoUsuarioItem : INotifyPropertyChanged
         }
     }
 
-    /// <summary>La tarjeta va en gris. La del usuario en sesión nunca: no puede desactivarse a sí mismo.</summary>
+    /// <summary>La tarjeta lleva la etiqueta "Inactivo" y el nombre en gris. La del usuario en sesión nunca: no puede desactivarse a sí mismo.</summary>
     public bool EstaInactivo => !AsociacionActiva && !EsUsuarioPropio;
 
     public EquipoUsuarioItem(CuentaUsuario u)
@@ -74,7 +74,7 @@ public class EquipoUsuarioItem : INotifyPropertyChanged
         // La tarjeta del usuario en sesion no muestra esta etiqueta.
         TipoCuentaTexto = u.TipoCuenta switch
         {
-            TipoCuentaUsuario.LoginLessCliente => "Colaborador Login Less",
+            TipoCuentaUsuario.LoginLessCliente => "Colaborador sin contraseña",
             TipoCuentaUsuario.UsuarioCaptura   => "Captura",
             _                                  => "Colaborador"
         };

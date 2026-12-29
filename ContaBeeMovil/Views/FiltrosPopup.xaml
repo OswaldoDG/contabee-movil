@@ -4,7 +4,7 @@
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
                xmlns:views="clr-namespace:ContaBeeMovil.Views"
                xmlns:f="clr-namespace:Fonts"
-               x:Class="ContaBeeMovil.Views.FiltrosFacturasPopup"
+               x:Class="ContaBeeMovil.Views.FiltrosPopup"
                BackgroundColor="Transparent">
 
     <Border x:Name="ContenedorPopup" Style="{StaticResource TarjetaPopup}">
@@ -23,23 +23,22 @@
                 </Border>
             </Grid>
 
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                <views:SelectorFlotante x:Name="SelectorEnvio" Titulo="Envío" IndicePlaceholder="0" />
-                <views:SelectorFlotante x:Name="SelectorTipo" Grid.Column="1" Titulo="Tipo" IndicePlaceholder="0" />
+            <Grid x:Name="FilaListas" ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="False">
+                <views:SelectorFlotante x:Name="SelectorUno" IndicePlaceholder="0" IsVisible="False" />
+                <views:SelectorFlotante x:Name="SelectorDos" Grid.Column="1" IndicePlaceholder="0" IsVisible="False" />
             </Grid>
 
             <!-- Con el recuadro de los selectores, no el de un formulario: así no resalta entre ellos -->
-            <Border Style="{StaticResource Selector}" HeightRequest="{StaticResource AltoCampo}">
+            <Border x:Name="CajaTexto" Style="{StaticResource Selector}" IsVisible="False" HeightRequest="{StaticResource AltoCampo}">
                 <Border.Triggers>
                     <DataTrigger TargetType="Border"
-                                 Binding="{Binding Source={x:Reference EntryRfc}, Path=IsFocused}"
+                                 Binding="{Binding Source={x:Reference EntryTexto}, Path=IsFocused}"
                                  Value="True">
                         <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
                     </DataTrigger>
                 </Border.Triggers>
-                <Entry x:Name="EntryRfc"
+                <Entry x:Name="EntryTexto"
                        Style="{StaticResource EntradaFiltro}"
-                       Placeholder="RFC contiene"
                        ReturnType="Search"
                        Completed="OnBuscar" />
             </Border>

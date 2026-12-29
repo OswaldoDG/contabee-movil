@@ -30,60 +30,56 @@
         <views:BannerCuentaFiscalView Grid.Row="0" />
 
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="8,8,8,4">
-                <Border Style="{StaticResource ElevatedCard}">
+            <VerticalStackLayout Padding="12,4,12,12">
+                <Border Style="{StaticResource ElevatedCard}" Padding="16,12">
                     <VerticalStackLayout Spacing="8">
+
+                        <!-- Mismo orden que su tarjeta en la lista -->
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
+                            <Label Text="{Binding MontoTexto}" Style="{StaticResource Title3}" />
+                            <Label Grid.Column="1"
+                                   Text="depositado"
+                                   Style="{StaticResource Caption1}"
+                                   TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                   LineBreakMode="TailTruncation"
+                                   VerticalOptions="Center" />
+                            <views:EtiquetaEstado Grid.Column="2" Estado="{Binding EstadoTexto}" />
+                        </Grid>
+
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                            <VerticalStackLayout Spacing="2">
+                            <VerticalStackLayout>
+                                <Label Text="Comprobado" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                                <Label Text="{Binding MontoComprobadoTexto}" Style="{StaticResource Body2}" LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="Avance" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                                <Label Style="{StaticResource Body2}" LineBreakMode="TailTruncation">
+                                    <Label.Text>
+                                        <MultiBinding StringFormat="{}{0} de {1}">
+                                            <Binding Path="ComprobadoPorcentajeTexto" />
+                                            <Binding Path="RequeridoTexto" />
+                                        </MultiBinding>
+                                    </Label.Text>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Label Text="{Binding DescripcionTexto}" Style="{StaticResource Body2}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <VerticalStackLayout>
                                 <Label Text="Creación" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                                <Label Text="{Binding CreacionTexto}" Style="{StaticResource Body2Strong}" />
+                                <Label Text="{Binding CreacionTexto}" Style="{StaticResource Body2}" LineBreakMode="TailTruncation" />
                             </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <VerticalStackLayout Grid.Column="1">
                                 <Label Text="Vence" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                                <Label Text="{Binding CierreTexto}" Style="{StaticResource Body2Strong}" />
+                                <Label Text="{Binding CierreTexto}" Style="{StaticResource Body2}" LineBreakMode="TailTruncation" />
                             </VerticalStackLayout>
                         </Grid>
 
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <VerticalStackLayout Spacing="2">
-                                <Label Text="RFC" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                                <Label Text="{Binding Rfc}"
-                                       Style="{StaticResource Body2Strong}"
-                                       LineBreakMode="TailTruncation" />
-                            </VerticalStackLayout>
-                            <Border Grid.Column="1"
-                                    Style="{StaticResource Etiqueta}"
-                                    VerticalOptions="Start">
-                                <Label Text="{Binding EstadoTexto}"
-                                       Style="{StaticResource EtiquetaTexto}" />
-                            </Border>
-                        </Grid>
-
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                            <VerticalStackLayout Spacing="2">
-                                <Label Text="Requerido" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                                <Label Text="{Binding RequeridoTexto}" Style="{StaticResource Body2Strong}" />
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                <Label Text="Depositado" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                                <Label Text="{Binding MontoTexto}" Style="{StaticResource Body2Strong}" />
-                            </VerticalStackLayout>
-                        </Grid>
-
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                            <VerticalStackLayout Spacing="2">
-                                <Label Text="Comprobado (%)" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                                <Label Text="{Binding ComprobadoPorcentajeTexto}" Style="{StaticResource Body2Strong}" />
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                <Label Text="Comprobado ($)" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                                <Label Text="{Binding MontoComprobadoTexto}" Style="{StaticResource Body2Strong}" />
-                            </VerticalStackLayout>
-                        </Grid>
-
-                        <VerticalStackLayout Spacing="2">
-                            <Label Text="Motivo" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
-                            <Label Text="{Binding DescripcionTexto}" Style="{StaticResource Body2}" LineBreakMode="WordWrap" />
+                        <VerticalStackLayout>
+                            <Label Text="RFC" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                            <Label Text="{Binding Rfc}" Style="{StaticResource Body2}" LineBreakMode="TailTruncation" />
                         </VerticalStackLayout>
 
                         <Grid IsVisible="{Binding PuedeActualizarEstado}"
@@ -123,7 +119,7 @@
         </views:ResultadosListaView>
 
         <Border Style="{StaticResource FabBorder}"
-                Margin="0,0,8,4"
+                Margin="0,0,12,12"
                 Grid.Row="1"
                 Grid.RowSpan="2">
             <Border.GestureRecognizers>

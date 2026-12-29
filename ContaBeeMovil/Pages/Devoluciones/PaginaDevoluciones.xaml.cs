@@ -119,8 +119,6 @@ public partial class PaginaDevoluciones : ContentPage
 	public ICommand PaginaSiguienteCommand { get; }
 	public ICommand AbrirDetalleCommand { get; }
 
-	public FiltrosDevolucionesView Filtros => PanelFiltros;
-
 	public PaginaDevoluciones(
 		IServicioTranscript servicioTranscript,
 		IServicioAlerta servicioAlerta,
@@ -161,10 +159,19 @@ public partial class PaginaDevoluciones : ContentPage
 		}
 	}
 
+	// Los usuarios van antes: sin su lista, el destinatario guardado se perdería.
+	private async Task RestaurarFiltrosAsync()
+	{
+		if (AppState.Instance.MisUsuarios is null || AppState.Instance.MisUsuarios.Count == 0)
+			await _servicioSesion.GetMisUsuariosAsync();
+		PanelFiltros.RestaurarEstado();
+	}
+
 	private async Task RecargarConUltimosFiltrosAsync()
 	{
 		if (_ultimaBusqueda is null)
 		{
+			await RestaurarFiltrosAsync();
 			await OnBuscarDevoluciones(PanelFiltros.BusquedaActual);
 			return;
 		}
@@ -388,6 +395,7 @@ public partial class PaginaDevoluciones : ContentPage
 		if (AppState.Instance.ModoOffline || AppState.Instance.CuentaFiscalActual is null) return;
 
 		_logs.Log("[PaginaDevoluciones] Precarga");
+		await RestaurarFiltrosAsync();
 		await OnBuscarDevoluciones(PanelFiltros.BusquedaActual);
 	}
 

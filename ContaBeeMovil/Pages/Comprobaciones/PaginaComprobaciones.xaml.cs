@@ -121,8 +121,6 @@ public partial class PaginaComprobaciones : ContentPage
     public ICommand PaginaSiguienteCommand { get; }
     public ICommand AbrirDetalleCommand { get; }
 
-    public FiltrosComprobacionesView Filtros => PanelFiltros;
-
     public PaginaComprobaciones(
         IServicioTranscript servicioTranscript,
         IServicioAlerta servicioAlerta,
@@ -225,10 +223,19 @@ public partial class PaginaComprobaciones : ContentPage
         PendienteActualizarListado = true;
     }
 
+    // Los usuarios van antes: sin su lista, el destinatario guardado se perdería.
+    private async Task RestaurarFiltrosAsync()
+    {
+        if (AppState.Instance.MisUsuarios is null || AppState.Instance.MisUsuarios.Count == 0)
+            await _servicioSesion.GetMisUsuariosAsync();
+        PanelFiltros.RestaurarEstado();
+    }
+
     private async Task RecargarConUltimosFiltrosAsync()
     {
         if (_ultimaBusqueda is null)
         {
+            await RestaurarFiltrosAsync();
             await OnBuscarComprobaciones(PanelFiltros.BusquedaActual);
             return;
         }
@@ -394,6 +401,7 @@ public partial class PaginaComprobaciones : ContentPage
         if (AppState.Instance.ModoOffline || AppState.Instance.CuentaFiscalActual is null) return;
 
         _logs.Log("[PaginaComprobaciones] Precarga");
+        await RestaurarFiltrosAsync();
         await OnBuscarComprobaciones(PanelFiltros.BusquedaActual);
     }
 

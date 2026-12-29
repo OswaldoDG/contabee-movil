@@ -1,7 +1,6 @@
 using System.Windows.Input;
+using CommunityToolkit.Maui.Extensions;
 using ContaBeeMovil.Helpers;
-using ContaBeeMovil.Services.Device;
-using Newtonsoft.Json;
 using Busqueda = Contabee.Api.Identidad.Busqueda;
 using Filtro = Contabee.Api.Identidad.Filtro;
 using Operador = Contabee.Api.Identidad.Operador;
@@ -14,12 +13,19 @@ public partial class FiltrosEquipoView : ContentView
     private static readonly List<string> _estados =
         ["Todos", "Activos", "Inactivos"];
 
-    private static readonly List<string> _camposOrden =
-        ["Nombre", "Registro"];
+    // Qué guarda cada opción: el campo y el sentido van por separado, como antes de que fueran una sola lista.
+    private static readonly List<(string Texto, int Campo, bool Ascendente)> _ordenes =
+    [
+        ("Nombre, A a Z", 0, true),
+        ("Nombre, Z a A", 0, false),
+        ("Más recientes", 1, false),
+        ("Más antiguos",  1, true)
+    ];
 
-    private bool _expandido = true;
-    private bool _ordenAscendente;
-    private const string PrefsKeyFiltros = "FiltrosEquipo_UltimaConsulta";
+    private static readonly string[] _camposOrden = ["Nombre", "FechaRegistro"];
+
+    private bool _puedeCapturar;
+    private string _texto = string.Empty; // se escribe en la ventana "Más filtros"
 
     public static readonly BindableProperty BuscarCommandProperty =
         BindableProperty.Create(
@@ -36,18 +42,14 @@ public partial class FiltrosEquipoView : ContentView
     public FiltrosEquipoView()
     {
         InitializeComponent();
-        InicializarSelectores();
-    }
 
-    private void InicializarSelectores()
-    {
         SelectorEstado.Elementos = _estados;
-        SelectorEstado.IndiceSeleccionado = 0;
-
-        SelectorOrden.Elementos = _camposOrden;
-        SelectorOrden.IndiceSeleccionado = 0;
-
+        SelectorOrden.Elementos = _ordenes.Select(o => o.Texto).ToList();
         RestaurarEstado();
+
+        // Solo avisan cuando elige el usuario, no cuando se restaura lo guardado
+        SelectorEstado.IndiceCambiado += (_, _) => EjecutarBusqueda();
+        SelectorOrden.IndiceCambiado  += (_, _) => EjecutarBusqueda();
     }
 
     public Busqueda BusquedaActual
@@ -56,162 +58,86 @@ public partial class FiltrosEquipoView : ContentView
         {
             var filtros = new List<Filtro>();
 
-            if (!string.IsNullOrWhiteSpace(EntryTexto.Text))
-            {
-                filtros.Add(new Filtro
-                {
-                    Propiedad = "NombreEmail",
-                    Operador = Operador.Contiene,
-                    Valores = [EntryTexto.Text.Trim()]
-                });
-            }
+            if (_texto.Length > 0)
+                filtros.Add(new Filtro { Propiedad = "NombreEmail", Operador = Operador.Contiene, Valores = [_texto] });
 
             // Estado: Activos -> "1", Inactivos -> "0", Todos -> sin filtro
-            if (SelectorEstado.IndiceSeleccionado == 1)
-                filtros.Add(new Filtro { Propiedad = "AsociacionActiva", Operador = Operador.Igual, Valores = ["1"] });
-            else if (SelectorEstado.IndiceSeleccionado == 2)
-                filtros.Add(new Filtro { Propiedad = "AsociacionActiva", Operador = Operador.Igual, Valores = ["0"] });
+            if (SelectorEstado.IndiceSeleccionado > 0)
+                filtros.Add(new Filtro { Propiedad = "AsociacionActiva", Operador = Operador.Igual, Valores = [SelectorEstado.IndiceSeleccionado == 1 ? "1" : "0"] });
 
-            // Puede capturar: marcado -> filtra a quienes pueden capturar; desmarcado -> sin filtro
-            if (ChkCaptura.IsChecked)
+            if (_puedeCapturar)
                 filtros.Add(new Filtro { Propiedad = "PuedeCapturar", Operador = Operador.Igual, Valores = ["1"] });
 
+            var orden = _ordenes[SelectorOrden.IndiceSeleccionado];
             return new Busqueda
             {
                 Filtros = filtros,
-                OrdernarDesc = !_ordenAscendente,
-                OrdenarPropiedad = MapearCampoOrden(SelectorOrden.ElementoSeleccionado as string ?? "Nombre"),
+                OrdernarDesc = !orden.Ascendente,
+                OrdenarPropiedad = _camposOrden[orden.Campo],
                 Paginado = new Paginado { Pagina = 0, TamanoPagina = Config.AppSettings.Consulta.TamanoPagina },
                 Contar = true
             };
         }
     }
 
-    private static string MapearCampoOrden(string campo) => campo switch
+    private void EjecutarBusqueda()
     {
-        "Registro" => "FechaRegistro",
-        _ => campo
-    };
+        PintarFiltros();
+        FiltrosGuardados.Guardar(FiltrosGuardados.Equipo, new FiltrosPersistidos(
+            _texto,
+            SelectorEstado.IndiceSeleccionado,
+            _puedeCapturar,
+            _ordenes[SelectorOrden.IndiceSeleccionado].Campo,
+            _ordenes[SelectorOrden.IndiceSeleccionado].Ascendente));
 
-    private void OnBuscarTapped(object sender, TappedEventArgs e)
-    {
-        EjecutarBusqueda(BusquedaActual);
-    }
-
-    private void EjecutarBusqueda(Busqueda busqueda)
-    {
-        GuardarEstado();
+        var busqueda = BusquedaActual;
         if (BuscarCommand?.CanExecute(busqueda) == true)
             BuscarCommand.Execute(busqueda);
     }
 
     private void OnToggleCaptura(object sender, TappedEventArgs e)
     {
-        ChkCaptura.IsChecked = !ChkCaptura.IsChecked;
-        ActualizarIndicadorFiltros();
-        EjecutarBusqueda(BusquedaActual);
+        _puedeCapturar = !_puedeCapturar;
+        EjecutarBusqueda();
     }
 
-    private void OnToggleOrden(object sender, TappedEventArgs e)
+    private async void OnAbrirFiltros(object sender, TappedEventArgs e)
     {
-        _ordenAscendente = !_ordenAscendente;
-        IconOrden.Text = _ordenAscendente
-            ? FluentUI.arrow_up_20_regular
-            : FluentUI.arrow_down_20_regular;
-        EjecutarBusqueda(BusquedaActual);
+        var ventana = new FiltrosPopup(
+            alBuscar: (_, _, texto) =>
+            {
+                _texto = texto;
+                EjecutarBusqueda();
+            },
+            alLimpiar: () =>
+            {
+                _texto = string.Empty;
+                _puedeCapturar = false;
+                SelectorEstado.IndiceSeleccionado = 0;
+                EjecutarBusqueda();
+            },
+            texto: new("Nombre o correo", _texto));
+        await Shell.Current.ShowPopupAsync(ventana);
     }
 
-    private async void OnToggleExpandir(object sender, TappedEventArgs e)
+    private void PintarFiltros()
     {
-        _expandido = !_expandido;
-
-        IconExpandir.Text = _expandido
-            ? FluentUI.chevron_up_20_regular
-            : FluentUI.chevron_down_20_regular;
-
-        if (_expandido)
-        {
-            PanelFiltros.IsVisible = true;
-            BtnBuscar.IsVisible = true;
-            await PanelFiltros.FadeToAsync(1, 200);
-        }
-        else
-        {
-            await PanelFiltros.FadeToAsync(0, 150);
-            PanelFiltros.IsVisible = false;
-            BtnBuscar.IsVisible = false;
-        }
-        ActualizarIndicadorFiltros();
+        UIHelpers.EncenderFiltro(FondoCaptura, TextoCaptura, _puedeCapturar);
+        UIHelpers.EncenderFiltro(FondoFiltros, IconoFiltros, _texto.Length > 0);
     }
 
-    private void OnLimpiarFiltrosYActualizar(object sender, TappedEventArgs e)
-    {
-        EntryTexto.Text = string.Empty;
-        SelectorEstado.IndiceSeleccionado = 0;
-        ChkCaptura.IsChecked = false;
-
-        ActualizarIndicadorFiltros();
-        EjecutarBusqueda(BusquedaActual);
-    }
-
-    private bool TieneFiltrosExtra()
-    {
-        return SelectorEstado.IndiceSeleccionado > 0
-            || ChkCaptura.IsChecked
-            || !string.IsNullOrWhiteSpace(EntryTexto.Text);
-    }
-
-    private void ActualizarIndicadorFiltros()
-    {
-        // El amarillo va de fondo y no en el ícono: sobre blanco no se distingue.
-        var activo = TieneFiltrosExtra();
-        BtnFiltroActivo.BackgroundColor = activo ? UIHelpers.GetColor("Primary") : Colors.Transparent;
-        UIHelpers.AsignarColor(IconFiltro, Label.TextColorProperty, activo ? "OnPrimary" : "SecondaryText");
-    }
-
-    private void GuardarEstado()
-    {
-        var cuentaFiscalId = AppState.Instance.CuentaFiscalActual?.CuentaFiscalId;
-        if (!cuentaFiscalId.HasValue) return;
-
-        var estado = new FiltrosPersistidos(
-            EntryTexto.Text,
-            SelectorEstado.IndiceSeleccionado,
-            ChkCaptura.IsChecked,
-            SelectorOrden.IndiceSeleccionado,
-            _ordenAscendente);
-
-        var json = JsonConvert.SerializeObject(estado);
-        Preferences.Default.Set($"{PrefsKeyFiltros}_{cuentaFiscalId.Value}", json);
-    }
-
+    /// <summary>Pone los filtros guardados de la cuenta fiscal actual, o ninguno si no hay.</summary>
     public void RestaurarEstado()
     {
-        var cuentaFiscalId = AppState.Instance.CuentaFiscalActual?.CuentaFiscalId;
-        if (!cuentaFiscalId.HasValue) return;
+        var estado = FiltrosGuardados.Leer<FiltrosPersistidos>(FiltrosGuardados.Equipo);
 
-        var json = Preferences.Default.Get($"{PrefsKeyFiltros}_{cuentaFiscalId.Value}", string.Empty);
-        if (string.IsNullOrEmpty(json)) return;
-
-        var estado = JsonConvert.DeserializeObject<FiltrosPersistidos>(json);
-        if (estado is null) return;
-
-        EntryTexto.Text = estado.Texto ?? string.Empty;
-
-        if (estado.EstadoIndex >= 0 && estado.EstadoIndex < _estados.Count)
-            SelectorEstado.IndiceSeleccionado = estado.EstadoIndex;
-
-        ChkCaptura.IsChecked = estado.Captura;
-
-        if (estado.OrdenIndex >= 0 && estado.OrdenIndex < _camposOrden.Count)
-            SelectorOrden.IndiceSeleccionado = estado.OrdenIndex;
-
-        _ordenAscendente = estado.OrdenAscendente;
-        IconOrden.Text = _ordenAscendente
-            ? FluentUI.arrow_up_20_regular
-            : FluentUI.arrow_down_20_regular;
-
-        ActualizarIndicadorFiltros();
+        _texto = estado?.Texto?.Trim() ?? string.Empty;
+        _puedeCapturar = estado?.Captura ?? false;
+        SelectorEstado.IndiceSeleccionado = estado?.EstadoIndex is int e && e >= 0 && e < _estados.Count ? e : 0;
+        SelectorOrden.IndiceSeleccionado = estado is null
+            ? 0
+            : Math.Max(0, _ordenes.FindIndex(o => o.Campo == estado.OrdenIndex && o.Ascendente == estado.OrdenAscendente));
+        PintarFiltros();
     }
 
     private record FiltrosPersistidos(
@@ -221,21 +147,4 @@ public partial class FiltrosEquipoView : ContentView
         int OrdenIndex,
         bool OrdenAscendente
     );
-
-    public static void LimpiarEstadoPersistido()
-    {
-        var ids = new HashSet<Guid>();
-
-        if (AppState.Instance.CuentaFiscalActual is not null)
-            ids.Add(AppState.Instance.CuentaFiscalActual.CuentaFiscalId);
-
-        if (AppState.Instance.CuentasFiscales is not null)
-        {
-            foreach (var cuenta in AppState.Instance.CuentasFiscales)
-                ids.Add(cuenta.CuentaFiscalId);
-        }
-
-        foreach (var id in ids)
-            Preferences.Default.Remove($"{PrefsKeyFiltros}_{id}");
-    }
 }

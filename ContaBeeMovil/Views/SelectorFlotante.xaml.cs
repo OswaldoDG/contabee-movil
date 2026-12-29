@@ -241,8 +241,7 @@ public partial class SelectorFlotante : ContentView
         }
 
         bool encendido = conValor && Icono is null;
-        UIHelpers.AsignarColor(Trigger, BackgroundColorProperty, encendido ? "PrimaryText" : "CardBackground");
-        UIHelpers.AsignarColor(LabelTexto, Label.TextColorProperty, encendido ? "Background" : "PrimaryText");
+        UIHelpers.EncenderFiltro(Trigger, LabelTexto, encendido);
         UIHelpers.AsignarColor(Flecha, Label.TextColorProperty,
             encendido ? "Background" : Icono is null ? "SecondaryText" : "PrimaryText");
     }

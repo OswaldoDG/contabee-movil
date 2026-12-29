@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:f="clr-namespace:Fonts"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
              xmlns:converters="clr-namespace:ContaBeeMovil.Converters"
              x:Class="ContaBeeMovil.Views.LoteCapturaCardView">
 
@@ -12,7 +13,7 @@
     </ContentView.Resources>
 
     <!-- Lo que depende del estado de la factura lo pone el código -->
-    <Border Style="{StaticResource TarjetaLista}">
+    <Border Style="{StaticResource TarjetaLista}" Padding="16,12,8,4">
         <VerticalStackLayout Spacing="4">
 
             <!-- Monto (o el uso si aún no hay, o por qué falló) y estado -->
@@ -21,9 +22,7 @@
                        MaxLines="2"
                        LineBreakMode="TailTruncation"
                        VerticalOptions="Center" />
-                <Border x:Name="EtiquetaEstado" Grid.Column="1" VerticalOptions="Start">
-                    <Label x:Name="LabelEstado" />
-                </Border>
+                <views:EtiquetaEstado x:Name="Estado" Grid.Column="1" VerticalOptions="Start" />
             </Grid>
 
             <Label x:Name="LabelEmisor"

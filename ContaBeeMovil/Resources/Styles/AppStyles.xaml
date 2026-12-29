@@ -253,11 +253,6 @@
         </Setter>
     </Style>
 
-    <!-- La acción principal del grupo. Su ícono lleva TextColor OnPrimary. -->
-    <Style x:Key="CircleIconButtonPrimary" TargetType="Border" BasedOn="{StaticResource CircleIconButton}">
-        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}"/>
-    </Style>
-
     <!-- Fondo del ícono de una lista vacía. No es un botón. -->
     <Style x:Key="CirculoVacio" TargetType="Border">
         <Setter Property="StrokeShape" Value="RoundRectangle 40"/>
@@ -400,16 +395,7 @@
     <!-- Tarjeta de una lista. El margen de abajo separa de la siguiente, y el de arriba lo dan los filtros. -->
     <Style x:Key="TarjetaLista" TargetType="Border" BasedOn="{StaticResource ElevatedCard}">
         <Setter Property="Margin" Value="12,0,12,12"/>
-        <Setter Property="Padding" Value="16,12,8,4"/>
-    </Style>
-
-    <!-- Columna a la derecha de una tarjeta de lista (archivos, montos) -->
-    <Style x:Key="ColumnaTarjeta" TargetType="Border">
-        <Setter Property="StrokeShape" Value="Rectangle"/>
-        <Setter Property="StrokeThickness" Value="0"/>
-        <Setter Property="BackgroundColor" Value="Transparent"/>
-        <Setter Property="Padding" Value="4,8"/>
-        <Setter Property="VerticalOptions" Value="Fill"/>
+        <Setter Property="Padding" Value="16,12"/>
     </Style>
 
     <!-- Barra fija de abajo (pestañas y paginación) -->

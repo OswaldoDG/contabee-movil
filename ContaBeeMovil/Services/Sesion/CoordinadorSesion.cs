@@ -4,7 +4,6 @@ using ContaBeeMovil.Pages.Login;
 using ContaBeeMovil.Services.Dev;
 using ContaBeeMovil.Services.Device;
 using ContaBeeMovil.Services.Notifications;
-using ContaBeeMovil.Views;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContaBeeMovil.Services.Sesion;
@@ -109,8 +108,7 @@ public class CoordinadorSesion : ICoordinadorSesion
         // Toda terminación real borra los tokens (incl. loginless) y va a Login. La
         // desactivación de asociación ya NO termina sesión: se maneja como recarga en modo
         // limitado (ver ServicioSesion.ProcesarDesvinculacionAsync).
-        FiltrosDevolucionesView.LimpiarEstadoPersistido();
-        FiltrosComprobacionesView.LimpiarEstadoPersistido();
+        FiltrosGuardados.LimpiarAlCambiarSesion();
         Pages.Captura.PaginaCaptura.LimpiarPreferencias();
 
         await _sesion.LimpiaTokensAsync(conservarLoginLess: false); // ya remueve la expiración

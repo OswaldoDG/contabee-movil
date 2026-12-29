@@ -1,6 +1,6 @@
 # Renovar la imagen de la app (etapa B)
 
-**Estado:** aprobado el 2026-12-29. Etapas 1 y 2 listas; la 3, en curso (Facturación lista).
+**Estado:** aprobado el 2026-12-29. Etapas 1, 2 y 3 listas; la 4, en curso.
 
 ## Objetivo
 

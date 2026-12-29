@@ -33,7 +33,7 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:TarjetaModel">
 
-                    <!-- El fondo va fijo: sin él, Android deja ver el gris de la lista -->
+                    <!-- El fondo va aquí y en el contenido: si solo va aquí, MAUI lo copia una vez y no cambia con el tema -->
                     <SwipeView BackgroundColor="{toolkit:AppThemeResource Background}">
                         <SwipeView.LeftItems>
                             <SwipeItems Mode="Execute" SwipeBehaviorOnInvoked="Close">
@@ -51,7 +51,7 @@
                         </SwipeView.LeftItems>
 
                         <!-- El relleno deja lugar a la sombra: SwipeView recorta lo que sale de él -->
-                        <Grid Padding="8,4,8,16">
+                        <Grid Padding="8,4,8,16" BackgroundColor="{toolkit:AppThemeResource Background}">
                             <Border Style="{StaticResource TarjetaBancaria}">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnEditarTarjeta"

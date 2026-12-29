@@ -159,7 +159,7 @@ public partial class ResultadosListaView : ContentView
 
     private void ActualizarPaginacion()
     {
-        BarraPaginacion.IsVisible = ConsultaEjecutada;
+        BarraPaginacion.IsVisible = ConsultaEjecutada && TotalEncontrados > 0;
         SinResultados.IsVisible = ConsultaEjecutada && TotalEncontrados == 0;
 
         LabelPagina.Text = $"{PaginaActual}";

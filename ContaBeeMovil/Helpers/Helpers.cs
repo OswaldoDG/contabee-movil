@@ -50,6 +50,13 @@ public static class UIHelpers
             control.Style = estilo;
     }
 
+    /// <summary>Pinta un filtro de lista: oscuro si está filtrando, del color de la tarjeta si no.</summary>
+    public static void EncenderFiltro(Border fondo, Label contenido, bool encendido)
+    {
+        AsignarColor(fondo, VisualElement.BackgroundColorProperty, encendido ? "PrimaryText" : "CardBackground");
+        AsignarColor(contenido, Label.TextColorProperty, encendido ? "Background" : "PrimaryText");
+    }
+
     /// <summary>Ancho común de las ventanas (estilo TarjetaPopup): 88% de la pantalla, hasta 500.</summary>
     public static void AjustarAnchoPopup(View contenedor)
     {

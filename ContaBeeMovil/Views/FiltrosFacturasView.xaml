@@ -9,17 +9,14 @@
 
         <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
             <HorizontalStackLayout Spacing="8">
-                <views:SelectorFlotante x:Name="SelectorMes"
-                                        Style="{StaticResource ChipFiltro}"
-                                        Titulo="Mes" />
+                <views:SelectorMeses x:Name="SelectorMes" Style="{StaticResource ChipFiltro}" />
                 <views:SelectorFlotante x:Name="SelectorEstado"
                                         Style="{StaticResource ChipFiltro}"
                                         Titulo="Estado"
                                         IndicePlaceholder="0" />
-                <views:SelectorFlotante x:Name="SelectorCreador"
+                <views:SelectorPersonas x:Name="SelectorCreador"
                                         Style="{StaticResource ChipFiltro}"
-                                        Titulo="Creador"
-                                        IndicePlaceholder="0" />
+                                        Titulo="Creador" />
             </HorizontalStackLayout>
         </ScrollView>
 

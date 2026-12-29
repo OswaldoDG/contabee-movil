@@ -1,8 +1,6 @@
 using System.Windows.Input;
+using CommunityToolkit.Maui.Extensions;
 using ContaBeeMovil.Helpers;
-using ContaBeeMovil.Services;
-using ContaBeeMovil.Services.Device;
-using Microsoft.Extensions.DependencyInjection;
 using Busqueda = Contabee.Api.Transcript.Busqueda;
 using Filtro = Contabee.Api.Transcript.Filtro;
 using Operador = Contabee.Api.Transcript.Operador;
@@ -12,41 +10,22 @@ namespace ContaBeeMovil.Views;
 
 public partial class FiltrosComprobacionesView : ContentView
 {
-    public static string PrefijoPreferencias => PrefsKeyFiltros;
-
-    private readonly List<string> _destinatariosIds = [];
-    private string? _emailSesion;
-
-    private SelectorFlotante? SelectorDestinatarioView => FindByName("SelectorDestinatario") as SelectorFlotante;
-
-    private static readonly List<string> _meses =
-    [
-        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-    ];
-
-    private static readonly Dictionary<string, string> _mesesAbreviados = new()
-    {
-        ["Febrero"] = "Feb",
-        ["Agosto"] = "Ago",
-        ["Septiembre"] = "Sep",
-        ["Octubre"] = "Oct",
-        ["Noviembre"] = "Nov",
-        ["Diciembre"] = "Dic"
-    };
-
     private static readonly List<string> _estados =
         ["Todos", "Abierta", "Cerrada", "Cancelada"];
 
-    private static readonly List<string> _cumplimiento =
+    private static readonly List<string> _cumplimientos =
         ["Todos", "10 %", "20 %", "30 %", "40 %", "50 %", "60 %", "70 %", "80 %", "90 %", "100 %"];
 
-    private static readonly List<string> _camposOrden =
-        ["Apertura", "Cierre", "Monto", "% cumplimiento"];
+    // Cada campo va seguido de sus dos sentidos: el índice es campo * 2 + (ascendente ? 1 : 0),
+    // y los dos datos se guardan por separado, como antes de que fueran una sola lista.
+    private static readonly List<string> _ordenes =
+        ["Más recientes", "Más antiguas", "Vencen al final", "Vencen primero",
+         "Monto mayor", "Monto menor", "Mayor porcentaje", "Menor porcentaje"];
 
-    private bool _expandido = true;
-    private bool _ordenAscendente;
-    private const string PrefsKeyFiltros = "FiltrosComprobaciones_UltimaConsulta";
+    private static readonly string[] _camposOrden = ["Creacion", "Cierre", "Monto", "PorcentajeCompropbar"];
+
+    // Se elige en la ventana "Más filtros"
+    private int _cumplimiento;
 
     public static readonly BindableProperty BuscarCommandProperty =
         BindableProperty.Create(
@@ -60,127 +39,46 @@ public partial class FiltrosComprobacionesView : ContentView
         set => SetValue(BuscarCommandProperty, value);
     }
 
-    public static readonly BindableProperty PeriodoTextoProperty =
-        BindableProperty.Create(
-            nameof(PeriodoTexto),
-            typeof(string),
-            typeof(FiltrosComprobacionesView),
-            defaultValue: string.Empty);
-
-    public string PeriodoTexto
-    {
-        get => (string)GetValue(PeriodoTextoProperty);
-        set => SetValue(PeriodoTextoProperty, value);
-    }
-
     public FiltrosComprobacionesView()
     {
         InitializeComponent();
-        InicializarSelectores();
-        ActualizarPeriodoTexto();
-
-        AppState.Instance.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName is nameof(AppState.MisUsuarios) or nameof(AppState.CuentaFiscalActual))
-                CargarDestinatarios();
-        };
-
-        Loaded += async (_, _) =>
-        {
-            if (_emailSesion == null && !AppState.Instance.EsLoginLess)
-            {
-                var sesion = IPlatformApplication.Current?.Services.GetService<IServicioSesion>();
-                _emailSesion = await sesion!.LeeEmailAsync();
-            }
-            CargarDestinatarios();
-        };
-    }
-
-    private void InicializarSelectores()
-    {
-        var anioActual = DateTime.Now.Year;
-        SelectorAnio.Elementos = new List<string> { anioActual.ToString(), (anioActual - 1).ToString() };
-        SelectorAnio.ElementoSeleccionado = anioActual.ToString();
-
-        SelectorMes.Elementos = _meses;
-        SelectorMes.IndiceSeleccionado = DateTime.Now.Month - 1;
 
         SelectorEstado.Elementos = _estados;
-        SelectorEstado.IndiceSeleccionado = 0;
-
-        CargarDestinatarios();
-
-        SelectorCumplimiento.Elementos = _cumplimiento;
-        SelectorCumplimiento.IndiceSeleccionado = 0;
-
-        SelectorOrden.Elementos = _camposOrden;
-        SelectorOrden.IndiceSeleccionado = 0;
-
+        SelectorOrden.Elementos = _ordenes;
         RestaurarEstado();
 
-        SelectorAnio.IndiceCambiado += (_, _) => ActualizarPeriodoTexto();
-        SelectorMes.IndiceCambiado += (_, _) => ActualizarPeriodoTexto();
+        // Solo avisan cuando elige el usuario, no cuando se restaura lo guardado
+        SelectorMes.IndiceCambiado          += (_, _) => EjecutarBusqueda();
+        SelectorEstado.IndiceCambiado       += (_, _) => EjecutarBusqueda();
+        SelectorDestinatario.IndiceCambiado += (_, _) => EjecutarBusqueda();
+        SelectorOrden.IndiceCambiado        += (_, _) => EjecutarBusqueda();
     }
 
+    /// <summary>Pone los filtros guardados de la cuenta fiscal actual, o ninguno si no hay.</summary>
     public void RestaurarEstado()
     {
-        CargarDestinatarios();
+        var estado = FiltrosGuardados.Leer<FiltrosPersistidos>(FiltrosGuardados.Comprobaciones);
 
-        var cuentaFiscalId = AppState.Instance.CuentaFiscalActual?.CuentaFiscalId;
-        if (!cuentaFiscalId.HasValue) return;
-
-        var json = Preferences.Default.Get($"{PrefsKeyFiltros}_{cuentaFiscalId.Value}", string.Empty);
-        if (string.IsNullOrEmpty(json)) return;
-
-        var estado = Newtonsoft.Json.JsonConvert.DeserializeObject<FiltrosPersistidos>(json);
-        if (estado is null) return;
-
-        if (!string.IsNullOrWhiteSpace(estado.Anio)
-            && SelectorAnio.Elementos?.Contains(estado.Anio) == true)
-            SelectorAnio.ElementoSeleccionado = estado.Anio;
-
-        if (estado.MesIndex >= 0 && estado.MesIndex < _meses.Count)
-            SelectorMes.IndiceSeleccionado = estado.MesIndex;
-
-        if (estado.EstadoIndex >= 0 && SelectorEstado.Elementos is { Count: > 0 } e && estado.EstadoIndex < e.Count)
-            SelectorEstado.IndiceSeleccionado = estado.EstadoIndex;
-
-        if (estado.DestinatarioIndex > 0
-            && SelectorDestinatarioView?.Elementos is { Count: > 0 } d
-            && estado.DestinatarioIndex < d.Count)
-            SelectorDestinatarioView.IndiceSeleccionado = estado.DestinatarioIndex;
-
-        if (estado.CumplimientoIndex >= 0
-            && SelectorCumplimiento.Elementos is { Count: > 0 } c
-            && estado.CumplimientoIndex < c.Count)
-            SelectorCumplimiento.IndiceSeleccionado = estado.CumplimientoIndex;
-
-        if (estado.OrdenIndex >= 0 && SelectorOrden.Elementos is { Count: > 0 } o && estado.OrdenIndex < o.Count)
-            SelectorOrden.IndiceSeleccionado = estado.OrdenIndex;
-
-        _ordenAscendente = estado.OrdenAscendente;
-        IconOrden.Text = _ordenAscendente
-            ? FluentUI.arrow_up_20_regular
-            : FluentUI.arrow_down_20_regular;
+        SelectorMes.Elegir(MesesFiltro.LeerGuardado(estado?.Anio, estado?.MesIndex ?? -1, DateTime.Now));
+        SelectorEstado.IndiceSeleccionado = IndiceValido(estado?.EstadoIndex, _estados.Count);
+        SelectorDestinatario.Restaurar(estado?.DestinatarioIndex ?? 0);
+        SelectorOrden.IndiceSeleccionado =
+            IndiceValido(estado?.OrdenIndex * 2 + (estado?.OrdenAscendente == true ? 1 : 0), _ordenes.Count);
+        _cumplimiento = IndiceValido(estado?.CumplimientoIndex, _cumplimientos.Count);
+        ActualizarBotonFiltros();
     }
 
-    private void GuardarEstado()
-    {
-        var cuentaFiscalId = AppState.Instance.CuentaFiscalActual?.CuentaFiscalId;
-        if (!cuentaFiscalId.HasValue) return;
+    private static int IndiceValido(int? indice, int cantidad) => indice >= 0 && indice < cantidad ? indice.Value : 0;
 
-        var estado = new FiltrosPersistidos(
-            SelectorAnio.ElementoSeleccionado as string,
-            SelectorMes.IndiceSeleccionado,
+    private void GuardarEstado() =>
+        FiltrosGuardados.Guardar(FiltrosGuardados.Comprobaciones, new FiltrosPersistidos(
+            SelectorMes.Mes.Year.ToString(),
+            SelectorMes.Mes.Month - 1,
             SelectorEstado.IndiceSeleccionado,
-            SelectorDestinatarioView?.IndiceSeleccionado ?? -1,
-            SelectorCumplimiento.IndiceSeleccionado,
-            SelectorOrden.IndiceSeleccionado,
-            _ordenAscendente);
-
-        var json = Newtonsoft.Json.JsonConvert.SerializeObject(estado);
-        Preferences.Default.Set($"{PrefsKeyFiltros}_{cuentaFiscalId.Value}", json);
-    }
+            SelectorDestinatario.IndiceSeleccionado,
+            _cumplimiento,
+            SelectorOrden.IndiceSeleccionado / 2,
+            SelectorOrden.IndiceSeleccionado % 2 == 1));
 
     public Busqueda BusquedaActual
     {
@@ -188,73 +86,25 @@ public partial class FiltrosComprobacionesView : ContentView
         {
             var filtros = new List<Filtro>();
 
-            Guid? cuentaFiscalIdSeleccionada = null;
-            var indiceDestinatario = SelectorDestinatarioView?.IndiceSeleccionado ?? 0;
-            if (indiceDestinatario >= 0
-                && indiceDestinatario < _destinatariosIds.Count
-                && Guid.TryParse(_destinatariosIds[indiceDestinatario], out var cfidDestino))
-            {
-                cuentaFiscalIdSeleccionada = cfidDestino;
-            }
+            if (SelectorDestinatario.CuentaFiscalId is Guid cuentaFiscalId)
+                filtros.Add(new Filtro { Propiedad = "CuentaFiscalId", Operador = Operador.Igual, Valores = [cuentaFiscalId.ToString()] });
 
-            var cuentaFiscalId = cuentaFiscalIdSeleccionada ?? AppState.Instance.CuentaFiscalActual?.CuentaFiscalId;
-            if (cuentaFiscalId.HasValue)
-            {
-                filtros.Add(new Filtro
-                {
-                    Propiedad = "CuentaFiscalId",
-                    Operador = Operador.Igual,
-                    Valores = [cuentaFiscalId.Value.ToString()]
-                });
-            }
-
-            if (SelectorAnio.ElementoSeleccionado is string anioStr
-                && int.TryParse(anioStr, out var anio)
-                && SelectorMes.IndiceSeleccionado >= 0)
-            {
-                var mes = SelectorMes.IndiceSeleccionado + 1;
-                var (inicio, fin) = RangosFecha.RangoUtcDelMes(anio, mes);
-
-                filtros.Add(new Filtro
-                {
-                    Propiedad = "Creacion",
-                    Operador = Operador.Entre,
-                    Valores = [inicio, fin]
-                });
-            }
+            var (inicio, fin) = RangosFecha.RangoUtcDelMes(SelectorMes.Mes.Year, SelectorMes.Mes.Month);
+            filtros.Add(new Filtro { Propiedad = "Creacion", Operador = Operador.Entre, Valores = [inicio, fin] });
 
             // "Todos" = sin filtro de Estado: el back solo evalúa Valores[0] en filtros de enum.
-            if (SelectorEstado.IndiceSeleccionado > 0
-                && SelectorEstado.ElementoSeleccionado is string estadoSeleccionado)
-            {
-                filtros.Add(new Filtro
-                {
-                    Propiedad = "Estado",
-                    Operador = Operador.Igual,
-                    Valores = [estadoSeleccionado]
-                });
-            }
+            if (SelectorEstado.IndiceSeleccionado > 0)
+                filtros.Add(new Filtro { Propiedad = "Estado", Operador = Operador.Igual, Valores = [_estados[SelectorEstado.IndiceSeleccionado]] });
 
-            if (SelectorCumplimiento.IndiceSeleccionado > 0
-                && SelectorCumplimiento.ElementoSeleccionado is string cumplimientoSeleccionado)
-            {
-                var valor = new string(cumplimientoSeleccionado.Where(char.IsDigit).ToArray());
-                if (!string.IsNullOrWhiteSpace(valor))
-                {
-                    filtros.Add(new Filtro
-                    {
-                        Propiedad = "PorcentajeCompropbar",
-                        Operador = Operador.Igual,
-                        Valores = [valor]
-                    });
-                }
-            }
+            // Cada opción vale 10 más que la anterior
+            if (_cumplimiento > 0)
+                filtros.Add(new Filtro { Propiedad = "PorcentajeCompropbar", Operador = Operador.Igual, Valores = [(_cumplimiento * 10).ToString()] });
 
             return new Busqueda
             {
                 Filtros = filtros,
-                OrdernarDesc = !_ordenAscendente,
-                OrdenarPropiedad = MapearCampoOrden(SelectorOrden.ElementoSeleccionado as string ?? "Apertura"),
+                OrdernarDesc = SelectorOrden.IndiceSeleccionado % 2 == 0,
+                OrdenarPropiedad = _camposOrden[SelectorOrden.IndiceSeleccionado / 2],
                 Paginado = new Paginado { Pagina = 1, TamanoPagina = 10 },
                 Contar = true
             };
@@ -263,136 +113,45 @@ public partial class FiltrosComprobacionesView : ContentView
 
     public void SeleccionarPeriodoActual()
     {
-        var ahora = DateTime.Now;
-        var anio = ahora.Year.ToString();
-
-        if (SelectorAnio.Elementos?.Contains(anio) == true)
-            SelectorAnio.ElementoSeleccionado = anio;
-
-        SelectorMes.IndiceSeleccionado = ahora.Month - 1;
-        ActualizarPeriodoTexto();
+        SelectorMes.Elegir(DateTime.Now);
         GuardarEstado();
     }
 
-    private static string MapearCampoOrden(string campo) => campo switch
+    private void EjecutarBusqueda()
     {
-        "Apertura" => "Creacion",
-        "Cierre" => "Cierre",
-        "% cumplimiento" => "PorcentajeCompropbar",
-        _ => campo
-    };
-
-    private void OnBuscarTapped(object sender, TappedEventArgs e)
-    {
-        EjecutarBusqueda(BusquedaActual);
-    }
-
-    private void EjecutarBusqueda(Busqueda busqueda)
-    {
-        ActualizarPeriodoTexto();
         GuardarEstado();
+        var busqueda = BusquedaActual;
         if (BuscarCommand?.CanExecute(busqueda) == true)
             BuscarCommand.Execute(busqueda);
     }
 
-    private async void OnToggleExpandir(object sender, TappedEventArgs e)
+    private async void OnAbrirFiltros(object sender, TappedEventArgs e)
     {
-        _expandido = !_expandido;
-
-        IconExpandir.Text = _expandido
-            ? FluentUI.chevron_up_20_regular
-            : FluentUI.chevron_down_20_regular;
-
-        if (_expandido)
-        {
-            PanelFiltros.IsVisible = true;
-            BtnBuscar.IsVisible = true;
-            await PanelFiltros.FadeToAsync(1, 200);
-        }
-        else
-        {
-            await PanelFiltros.FadeToAsync(0, 150);
-            PanelFiltros.IsVisible = false;
-            BtnBuscar.IsVisible = false;
-        }
+        var ventana = new FiltrosPopup(
+            alBuscar: (cumplimiento, _, _) =>
+            {
+                _cumplimiento = cumplimiento;
+                ActualizarBotonFiltros();
+                EjecutarBusqueda();
+            },
+            alLimpiar: Limpiar,
+            uno: new("Cumplimiento", _cumplimientos, _cumplimiento));
+        await Shell.Current.ShowPopupAsync(ventana);
     }
 
-    private void OnToggleOrden(object sender, TappedEventArgs e)
+    private void Limpiar()
     {
-        _ordenAscendente = !_ordenAscendente;
-        IconOrden.Text = _ordenAscendente
-            ? FluentUI.arrow_up_20_regular
-            : FluentUI.arrow_down_20_regular;
-        EjecutarBusqueda(BusquedaActual);
+        SelectorMes.Elegir(DateTime.Now);
+        SelectorEstado.IndiceSeleccionado = 0;
+        SelectorDestinatario.IndiceSeleccionado = 0;
+        _cumplimiento = 0;
+        ActualizarBotonFiltros();
+        EjecutarBusqueda();
     }
 
-    private void ActualizarPeriodoTexto()
-    {
-        if (SelectorAnio.ElementoSeleccionado is string anioStr
-            && SelectorMes.IndiceSeleccionado >= 0
-            && SelectorMes.IndiceSeleccionado < _meses.Count)
-        {
-            var mes = _meses[SelectorMes.IndiceSeleccionado];
-            var mesParaMostrar = _mesesAbreviados.GetValueOrDefault(mes, mes);
-            PeriodoTexto = $"{mesParaMostrar}/{anioStr}";
-        }
-        else
-        {
-            var hoy = DateTime.Now;
-            var mes = _meses[hoy.Month - 1];
-            var mesParaMostrar = _mesesAbreviados.GetValueOrDefault(mes, mes);
-            PeriodoTexto = $"{mesParaMostrar}/{hoy.Year}";
-        }
-    }
-
-    private void CargarDestinatarios()
-    {
-        var usuarios = AppState.Instance.MisUsuarios ?? [];
-        var cuentaFiscalActual = AppState.Instance.CuentaFiscalActual;
-        var cuentaFiscalActualId = cuentaFiscalActual?.CuentaFiscalId;
-        var usuarioSesionId = _emailSesion != null
-            ? usuarios.FirstOrDefault(u => string.Equals(u.Email, _emailSesion, StringComparison.OrdinalIgnoreCase))?.Id
-            : null;
-
-        _destinatariosIds.Clear();
-        if (SelectorDestinatarioView is null) return;
-
-        var elementosDestinatario = new List<string> { "Todos" };
-        _destinatariosIds.Add(string.Empty);
-
-        bool esLoginLessSecundario = AppState.Instance.EsLoginLess
-            && cuentaFiscalActual?.TipoCuenta == Contabee.Api.Crm.TipoCuenta.Secundaria;
-
-        var usuariosFiltrados = esLoginLessSecundario
-            ? usuarios.Where(u => u.Id == cuentaFiscalActual!.UsuarioId)
-            : usuarios.Where(u => u.TipoCuenta != Contabee.Api.Identidad.TipoCuentaUsuario.UsuarioCaptura
-                                  && u.AsociacionActiva);
-
-        foreach (var u in usuariosFiltrados)
-        {
-            var nombre = u.Nombre ?? u.UserName ?? u.Email ?? u.Id.ToString();
-            if (nombre.Contains('@'))
-                nombre = nombre[..nombre.IndexOf('@')];
-
-            var etiqueta = (u.Id == usuarioSesionId || esLoginLessSecundario)
-                ? $"{nombre} (Yo)"
-                : $"{nombre} ({ObtenerEtiquetaTipo(u.TipoCuenta)})";
-
-            elementosDestinatario.Add(etiqueta);
-            _destinatariosIds.Add(u.CuentaFiscalId?.ToString() ?? cuentaFiscalActualId?.ToString() ?? string.Empty);
-        }
-
-        SelectorDestinatarioView.Elementos = elementosDestinatario;
-        SelectorDestinatarioView.IndiceSeleccionado = 0;
-    }
-
-    private static string ObtenerEtiquetaTipo(Contabee.Api.Identidad.TipoCuentaUsuario tipoCuenta) => tipoCuenta switch
-    {
-        Contabee.Api.Identidad.TipoCuentaUsuario.Empleado         => "Empleado",
-        Contabee.Api.Identidad.TipoCuentaUsuario.EmpleadoCliente  => "Empleado / Cliente",
-        Contabee.Api.Identidad.TipoCuentaUsuario.LoginLessCliente => "Sin contraseña",
-        _                                                          => "Colaborador"
-    };
+    // Se ve como un chip con valor si algo de la ventana está filtrando
+    private void ActualizarBotonFiltros() =>
+        UIHelpers.EncenderFiltro(FondoFiltros, IconoFiltros, _cumplimiento > 0);
 
     private record FiltrosPersistidos(
         string? Anio,
@@ -403,21 +162,4 @@ public partial class FiltrosComprobacionesView : ContentView
         int OrdenIndex,
         bool OrdenAscendente
     );
-
-    public static void LimpiarEstadoPersistido()
-    {
-        var ids = new HashSet<Guid>();
-
-        if (AppState.Instance.CuentaFiscalActual is not null)
-            ids.Add(AppState.Instance.CuentaFiscalActual.CuentaFiscalId);
-
-        if (AppState.Instance.CuentasFiscales is not null)
-        {
-            foreach (var cuenta in AppState.Instance.CuentasFiscales)
-                ids.Add(cuenta.CuentaFiscalId);
-        }
-
-        foreach (var id in ids)
-            Preferences.Default.Remove($"{PrefsKeyFiltros}_{id}");
-    }
 }
