@@ -327,16 +327,12 @@ public class ServicioSesion : IServicioSesion
 
         // Caché primero: tras un arranque en frío (MIUI mata la app seguido) AppState está
         // vacío; se pinta la copia local al instante y el servidor la actualiza al responder.
-        if (_appState.Tarjetas is null)
-        {
-            try { _appState.Tarjetas = await _almacenamiento.LeerSeguroAsync<List<TarjetaModel>>(clave); }
-            catch { /* copia local ilegible: se espera al servidor */ }
-        }
+        _appState.Tarjetas ??= await LeerTarjetasLocalesAsync(clave);
 
         // Si hay cambios locales offline pendientes, subirlos antes de hacer fetch del servidor
         if (Preferences.Get("TarjetasPendienteSincronizacion", false))
         {
-            var localesPendientes = await _almacenamiento.LeerSeguroAsync<List<TarjetaModel>>(clave);
+            var localesPendientes = await LeerTarjetasLocalesAsync(clave);
             if (localesPendientes?.Count > 0)
             {
                 var push = await _servicioCrm.GuardarMisTarjetasUsuario(localesPendientes.Select(ToDto).ToList());
@@ -357,7 +353,7 @@ public class ServicioSesion : IServicioSesion
             // Migración silenciosa: backend vacío pero hay datos locales → subir
             if (tarjetas.Count == 0)
             {
-                var locales = await _almacenamiento.LeerSeguroAsync<List<TarjetaModel>>(clave);
+                var locales = await LeerTarjetasLocalesAsync(clave);
                 if (locales?.Count > 0)
                 {
                     var migracion = await _servicioCrm.GuardarMisTarjetasUsuario(locales.Select(ToDto).ToList());
@@ -372,13 +368,26 @@ public class ServicioSesion : IServicioSesion
         }
         else
         {
-            try { _appState.Tarjetas = await _almacenamiento.LeerSeguroAsync<List<TarjetaModel>>(clave) ?? []; }
-            catch { _appState.Tarjetas = []; }
+            _appState.Tarjetas = await LeerTarjetasLocalesAsync(clave) ?? [];
 
             // Sin toast aquí: esta sync corre en segundo plano (arranque, reanudar, cierre de
             // sesión) y el aviso salía en pantallas que no tienen que ver. TarjetasPage lo
             // muestra al entrar.
             TarjetasSinSincronizar = true;
+        }
+    }
+
+    // Una copia ilegible cuenta como vacía: si lanzara, el inicio de sesión fallaría siempre.
+    private async Task<List<TarjetaModel>?> LeerTarjetasLocalesAsync(string clave)
+    {
+        try
+        {
+            return await _almacenamiento.LeerSeguroAsync<List<TarjetaModel>>(clave);
+        }
+        catch (Exception ex)
+        {
+            _logs.Error($"[Tarjetas] Copia local ilegible: {ex.GetType().Name} - {ex.Message}");
+            return null;
         }
     }
 

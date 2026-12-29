@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Windows.Input;
 
 namespace ContaBeeMovil.Models;
@@ -12,6 +13,7 @@ public class TarjetaModel
         ? Alias
         : $"{Alias} ({UltimosDigitos})";
 
-    public ICommand? DeleteCommand { get; set; }
-    public double SwipeItemWidth { get; set; }
+    // Solo de la pantalla. Si DeleteCommand se guarda, la copia local ya no se puede leer.
+    [JsonIgnore] public ICommand? DeleteCommand { get; set; }
+    [JsonIgnore] public double SwipeItemWidth { get; set; }
 }
