@@ -6,7 +6,7 @@
              xmlns:vm="clr-namespace:ContaBeeMovil.Pages.Dashboard"
              x:Class="ContaBeeMovil.Pages.DashboardPage"
              x:DataType="vm:DashboardViewModel"
-             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource Background}"
              BackgroundColor="{toolkit:AppThemeResource Background}"
              Padding="0">
 
@@ -16,6 +16,7 @@
         <Border IsVisible="{Binding TieneCuponBienvenida}"
                 Style="{StaticResource ElevatedCard}"
                 Stroke="{toolkit:AppThemeResource Primary}"
+                StrokeThickness="1"
                 Margin="16,8,16,0">
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Command="{Binding VerCuponesCommand}" />

@@ -51,10 +51,17 @@ public partial class SimpleTabBar : ContentView
 
     private void UpdateVisualState(int index)
     {
-        UnderlineInicio.IsVisible         = index == 0;
-        UnderlineFacturacion.IsVisible    = index == 1;
-        UnderlineDevoluciones.IsVisible   = index == 2;
-        UnderlineComprobaciones.IsVisible = index == 3;
-        UnderlineEquipo.IsVisible         = index == 4;
+        Border[] capsulas = [CapsulaInicio, CapsulaFacturacion, CapsulaDevoluciones, CapsulaComprobaciones, CapsulaEquipo];
+        Label[] iconos = [IconInicio, IconFacturacion, IconDevoluciones, IconComprobaciones, IconEquipo];
+        Label[] textos = [LblInicio, LblFacturacion, LblDevoluciones, LblComprobaciones, LblEquipo];
+
+        for (var i = 0; i < capsulas.Length; i++)
+        {
+            var actual = i == index;
+            capsulas[i].IsVisible = actual;
+            textos[i].FontAttributes = actual ? FontAttributes.Bold : FontAttributes.None;
+            UIHelpers.AsignarColor(iconos[i], Label.TextColorProperty, actual ? "OnPrimary" : "SecondaryText");
+            UIHelpers.AsignarColor(textos[i], Label.TextColorProperty, actual ? "PrimaryText" : "SecondaryText");
+        }
     }
 }

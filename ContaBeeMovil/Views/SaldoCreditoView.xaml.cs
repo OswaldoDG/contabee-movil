@@ -13,7 +13,7 @@ public partial class SaldoCreditoView : VerticalStackLayout
         set => LblTipo.Text = value;
     }
 
-    /// <summary>Clave del color en Colors.xaml: Captura, Colab o Auto.</summary>
+    /// <summary>Clave del color en Colors.xaml: Captura, ColabMarca o AutoMarca.</summary>
     public string ClaveColor
     {
         set => UIHelpers.AsignarColor(Marca, BoxView.ColorProperty, value);

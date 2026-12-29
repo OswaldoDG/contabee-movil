@@ -9,7 +9,7 @@
              x:Name="Pagina"
              Title="Cupones"
              BackgroundColor="{toolkit:AppThemeResource Background}"
-             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource Background}"
              Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.ForegroundColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.TabBarIsVisible="False">
@@ -19,7 +19,7 @@
     </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,Auto,*"
-          BackgroundColor="{toolkit:AppThemeResource Accent1}">
+          BackgroundColor="{toolkit:AppThemeResource Background}">
 
         <!-- Banner global: sin cuenta fiscal seleccionada (gestiona su propia visibilidad) -->
         <views:BannerCuentaFiscalView />

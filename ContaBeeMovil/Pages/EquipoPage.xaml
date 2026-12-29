@@ -7,14 +7,14 @@
              xmlns:f="clr-namespace:Fonts"
              x:Class="ContaBeeMovil.Pages.EquipoPage"
              x:DataType="vm:EquipoViewModel"
-             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}">
+             Shell.BackgroundColor="{toolkit:AppThemeResource Background}">
 
     <ContentPage.Resources>
 
         <!-- Usuarios vinculados: se desliza para eliminar -->
         <DataTemplate x:Key="TemplateVinculado" x:DataType="vm:EquipoUsuarioItem">
             <!-- El fondo va fijo: sin él, Android deja ver el gris de la lista -->
-            <SwipeView BackgroundColor="{toolkit:AppThemeResource Accent1}">
+            <SwipeView BackgroundColor="{toolkit:AppThemeResource Background}">
                 <SwipeView.LeftItems>
                     <SwipeItems Mode="Execute" SwipeBehaviorOnInvoked="Close">
                         <SwipeItemView Command="{Binding DeleteCommand}">
@@ -52,7 +52,7 @@
     </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,*"
-          BackgroundColor="{toolkit:AppThemeResource Accent1}">
+          BackgroundColor="{toolkit:AppThemeResource Background}">
 
         <views:FiltrosEquipoView x:Name="PanelFiltros"
                                  BuscarCommand="{Binding BuscarEquipoCommand}" />

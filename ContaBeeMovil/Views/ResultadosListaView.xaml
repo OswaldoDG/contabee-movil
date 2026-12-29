@@ -11,7 +11,7 @@
         <!-- Lista de resultados -->
         <CollectionView x:Name="Lista"
                         Grid.Row="0"
-                        BackgroundColor="{toolkit:AppThemeResource Accent1}"
+                        BackgroundColor="{toolkit:AppThemeResource Background}"
                         SelectionMode="Single"
                         SelectionChanged="OnItemSelectionChanged"/>
 
@@ -26,7 +26,7 @@
         <Grid x:Name="LoadingOverlay"
               Grid.Row="0"
               IsVisible="False"
-              BackgroundColor="{toolkit:AppThemeResource Accent1}"
+              BackgroundColor="{toolkit:AppThemeResource Background}"
               InputTransparent="False">
             <local:EsqueletoListaView x:Name="Carga" />
         </Grid>

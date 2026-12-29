@@ -5,7 +5,7 @@
              xmlns:f="clr-namespace:Fonts"
              x:Class="ContaBeeMovil.Pages.VisorPdf.PaginaVisorPdfPropio"
              BackgroundColor="{toolkit:AppThemeResource Background}"
-             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource Background}"
              Shell.NavBarIsVisible="True"
              Shell.TabBarIsVisible="False">
 

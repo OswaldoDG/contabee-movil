@@ -39,8 +39,8 @@ public partial class ActividadView : ContentView
             var (border, badge, numero, colorKey, bindingPath) = c.Tipo switch
             {
                 TipoCreditoResaltar.Captura      => (BorderCaptura, BadgeCaptura, LabelCaptura, "Captura",    "CreditosCapturaDisponibles"),
-                TipoCreditoResaltar.Autoservicio => (BorderAuto,    BadgeAuto,    LabelAuto,    "Auto",       "CreditosAutoDisponibles"),
-                _                                => (BorderColab,   BadgeColab,   LabelColab,   "Colab",      "CreditosColabDisponibles"),
+                TipoCreditoResaltar.Autoservicio => (BorderAuto,    BadgeAuto,    LabelAuto,    "AutoMarca",       "CreditosAutoDisponibles"),
+                _                                => (BorderColab,   BadgeColab,   LabelColab,   "ColabMarca",      "CreditosColabDisponibles"),
             };
 
             // El label aún muestra el valor viejo (GetLicenciaAsync no se ha llamado).

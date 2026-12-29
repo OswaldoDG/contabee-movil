@@ -10,7 +10,7 @@
 
     <ContentPage.Behaviors>
         <toolkit:StatusBarBehavior
-            StatusBarColor="{AppThemeBinding Light=#fefdfc, Dark=#141414}"
+            StatusBarColor="{AppThemeBinding Light=#f6f6f5, Dark=#121212}"
             StatusBarStyle="{AppThemeBinding Light=DarkContent, Dark=LightContent}" />
     </ContentPage.Behaviors>
 

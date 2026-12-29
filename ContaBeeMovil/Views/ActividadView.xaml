@@ -76,7 +76,7 @@
                                     Style="{StaticResource ElevatedCard}"
                                     Padding="0">
                                 <Grid RowDefinitions="4,*">
-                                    <BoxView Color="{toolkit:AppThemeResource Auto}" />
+                                    <BoxView Color="{toolkit:AppThemeResource AutoMarca}" />
                                     <Label x:Name="LabelAuto"
                                            Grid.Row="1"
                                            Text="{Binding CreditosAutoDisponibles}"
@@ -106,7 +106,7 @@
                                     Style="{StaticResource ElevatedCard}"
                                     Padding="0">
                                 <Grid RowDefinitions="4,*">
-                                    <BoxView Color="{toolkit:AppThemeResource Colab}" />
+                                    <BoxView Color="{toolkit:AppThemeResource ColabMarca}" />
                                     <Label x:Name="LabelColab"
                                            Grid.Row="1"
                                            Text="{Binding CreditosColabDisponibles}"

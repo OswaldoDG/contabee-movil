@@ -5,11 +5,11 @@
              xmlns:views="clr-namespace:ContaBeeMovil.Views"
              xmlns:f="clr-namespace:Fonts"
              x:Class="ContaBeeMovil.Pages.Comprobaciones.PaginaComprobaciones"
-             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource Background}"
              Title="Comprobaciones">
 
     <Grid RowDefinitions="Auto,*"
-          BackgroundColor="{toolkit:AppThemeResource Accent1}">
+          BackgroundColor="{toolkit:AppThemeResource Background}">
 
         <views:FiltrosComprobacionesView x:Name="PanelFiltros"
                                        BuscarCommand="{Binding BuscarComprobacionesCommand}" />

@@ -20,7 +20,7 @@
             <Border x:Name="BadgeSinCreditos"
                     Style="{StaticResource EtiquetaError}"
                     HorizontalOptions="Center">
-                <Label Text="Sin créditos" Style="{StaticResource EtiquetaTextoBlanco}" />
+                <Label Text="Sin créditos" Style="{StaticResource EtiquetaTextoError}" />
             </Border>
             <BoxView Style="{StaticResource Divider}" />
 

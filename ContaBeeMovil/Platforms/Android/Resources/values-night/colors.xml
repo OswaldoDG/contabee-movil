@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<color name="colorPrimary">#3a3a3a</color>
+	<color name="colorPrimary">#121212</color>
 	<color name="colorPrimaryDark">#00000000</color>
 	<color name="colorAccent">#fefdfc</color>
 	<color name="colorOnPrimary">#1e1e1e</color>
 	<!-- Texto de botones del diálogo del DatePicker (tema oscuro): blanco. -->
 	<color name="colorBrand">#ffffff</color>
 	<!-- Fondo del splash (el claro lo genera MAUI desde el .csproj) -->
-	<color name="maui_splash_color">#141414</color>
+	<color name="maui_splash_color">#121212</color>
 	<!-- Widget "Capturar ticket" — tema oscuro -->
 	<color name="widget_card_bg">#1e1e1e</color>
 	<color name="widget_card_border">#00000000</color>

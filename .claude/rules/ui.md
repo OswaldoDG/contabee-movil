@@ -32,6 +32,9 @@ Los rellenos están en `FluentUIFilled`, con `FontFamily="FluentUIFilled"` adem�
 
 ## Colores y estilos
 
+- El amarillo señala lo que se toca o lo que está activo; no se usa de adorno. Las tarjetas no llevan borde ni sombra: se separan del fondo por el color, y adentro no van más cajas.
+- `Background` también está escrito en `colors.xml` (`values` y `values-night`), en `MauiSplashScreen` del `.csproj` y en el `StatusBarBehavior` de `PaginaLogin` y `PaginaCargando`. Cámbialos juntos o se nota un salto al abrir la app.
+- `Auto` y `Colab` son fondos con texto blanco. Para un punto o una línea sobre la tarjeta usa `AutoMarca` y `ColabMarca`: los otros casi no se ven en oscuro.
 - Usa los de `Resources/Styles/` con `{toolkit:AppThemeResource ...}`. No escribas colores fijos: todo debe verse bien en tema claro y oscuro.
 - Desde C#, usa `UIHelpers.AsignarColor(...)` en controles que se quedan en pantalla: cambia con el tema. `UIHelpers.GetColor(...)` da el color del momento y se queda fijo.
 - No quites `ConfigChanges.UiMode` de `MainActivity`: sin él, Android reconstruye toda la pantalla al cambiar de tema. `AplicarTemaALaVentana()` actualiza las barras y el fondo de la ventana con el tema de la app, no con el que avisa Android: ese es el del celular.

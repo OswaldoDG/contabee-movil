@@ -328,13 +328,13 @@
     </Style>
 
     <Style TargetType="NavigationPage">
-        <Setter Property="BarBackgroundColor" Value="{toolkit:AppThemeResource AppBarPrimary}" />
+        <Setter Property="BarBackgroundColor" Value="{toolkit:AppThemeResource Background}" />
         <Setter Property="BarTextColor" Value="{toolkit:AppThemeResource PrimaryText}" />
         <Setter Property="IconColor" Value="{toolkit:AppThemeResource Icon}" />
     </Style>
 
     <Style TargetType="TabbedPage">
-        <Setter Property="BarBackgroundColor" Value="{toolkit:AppThemeResource AppBarPrimary}" />
+        <Setter Property="BarBackgroundColor" Value="{toolkit:AppThemeResource Background}" />
         <Setter Property="BarTextColor" Value="{toolkit:AppThemeResource PrimaryText}" />
         <Setter Property="UnselectedTabColor" Value="{toolkit:AppThemeResource Disabled}" />
         <Setter Property="SelectedTabColor" Value="{toolkit:AppThemeResource Primary}" />

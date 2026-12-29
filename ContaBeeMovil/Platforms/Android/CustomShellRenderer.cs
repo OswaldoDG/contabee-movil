@@ -1,5 +1,7 @@
+using ContaBeeMovil.Helpers;
 using Microsoft.Maui.Controls.Handlers.Compatibility;
 using Microsoft.Maui.Controls.Platform.Compatibility;
+using Recursos = ContaBee.Resource;
 
 namespace ContaBeeMovil
 {
@@ -23,10 +25,11 @@ namespace ContaBeeMovil
             ShellAppearance appearance)
         {
             base.SetAppearance(toolbar, toolbarTracker, appearance);
+            toolbar.SetTitleTextAppearance(toolbar.Context, Recursos.Style.TituloEncabezado);
 
             // Ignorar appearance.BackgroundColor (puede tener color cacheado anterior).
-            // Siempre usar AppBarPrimary según el tema actual.
-            AplicarColorStatusBar(AppShell.ObtenerColorStatusBar());
+            // Siempre usar Background según el tema actual.
+            AplicarColorStatusBar(UIHelpers.GetColor("Background"));
         }
 
         public override void ResetAppearance(
@@ -34,9 +37,10 @@ namespace ContaBeeMovil
             IShellToolbarTracker toolbarTracker)
         {
             base.ResetAppearance(toolbar, toolbarTracker);
+            toolbar.SetTitleTextAppearance(toolbar.Context, Recursos.Style.TituloEncabezado);
 
-            // Mismo fix: forzar AppBarPrimary en lugar del color cacheado del Shell.
-            AplicarColorStatusBar(AppShell.ObtenerColorStatusBar());
+            // Mismo fix: forzar Background en lugar del color cacheado del Shell.
+            AplicarColorStatusBar(UIHelpers.GetColor("Background"));
         }
 
         public static void AplicarColorStatusBar(Color? color)

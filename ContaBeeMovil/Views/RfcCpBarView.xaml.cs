@@ -24,12 +24,18 @@ public partial class RfcCpBarView : ContentView
         };
     }
 
+    /// <summary>Para alinear la barra con una página de otro margen. El aviso sin cuenta fiscal va de lado a lado.</summary>
+    public Thickness MargenBarra
+    {
+        set => Barra.Margin = value;
+    }
+
     private void ActualizarSpinner()
     {
         bool actualizando     = AppState.Instance.EstaActualizandoCF;
         SpinnerRfc.IsRunning  = actualizando;
         SpinnerRfc.IsVisible  = actualizando;
-        LabelRfcCp.IsVisible  = !actualizando;
+        LabelRfc.IsVisible    = !actualizando;
     }
 
     private void ActualizarDatos()
@@ -37,17 +43,16 @@ public partial class RfcCpBarView : ContentView
         // Sin cuenta fiscal activa → ocultamos el selector RFC/CP; el BannerCuentaFiscalView
         // embebido gestiona su propia visibilidad y muestra el aviso correspondiente.
         bool sinCuenta = AppState.Instance.CuentaFiscalActual is null;
-        RootGrid.IsVisible = !sinCuenta;
+        Barra.IsVisible = !sinCuenta;
         if (sinCuenta) return;
 
         var cuenta = AppState.Instance.CuentaFiscalActual;
-        var rfcText = GetTextoRfc(cuenta);
 
         var dir = AppState.Instance.DireccionFiscalActual
                   ?? cuenta?.DireccionesFiscales?.FirstOrDefault();
-        var cpText = string.IsNullOrWhiteSpace(dir?.CodigoPostal) ? "?" : dir.CodigoPostal;
 
-        LabelRfcCp.Text = $"{rfcText} - {cpText}";
+        LabelRfc.Text = GetTextoRfc(cuenta);
+        LabelCp.Text = string.IsNullOrWhiteSpace(dir?.CodigoPostal) ? "?" : dir.CodigoPostal;
     }
 
     private static string GetTextoRfc(AsociacionCuentaFiscalCompleta? cuenta)

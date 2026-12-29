@@ -8,53 +8,62 @@
 
     <Grid>
 
-        <Grid x:Name="RootGrid"
-              ColumnDefinitions="Auto,*,Auto"
-              BackgroundColor="{toolkit:AppThemeResource Primary}"
-              Padding="16,8">
+        <Border x:Name="Barra"
+                Style="{StaticResource BarraCuentaFiscal}"
+                Margin="16,4">
+            <Grid ColumnDefinitions="*,Auto">
 
-            <Label Grid.Column="0"
-                   x:Name="IconRfc"
-                   Text="{x:Static f:FluentUIFilled.person_20_filled}"
-                   Style="{StaticResource Icono24}"
-                   FontFamily="FluentUIFilled"
-                   TextColor="{toolkit:AppThemeResource OnPrimary}">
-                <Label.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnRfcButtonTapped" />
-                </Label.GestureRecognizers>
-            </Label>
+                <!-- Fondo transparente: sin él, en Android solo responde el texto y no toda la mitad -->
+                <Grid ColumnDefinitions="Auto,*"
+                      ColumnSpacing="8"
+                      Padding="12,0,8,0"
+                      BackgroundColor="Transparent"
+                      SemanticProperties.Description="Cambiar de cuenta fiscal">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnRfcButtonTapped" />
+                    </Grid.GestureRecognizers>
+                    <Label Text="{x:Static f:FluentUIFilled.person_20_filled}"
+                           Style="{StaticResource Icono20}"
+                           FontFamily="FluentUIFilled" />
+                    <Label Grid.Column="1"
+                           x:Name="LabelRfc"
+                           Text="?"
+                           Style="{StaticResource Caption1Strong}"
+                           LineBreakMode="TailTruncation"
+                           MaxLines="1"
+                           VerticalOptions="Center" />
+                    <ActivityIndicator Grid.Column="1"
+                                       x:Name="SpinnerRfc"
+                                       IsRunning="False"
+                                       IsVisible="False"
+                                       Color="{toolkit:AppThemeResource Primary}"
+                                       WidthRequest="20"
+                                       HeightRequest="20"
+                                       HorizontalOptions="Start"
+                                       VerticalOptions="Center" />
+                </Grid>
 
-            <Grid Grid.Column="1"
-                  HorizontalOptions="Center"
-                  VerticalOptions="Center">
-                <Label x:Name="LabelRfcCp"
-                       Text="? - ?"
-                       Style="{StaticResource Caption1Strong}"
-                       TextColor="{toolkit:AppThemeResource OnPrimary}"
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center" />
-                <ActivityIndicator x:Name="SpinnerRfc"
-                                   IsRunning="False"
-                                   IsVisible="False"
-                                   Color="{toolkit:AppThemeResource OnPrimary}"
-                                   WidthRequest="20"
-                                   HeightRequest="20"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center" />
+                <Grid Grid.Column="1"
+                      ColumnDefinitions="Auto,Auto"
+                      ColumnSpacing="8"
+                      Padding="8,0,12,0"
+                      BackgroundColor="Transparent"
+                      SemanticProperties.Description="Cambiar de dirección fiscal">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnCpButtonTapped" />
+                    </Grid.GestureRecognizers>
+                    <Label Text="{x:Static f:FluentUIFilled.location_20_filled}"
+                           Style="{StaticResource Icono20}"
+                           FontFamily="FluentUIFilled" />
+                    <Label Grid.Column="1"
+                           x:Name="LabelCp"
+                           Text="?"
+                           Style="{StaticResource Caption1Strong}"
+                           VerticalOptions="Center" />
+                </Grid>
+
             </Grid>
-
-            <Label Grid.Column="2"
-                   x:Name="IconCp"
-                   Text="{x:Static f:FluentUIFilled.location_20_filled}"
-                   Style="{StaticResource Icono24}"
-                   FontFamily="FluentUIFilled"
-                   TextColor="{toolkit:AppThemeResource OnPrimary}">
-                <Label.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnCpButtonTapped" />
-                </Label.GestureRecognizers>
-            </Label>
-
-        </Grid>
+        </Border>
 
         <!-- Estado sin cuenta fiscal activa: banner global unificado (gestiona su visibilidad) -->
         <views:BannerCuentaFiscalView />

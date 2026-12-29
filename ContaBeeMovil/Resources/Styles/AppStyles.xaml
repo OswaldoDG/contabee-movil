@@ -132,8 +132,8 @@
     </Style>
 
     <Style TargetType="Border" x:Key="FiltersStyle">
-        <Setter Property="StrokeShape" Value="RoundRectangle 0,0,16,16"/>
-        <Setter Property="Background" Value="{toolkit:AppThemeResource AppBarPrimary}"/>
+        <Setter Property="StrokeShape" Value="Rectangle"/>
+        <Setter Property="Background" Value="{toolkit:AppThemeResource Background}"/>
         <Setter Property="StrokeThickness" Value="0"/>
         <Setter Property="Padding" Value="8"/>
     </Style>
@@ -225,15 +225,13 @@
         <Setter Property="StrokeShape" Value="RoundRectangle 22"/>
         <Setter Property="HeightRequest" Value="44"/>
         <Setter Property="WidthRequest" Value="44"/>
-        <Setter Property="StrokeThickness" Value="1"/>
-        <Setter Property="Stroke" Value="{toolkit:AppThemeResource Accent1}"/>
-        <Setter Property="BackgroundColor" Value="Transparent"/>
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Alternate}"/>
         <Setter Property="Padding" Value="0"/>
     </Style>
 
     <!-- La acción principal del grupo. Su ícono lleva TextColor OnPrimary. -->
     <Style x:Key="CircleIconButtonPrimary" TargetType="Border" BasedOn="{StaticResource CircleIconButton}">
-        <Setter Property="StrokeThickness" Value="0"/>
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}"/>
     </Style>
 
@@ -353,43 +351,39 @@
     </Style>
 
     <!-- ========================================= -->
-    <!-- ELEVATED CARD (with shadow)               -->
+    <!-- TARJETA: sin borde ni sombra, se separa del fondo por el color -->
     <!-- ========================================= -->
     <Style x:Key="ElevatedCard" TargetType="Border">
-        <Setter Property="StrokeShape" Value="RoundRectangle 16"/>
+        <Setter Property="StrokeShape" Value="RoundRectangle 18"/>
         <Setter Property="Background" Value="{toolkit:AppThemeResource CardBackground}"/>
-        <Setter Property="Stroke" Value="{toolkit:AppThemeResource Accent1}"/>
-        <Setter Property="StrokeThickness" Value="1"/>
-        <Setter Property="Padding" Value="12"/>
-        <Setter Property="Shadow">
-            <Shadow Brush="{toolkit:AppThemeResource ShadowSecondary}"
-                    Offset="0,2"
-                    Radius="8"
-                    Opacity="1"/>
-        </Setter>
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="Padding" Value="16"/>
     </Style>
 
-    <!-- Columna gris a la derecha de una tarjeta de lista (archivos, montos) -->
+    <!-- Columna a la derecha de una tarjeta de lista (archivos, montos) -->
     <Style x:Key="ColumnaTarjeta" TargetType="Border">
-        <Setter Property="StrokeShape" Value="RoundRectangle 0,16,0,16"/>
+        <Setter Property="StrokeShape" Value="Rectangle"/>
         <Setter Property="StrokeThickness" Value="0"/>
-        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Alternate}"/>
+        <Setter Property="BackgroundColor" Value="Transparent"/>
         <Setter Property="Padding" Value="4,8"/>
         <Setter Property="VerticalOptions" Value="Fill"/>
     </Style>
 
-    <!-- Barra fija de abajo (pestañas y paginación), con la sombra hacia arriba -->
+    <!-- Barra fija de abajo (pestañas y paginación) -->
     <Style x:Key="BarraInferior" TargetType="Border">
         <Setter Property="StrokeShape" Value="Rectangle"/>
         <Setter Property="StrokeThickness" Value="0"/>
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Background}"/>
         <Setter Property="Padding" Value="0"/>
-        <Setter Property="Shadow">
-            <Shadow Brush="Black"
-                    Offset="0,-1"
-                    Radius="1"
-                    Opacity="0.1"/>
-        </Setter>
+    </Style>
+
+    <!-- Cuenta fiscal: RFC a un lado y código postal al otro -->
+    <Style x:Key="BarraCuentaFiscal" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 14"/>
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource CardBackground}"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="HeightRequest" Value="44"/>
     </Style>
 
     <!-- Tarjeta de pago de Mis tarjetas: amarillo con un brillo en diagonal, chip y sombra -->
@@ -442,10 +436,9 @@
     <!-- VENTANA (contenido de los popups)         -->
     <!-- ========================================= -->
     <Style x:Key="TarjetaPopup" TargetType="Border">
-        <Setter Property="StrokeShape" Value="RoundRectangle 16"/>
+        <Setter Property="StrokeShape" Value="RoundRectangle 20"/>
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource CardBackground}"/>
-        <Setter Property="Stroke" Value="{toolkit:AppThemeResource Accent1}"/>
-        <Setter Property="StrokeThickness" Value="1"/>
+        <Setter Property="StrokeThickness" Value="0"/>
         <Setter Property="Padding" Value="16"/>
         <Setter Property="Margin" Value="16"/>
         <Setter Property="MaximumWidthRequest" Value="520"/>
@@ -469,9 +462,10 @@
     <!-- ETIQUETA (estado, tipo de crédito)        -->
     <!-- ========================================= -->
     <!-- Border con uno de estos estilos y dentro un Label:
-         EtiquetaTexto en la neutra, EtiquetaTextoAmarillo en Captura y EtiquetaTextoBlanco en las demás. -->
+         EtiquetaTexto en la neutra, EtiquetaTextoAmarillo en Captura, EtiquetaTextoError en Error y
+         EtiquetaTextoBlanco en Auto y Colab. -->
     <Style x:Key="Etiqueta" TargetType="Border">
-        <Setter Property="StrokeShape" Value="RoundRectangle 8"/>
+        <Setter Property="StrokeShape" Value="RoundRectangle 13"/>
         <Setter Property="StrokeThickness" Value="0"/>
         <Setter Property="Padding" Value="8,4"/>
         <Setter Property="VerticalOptions" Value="Center"/>
@@ -493,7 +487,7 @@
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Colab}"/>
     </Style>
     <Style x:Key="EtiquetaError" TargetType="Border" BasedOn="{StaticResource Etiqueta}">
-        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource ErrorRelleno}"/>
+        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource EstadoError}"/>
     </Style>
     <Style x:Key="EtiquetaTexto" TargetType="Label" BasedOn="{StaticResource Caption1}">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource PrimaryText}"/>
@@ -501,6 +495,9 @@
     </Style>
     <Style x:Key="EtiquetaTextoAmarillo" TargetType="Label" BasedOn="{StaticResource EtiquetaTexto}">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}"/>
+    </Style>
+    <Style x:Key="EtiquetaTextoError" TargetType="Label" BasedOn="{StaticResource EtiquetaTexto}">
+        <Setter Property="TextColor" Value="{toolkit:AppThemeResource EstadoErrorTexto}"/>
     </Style>
     <Style x:Key="EtiquetaTextoBlanco" TargetType="Label" BasedOn="{StaticResource EtiquetaTexto}">
         <Setter Property="TextColor" Value="White"/>
@@ -513,7 +510,7 @@
         <Setter Property="StrokeShape" Value="RoundRectangle 12"/>
         <Setter Property="Stroke" Value="{toolkit:AppThemeResource Accent1}"/>
         <Setter Property="StrokeThickness" Value="1"/>
-        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Background}"/>
+        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource CardBackground}"/>
         <Setter Property="Padding" Value="12,0"/>
     </Style>
 

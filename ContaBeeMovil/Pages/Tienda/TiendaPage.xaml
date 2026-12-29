@@ -8,7 +8,7 @@
              x:Class="ContaBeeMovil.Pages.Tienda.TiendaPage"
              Title="Tienda"
              BackgroundColor="{toolkit:AppThemeResource Background}"
-             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource Background}"
              Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.ForegroundColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.TabBarIsVisible="False">
@@ -16,7 +16,7 @@
     <Shell.TitleView>
         <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center" Padding="0,4,16,4">
             <Label Text="Tienda"
-                   Style="{StaticResource Title2}"
+                   Style="{StaticResource Title3}"
                    VerticalOptions="Center" />
             <Button Grid.Column="1"
                     Text="Ver detalles"

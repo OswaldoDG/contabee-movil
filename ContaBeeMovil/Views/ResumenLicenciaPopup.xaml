@@ -27,8 +27,8 @@
             <!-- Los tres tipos de créditos -->
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                 <views:SaldoCreditoView x:Name="SaldoCaptura" Tipo="Captura" ClaveColor="Captura" />
-                <views:SaldoCreditoView x:Name="SaldoColab" Grid.Column="1" Tipo="Colaboración" ClaveColor="Colab" />
-                <views:SaldoCreditoView x:Name="SaldoAuto" Grid.Column="2" Tipo="Autoservicio" ClaveColor="Auto" />
+                <views:SaldoCreditoView x:Name="SaldoColab" Grid.Column="1" Tipo="Colaboración" ClaveColor="ColabMarca" />
+                <views:SaldoCreditoView x:Name="SaldoAuto" Grid.Column="2" Tipo="Autoservicio" ClaveColor="AutoMarca" />
             </Grid>
 
             <Button Text="Cerrar"

@@ -6,7 +6,7 @@
              xmlns:views="clr-namespace:ContaBeeMovil.Views"
              xmlns:f="clr-namespace:Fonts"
              x:Class="ContaBeeMovil.Pages.Dev.MuestraPage"
-             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource Background}"
              Shell.TabBarIsVisible="False"
              Title="Muestra de diseño">
 
@@ -104,8 +104,8 @@
             <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.delete_20_filled}" Titulo="Fila de peligro" Peligro="True" />
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                 <views:SaldoCreditoView Tipo="Captura" ClaveColor="Captura" Cantidad="12" />
-                <views:SaldoCreditoView Grid.Column="1" Tipo="Colaboración" ClaveColor="Colab" Cantidad="5" />
-                <views:SaldoCreditoView Grid.Column="2" Tipo="Autoservicio" ClaveColor="Auto" />
+                <views:SaldoCreditoView Grid.Column="1" Tipo="Colaboración" ClaveColor="ColabMarca" Cantidad="5" />
+                <views:SaldoCreditoView Grid.Column="2" Tipo="Autoservicio" ClaveColor="AutoMarca" />
             </Grid>
             <Border Style="{StaticResource ElevatedCard}">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
@@ -136,7 +136,7 @@
                         <Label Text="Colaboración" Style="{StaticResource EtiquetaTextoBlanco}" />
                     </Border>
                     <Border Style="{StaticResource EtiquetaError}" Margin="0,0,8,8">
-                        <Label Text="Rechazada" Style="{StaticResource EtiquetaTextoBlanco}" />
+                        <Label Text="Rechazada" Style="{StaticResource EtiquetaTextoError}" />
                     </Border>
             </FlexLayout>
 
@@ -287,6 +287,30 @@
                                 StrokeThickness="1"
                                 BackgroundColor="{toolkit:AppThemeResource Colab}" />
                         <Label Text="Colab" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource AutoMarca}" />
+                        <Label Text="AutoMarca" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource ColabMarca}" />
+                        <Label Text="ColabMarca" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4" Margin="0,0,12,12" WidthRequest="88">
+                        <Border Style="{StaticResource Etiqueta}"
+                                HeightRequest="44"
+                                Stroke="{toolkit:AppThemeResource Accent1}"
+                                StrokeThickness="1"
+                                BackgroundColor="{toolkit:AppThemeResource EstadoError}" />
+                        <Label Text="EstadoError" Style="{StaticResource Caption2}" LineBreakMode="TailTruncation" />
                     </VerticalStackLayout>
             </FlexLayout>
 

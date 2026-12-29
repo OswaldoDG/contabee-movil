@@ -6,7 +6,7 @@
              xmlns:views="clr-namespace:ContaBeeMovil.Views"
              x:Class="ContaBeeMovil.Pages.Devoluciones.DetalleDevolucionPage"
              Title="Detalle"
-             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}">
+             Shell.BackgroundColor="{toolkit:AppThemeResource Background}">
 
     <ContentPage.ToolbarItems>
         <ToolbarItem Clicked="OnEditarClicked" Order="Primary" Priority="0">

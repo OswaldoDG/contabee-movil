@@ -8,15 +8,14 @@
     HeightRequest="58">
 
     <ContentView.Resources>
-        <!-- Cada tab usa filas fijas (RowDefinitions="*,Auto,3" inline en cada Grid) para que
-             el icono NO defina la altura: las métricas de FluentUI vs MaterialSymbols difieren
-             en iOS y desplazaban el subrayado fuera del área visible del Border contenedor.
+        <!-- El alto lo fija la cápsula, no el icono: las métricas de FluentUI vs MaterialSymbols
+             difieren en iOS y desplazaban los nombres.
              Las RowDefinitions no van en el Style porque la colección se compartiría entre los
              5 tabs y arrastraría el alto calculado de uno a otro. -->
         <Style x:Key="TabContenedor" TargetType="Grid">
             <Setter Property="BackgroundColor" Value="Transparent" />
-            <Setter Property="RowSpacing" Value="1" />
-            <Setter Property="Padding" Value="0,4,0,4" />
+            <Setter Property="RowSpacing" Value="2" />
+            <Setter Property="Padding" Value="0,4" />
             <Setter Property="HorizontalOptions" Value="Fill" />
             <Setter Property="VerticalOptions" Value="Fill" />
         </Style>
@@ -38,11 +37,16 @@
             <Setter Property="HorizontalTextAlignment" Value="Center" />
         </Style>
 
-        <Style x:Key="TabSubrayado" TargetType="BoxView">
-            <Setter Property="HeightRequest" Value="3" />
-            <Setter Property="WidthRequest" Value="40" />
+        <!-- Fondo del ícono de la pestaña actual -->
+        <Style x:Key="TabCapsula" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
+            <Setter Property="WidthRequest" Value="52" />
+            <Setter Property="HeightRequest" Value="28" />
             <Setter Property="HorizontalOptions" Value="Center" />
-            <Setter Property="VerticalOptions" Value="End" />
+            <Setter Property="VerticalOptions" Value="Center" />
         </Style>
     </ContentView.Resources>
 
@@ -53,131 +57,96 @@
         <!-- Tab 0: Inicio -->
         <Grid Grid.Column="0"
               x:Name="TabInicio"
-              RowDefinitions="*,Auto,3"
+              RowDefinitions="28,Auto"
               Style="{StaticResource TabContenedor}">
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnTabInicio_Tapped" />
             </Grid.GestureRecognizers>
+            <Border x:Name="CapsulaInicio" Style="{StaticResource TabCapsula}" />
             <Label x:Name="IconInicio"
-                   Grid.Row="0"
                    Style="{StaticResource TabIcono}"
                    Text="{x:Static f:FluentUIFilled.home_20_filled}"
-                   FontFamily="FluentUIFilled"
-                   TextColor="{toolkit:AppThemeResource Icon}" />
+                   FontFamily="FluentUIFilled" />
             <Label x:Name="LblInicio"
                    Grid.Row="1"
                    Style="{StaticResource TabTexto}"
-                   Text="Inicio"
-                   TextColor="{toolkit:AppThemeResource Icon}" />
-            <BoxView x:Name="UnderlineInicio"
-                     Grid.Row="2"
-                     Style="{StaticResource TabSubrayado}"
-                     Color="{toolkit:AppThemeResource Primary}"
-                     IsVisible="True" />
+                   Text="Inicio" />
         </Grid>
 
         <!-- Tab 1: Facturación -->
         <Grid Grid.Column="1"
               x:Name="TabFacturacion"
-              RowDefinitions="*,Auto,3"
+              RowDefinitions="28,Auto"
               Style="{StaticResource TabContenedor}">
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnTabFacturacion_Tapped" />
             </Grid.GestureRecognizers>
+            <Border x:Name="CapsulaFacturacion" Style="{StaticResource TabCapsula}" />
             <Label x:Name="IconFacturacion"
-                   Grid.Row="0"
                    Style="{StaticResource TabIcono}"
                    Text="{x:Static f:MaterialSymbolsFilled.receipt}"
-                   FontFamily="MaterialSymbolsFilled"
-                   TextColor="{toolkit:AppThemeResource Icon}" />
+                   FontFamily="MaterialSymbolsFilled" />
             <Label x:Name="LblFacturacion"
                    Grid.Row="1"
                    Style="{StaticResource TabTexto}"
-                   Text="Facturación"
-                   TextColor="{toolkit:AppThemeResource Icon}" />
-            <BoxView x:Name="UnderlineFacturacion"
-                     Grid.Row="2"
-                     Style="{StaticResource TabSubrayado}"
-                     Color="{toolkit:AppThemeResource Primary}"
-                     IsVisible="False" />
+                   Text="Facturación" />
         </Grid>
 
         <!-- Tab 2: Devoluciones -->
         <Grid Grid.Column="2"
               x:Name="TabDevoluciones"
-              RowDefinitions="*,Auto,3"
+              RowDefinitions="28,Auto"
               Style="{StaticResource TabContenedor}">
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnTabDevoluciones_Tapped" />
             </Grid.GestureRecognizers>
+            <Border x:Name="CapsulaDevoluciones" Style="{StaticResource TabCapsula}" />
             <Label x:Name="IconDevoluciones"
-                   Grid.Row="0"
                    Style="{StaticResource TabIcono}"
                    Text="{x:Static f:MaterialSymbolsFilled.payment_arrow_down}"
-                   FontFamily="MaterialSymbolsFilled"
-                   TextColor="{toolkit:AppThemeResource Icon}" />
+                   FontFamily="MaterialSymbolsFilled" />
             <Label x:Name="LblDevoluciones"
                    Grid.Row="1"
                    Style="{StaticResource TabTexto}"
-                   Text="Reembolsos"
-                   TextColor="{toolkit:AppThemeResource Icon}" />
-            <BoxView x:Name="UnderlineDevoluciones"
-                     Grid.Row="2"
-                     Style="{StaticResource TabSubrayado}"
-                     Color="{toolkit:AppThemeResource Primary}"
-                     IsVisible="False" />
+                   Text="Reembolsos" />
         </Grid>
 
         <!-- Tab 3: Comprobaciones -->
         <Grid Grid.Column="3"
               x:Name="TabComprobaciones"
-              RowDefinitions="*,Auto,3"
+              RowDefinitions="28,Auto"
               Style="{StaticResource TabContenedor}">
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnTabComprobaciones_Tapped" />
             </Grid.GestureRecognizers>
+            <Border x:Name="CapsulaComprobaciones" Style="{StaticResource TabCapsula}" />
             <Label x:Name="IconComprobaciones"
-                   Grid.Row="0"
                    Style="{StaticResource TabIcono}"
                    Text="{x:Static f:MaterialSymbolsFilled.price_check}"
-                   FontFamily="MaterialSymbolsFilled"
-                   TextColor="{toolkit:AppThemeResource Icon}" />
+                   FontFamily="MaterialSymbolsFilled" />
             <Label x:Name="LblComprobaciones"
                    Grid.Row="1"
                    Style="{StaticResource TabTexto}"
-                   Text="Comprobaciones"
-                   TextColor="{toolkit:AppThemeResource Icon}" />
-            <BoxView x:Name="UnderlineComprobaciones"
-                     Grid.Row="2"
-                     Style="{StaticResource TabSubrayado}"
-                     Color="{toolkit:AppThemeResource Primary}"
-                     IsVisible="False" />
+                   Text="Comprobaciones" />
         </Grid>
 
         <!-- Tab 4: Equipo -->
         <Grid Grid.Column="4"
               x:Name="TabEquipo"
-              RowDefinitions="*,Auto,3"
+              RowDefinitions="28,Auto"
               Style="{StaticResource TabContenedor}">
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnTabEquipo_Tapped" />
             </Grid.GestureRecognizers>
+            <Border x:Name="CapsulaEquipo" Style="{StaticResource TabCapsula}" />
             <Label x:Name="IconEquipo"
-                   Grid.Row="0"
                    Style="{StaticResource TabIcono}"
                    Text="{x:Static f:FluentUIFilled.people_20_filled}"
-                   FontFamily="FluentUIFilled"
-                   TextColor="{toolkit:AppThemeResource Icon}" />
+                   FontFamily="FluentUIFilled" />
             <Label x:Name="LblEquipo"
                    Grid.Row="1"
                    Style="{StaticResource TabTexto}"
-                   Text="Equipo"
-                   TextColor="{toolkit:AppThemeResource Icon}" />
-            <BoxView x:Name="UnderlineEquipo"
-                     Grid.Row="2"
-                     Style="{StaticResource TabSubrayado}"
-                     Color="{toolkit:AppThemeResource Primary}"
-                     IsVisible="False" />
+                   Text="Equipo" />
         </Grid>
 
     </Grid>

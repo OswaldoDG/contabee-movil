@@ -13,7 +13,7 @@
 
         <!-- ── Barra superior ── -->
         <Grid Grid.Row="0"
-              BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+              BackgroundColor="{toolkit:AppThemeResource Background}"
               Padding="12,12,12,12">
             <Label Text="{x:Static f:FluentUI.arrow_left_20_regular}" FontFamily="FluentUI"
                          Style="{StaticResource Icono24}"

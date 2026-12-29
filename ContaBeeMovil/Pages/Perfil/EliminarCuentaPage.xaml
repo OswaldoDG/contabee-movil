@@ -8,7 +8,7 @@
              x:Class="ContaBeeMovil.Pages.Perfil.EliminarCuentaPage"
              Title="Eliminar cuenta"
              BackgroundColor="{toolkit:AppThemeResource Background}"
-             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource Background}"
              Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.ForegroundColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.TabBarIsVisible="False">

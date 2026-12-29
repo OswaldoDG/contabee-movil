@@ -65,6 +65,9 @@ namespace ContaBeeMovil
                 Android.Graphics.Color.Argb(0xE6, 0xFF, 0xFF, 0xFF),
                 Android.Graphics.Color.Argb(0x80, 0x1B, 0x1B, 0x1B), new TemaOscuroDeLaApp());
             EdgeToEdge.Enable(this, barraSuperior, barraInferior);
+            // Sin esto, Android pone su propio velo blanco detrás de los botones y se nota contra el fondo.
+            if (OperatingSystem.IsAndroidVersionAtLeast(29))
+                Window!.NavigationBarContrastEnforced = false;
 
             Window!.SetBackgroundDrawable(new Android.Graphics.Drawables.ColorDrawable(
                 UIHelpers.GetColor("Background").ToPlatform()));

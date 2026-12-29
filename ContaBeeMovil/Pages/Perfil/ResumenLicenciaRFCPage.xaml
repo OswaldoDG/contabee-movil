@@ -6,7 +6,7 @@
              x:Class="ContaBeeMovil.Pages.Perfil.ResumenLicenciaRFCPage"
              Title="Mis créditos"
              BackgroundColor="{toolkit:AppThemeResource Background}"
-             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource Background}"
              Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.ForegroundColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.TabBarIsVisible="False">
@@ -30,8 +30,8 @@
                 <!-- Los tres tipos de créditos -->
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                     <views:SaldoCreditoView x:Name="SaldoCaptura" Tipo="Captura" ClaveColor="Captura" />
-                    <views:SaldoCreditoView x:Name="SaldoColab" Grid.Column="1" Tipo="Colaboración" ClaveColor="Colab" />
-                    <views:SaldoCreditoView x:Name="SaldoAuto" Grid.Column="2" Tipo="Autoservicio" ClaveColor="Auto" />
+                    <views:SaldoCreditoView x:Name="SaldoColab" Grid.Column="1" Tipo="Colaboración" ClaveColor="ColabMarca" />
+                    <views:SaldoCreditoView x:Name="SaldoAuto" Grid.Column="2" Tipo="Autoservicio" ClaveColor="AutoMarca" />
                 </Grid>
 
             </VerticalStackLayout>

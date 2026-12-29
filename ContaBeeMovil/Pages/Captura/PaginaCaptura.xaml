@@ -8,7 +8,7 @@
              x:Class="ContaBeeMovil.Pages.Captura.PaginaCaptura"
              Title="Captura"
              Shell.NavBarIsVisible="True"
-             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource Background}"
              BackgroundColor="{toolkit:AppThemeResource Background}">
 
     <ContentPage.Resources>
@@ -25,7 +25,7 @@
                  de noche o fin de semana. -->
             <Label Grid.Column="0"
                    Text="Captura"
-                   Style="{StaticResource Title2}"
+                   Style="{StaticResource Title3}"
                    VerticalOptions="Center">
                 <Label.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnTituloCapturaTapped" />
@@ -79,7 +79,7 @@
                     Opacity="{Binding OpacidadCreditos}"
                     Style="{StaticResource EtiquetaError}">
                 <Label Text="Sin créditos"
-                       Style="{StaticResource EtiquetaTextoBlanco}" />
+                       Style="{StaticResource EtiquetaTextoError}" />
             </Border>
         </Grid>
     </Shell.TitleView>
@@ -103,7 +103,7 @@
                         VerticalScrollBarVisibility="Never">
                 <VerticalStackLayout>
 
-                    <views:RfcCpBarView />
+                    <views:RfcCpBarView MargenBarra="8,4" />
 
                     <VerticalStackLayout Padding="8,8,8,4">
 

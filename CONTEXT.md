@@ -13,7 +13,7 @@
 ### Emparejar el diseño (en `release2.5`)
 - Etapa A: mismos tamaños, colores y componentes en toda la app, sin cambiar el estilo. Spec aprobado: `docs/specs/2026-12-28-emparejar-diseno.md`.
 - Las 6 etapas están integradas, sin publicar.
-- Etapa B, renovar la imagen: después y en otra rama.
+- Etapa B, renovar la imagen: en `feat/renovar-diseno`. Spec aprobado: `docs/specs/2026-12-29-renovar-diseno.md`. Etapa 1 (base) lista en Android; falta verla en iOS. Siguen Inicio, listas, menú y perfil, y acceso y captura.
 
 ### Restauración de compras
 - La app acreditaba al RFC seleccionado y no al que compró. Corregido y con pruebas de la regla.

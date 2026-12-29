@@ -50,7 +50,7 @@
              Al no haber panel detrás, el contraste pasó a cada globo: llevan sombra
              propia (ver abajo). Y la mascota se quedó sin respaldo — es el precio de
              quitar la card; en tema oscuro sus contornos negros pierden nitidez contra
-             el #141414 del fondo.
+             el fondo.
 
              Va anclado ABAJO (VerticalOptions=End) y no arriba: lo que dice la mascota
              tiene que salirle de la cabeza, no flotar lejos. Los 264 de margen inferior
