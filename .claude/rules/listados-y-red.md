@@ -31,7 +31,8 @@ Azure apaga los servicios tras unos 5 minutos sin uso, y la primera respuesta pu
 - `CacheConsultas` guarda la página 1 por pantalla, cuenta fiscal y filtros. Se pinta lo guardado y se actualiza en segundo plano.
 - El esqueleto sale al menos 400 ms aunque haya caché; sin eso parecía que el toque no hacía nada.
 - Al activar una pestaña o reanudar la app, `ActualizarSiViejoAsync()` refresca en silencio lo que tenga más de `CacheConsultas.Vigencia` (2 minutos): sin esqueleto, sin alertas y sin repintar si no hubo cambios, para no perder el scroll.
-- En segundo plano, los créditos se piden con `ActualizarLicenciaAsync()`, nunca con `GetLicenciaAsync()`: esta cierra la sesión si el servidor responde con error.
+- En segundo plano, los créditos se piden con `ActualizarLicenciaAsync()`, nunca con `GetLicenciaAsync()`: esta avisa al usuario si falla.
+- Un error temporal del servidor nunca cierra la sesión de quien ya está dentro; solo un 401 sin renovación. Lo decide `CoordinadorSesion.CerrarSesionAsync`.
 - Tras volver a Inicio, los créditos esperan 1.5 s: la animación de una compra parte del saldo anterior.
 - "No se pudo consultar" no es "no hay": no muestres 0 créditos ni una lista vacía por un error.
 - Si la actualización falla y hay datos en pantalla, consérvalos y solo registra el error.

@@ -17,7 +17,7 @@ public interface ICoordinadorSesion
     // Único punto de terminación de sesión: decide política de token loginless y
     // destino de navegación a partir del motivo (regla de oro del sistema de sesión).
     // Devuelve true si terminó la sesión (limpió y navegó); false si la conservó
-    // (p.ej. loginless ante error transitorio/sin red — no expulsa).
+    // (error transitorio/sin red — no expulsa).
     Task<bool> CerrarSesionAsync(MotivoCierre motivo);
 
     // Entrada única desde AuthHandler para respuestas no-exitosas (403 / desvinculación).
@@ -75,15 +75,18 @@ public class CoordinadorSesion : ICoordinadorSesion
     {
         bool esLoginLess = !string.IsNullOrEmpty(await _sesion.LeeTokenLoginLessAsync());
 
-        // Loginless resiliente: un error transitorio o la falta de red NUNCA borran el
-        // token ni expulsan al usuario — solo avisamos y conservamos el estado para
-        // reintentar. (Regla de oro: el token loginless solo se borra por acción explícita,
-        // login de otra cuenta, o rechazo definitivo del backend.)
-        if (esLoginLess && motivo is MotivoCierre.Transitorio or MotivoCierre.SinRed)
+        // Un error transitorio o la falta de red NUNCA expulsan a quien ya está dentro: solo
+        // avisamos y conservamos el estado para reintentar. (Regla de oro: el token loginless
+        // solo se borra por acción explícita, login de otra cuenta, o rechazo definitivo del
+        // backend.) Sin cuentas cargadas, un usuario normal apenas está iniciando sesión: no hay
+        // datos con qué entrar, y se queda en el login.
+        bool yaEstaDentro = _appState.CuentasFiscales is not null;
+        if ((esLoginLess || yaEstaDentro) && motivo is MotivoCierre.Transitorio or MotivoCierre.SinRed)
         {
-            await MostrarToastAsync(motivo == MotivoCierre.SinRed
+            // Sin esperar: quien pidió los datos sigue de inmediato, no cuando se quita el aviso.
+            _ = MostrarToastAsync(motivo == MotivoCierre.SinRed
                 ? "Sin conexión. Reintentaremos cuando vuelva la red."
-                : "Problema temporal al cargar tus datos. Reintenta en un momento.");
+                : MensajeTransitorio);
             return false;
         }
 
@@ -151,8 +154,11 @@ public class CoordinadorSesion : ICoordinadorSesion
         return _sesion.ManejarDesvinculacionAsync(tipo);
     }
 
+    private const string MensajeTransitorio = "Problema temporal al cargar tus datos. Reintenta en un momento.";
+
     private static string? MensajePara(MotivoCierre motivo) => motivo switch
     {
+        MotivoCierre.Transitorio        => MensajeTransitorio,
         MotivoCierre.TokenRevocado      => "Tu sesión ha expirado, por favor inicia sesión nuevamente",
         MotivoCierre.ExpiradoSinRefresh => "Tu sesión ha expirado, por favor inicia sesión nuevamente",
         _                               => null // LogoutManual / CuentaEliminada / LoginOtraCuenta / VolverALogin: sin toast

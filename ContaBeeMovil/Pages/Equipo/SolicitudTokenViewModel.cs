@@ -29,6 +29,7 @@ public class SolicitudTokenViewModel : INotifyPropertyChanged
     private IReadOnlyList<TokenCaracter> _tokenChars = [];
     private bool _enSesion;
     private CancellationTokenSource? _cts;
+    private bool _pantallaCerrada;
 
     public bool EstaCargando
     {
@@ -111,6 +112,13 @@ public class SolicitudTokenViewModel : INotifyPropertyChanged
         _cts?.Cancel();
         await NavegaAtrasAsync();
         _ = _toast.MostrarAsync("Vinculación cancelada.", ToastIcono.Warning);
+    }
+
+    /// <summary>La pantalla ya se cerró: deja de preguntar y no regresa otra página por una respuesta tardía.</summary>
+    public void AlCerrarPantalla()
+    {
+        _pantallaCerrada = true;
+        _cts?.Cancel();
     }
 
     public async Task IniciarAsync(bool enSesion)
@@ -227,14 +235,14 @@ public class SolicitudTokenViewModel : INotifyPropertyChanged
             _logs.Info("[ConSesion] Vinculación detectada. Actualizando asociaciones fiscales.");
             await _servicioSesion.GetAsociacionesFiscalesAsync();
             _logs.Info("[ConSesion] Asociaciones actualizadas. Navegando atrás.");
-            await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.GoToAsync(".."));
+            await MainThread.InvokeOnMainThreadAsync(NavegaAtrasAsync);
             _ = _toast.MostrarAsync("¡Vinculación exitosa!", ToastIcono.Info);
         }
         catch (Exception ex)
         {
             _logs.Error($"[ConSesion] Excepción: {ex.GetType().Name} - {ex.Message}");
             _cts?.Cancel();
-            await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.GoToAsync(".."));
+            await MainThread.InvokeOnMainThreadAsync(NavegaAtrasAsync);
             _ = _toast.MostrarAsync("Error al completar la vinculación.", ToastIcono.Error);
         }
     }
@@ -319,7 +327,8 @@ public class SolicitudTokenViewModel : INotifyPropertyChanged
     }
 
     private Task NavegaAtrasAsync() =>
-        _enSesion
+        _pantallaCerrada ? Task.CompletedTask
+            : _enSesion
             ? Shell.Current.GoToAsync("..")
             : Application.Current!.Windows[0].Page!.Navigation.PopAsync();
 
