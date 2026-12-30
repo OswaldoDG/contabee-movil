@@ -13,7 +13,12 @@
 ### Emparejar el diseño (en `release2.5`)
 - Etapa A: mismos tamaños, colores y componentes en toda la app, sin cambiar el estilo. Spec aprobado: `docs/specs/2026-12-28-emparejar-diseno.md`.
 - Las 6 etapas están integradas, sin publicar.
-- Etapa B, renovar la imagen: en `feat/renovar-diseno`. Spec aprobado: `docs/specs/2026-12-29-renovar-diseno.md`. Etapas 1 (base), 2 (Inicio), 3 (listas y detalles) y 4 (menú, perfil, tienda y cupones) listas en Android; falta verlas en iOS y probar la animación de créditos tras una compra. Etapa 5, la última (acceso, captura y ventanas), vista en Android; faltan el login vacío, "Confirmar registro", la ventana de actualización y los avisos en oscuro. En iOS, revisar que "Comprar" quede alineado en la Tienda.
+- Etapa B, renovar la imagen: en `feat/renovar-diseno`, **en pausa desde el 2026-12-29**. Spec aprobado: `docs/specs/2026-12-29-renovar-diseno.md`. Las 5 etapas están hechas y revisadas en Android. Falta:
+  - iOS: repasada completa en claro y oscuro, y que "Comprar" quede alineado en la Tienda.
+  - Login con los campos vacíos, "Confirmar registro", la ventana de actualización y los avisos en oscuro.
+  - Una compra, con su animación de créditos.
+  - Gráfica de Inicio: una vez salió cortada abajo (sin 0, 1 ni días) al abrir la app y no se repitió. Quizá no se ajusta cuando llega el aviso de cupones; sin causa confirmada.
+  - Integrarla en `release2.5` cuando Beto lo pida.
 
 ### Restauración de compras
 - La app acreditaba al RFC seleccionado y no al que compró. Corregido y con pruebas de la regla.
