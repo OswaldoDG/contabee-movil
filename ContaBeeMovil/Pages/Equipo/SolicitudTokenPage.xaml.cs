@@ -10,6 +10,9 @@ public partial class SolicitudTokenPage : ContentPage
         InitializeComponent();
         _viewModel     = viewModel;
         BindingContext = viewModel;
+        // Con "atrás" no pasa por Cancelar. No sirve OnDisappearing: también corre al salir de la
+        // app, por ejemplo a mandar el código, y ahí la espera debe seguir.
+        Unloaded += (_, _) => viewModel.AlCerrarPantalla();
     }
 
     public string EnSesionParam

@@ -21,7 +21,7 @@ public enum MotivoCierre
     VolverALogin,       // el loginless eligió "Volver a Login" desde acceso suspendido
     ExpiradoSinRefresh, // token expirado y sin posibilidad de refresh (Normal sin Recordarme)
 
-    // Conservan el token loginless (loginless resiliente: no expulsan)
+    // Conservan la sesión de quien ya está dentro, y siempre el token loginless
     Transitorio,        // error no-401 (500/timeout) cargando datos vitales
     SinRed              // sin conectividad
 }
