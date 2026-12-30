@@ -513,7 +513,9 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
 
         bool conservar = await _servicioAlerta.MostrarAsync(
             "Imágenes guardadas",
-            $"Tienes {capturasGuardadas.Count} imagen(es) de una captura anterior. ¿Deseas conservarlas?",
+            capturasGuardadas.Count == 1
+                ? "Tienes 1 imagen de una captura anterior. ¿Deseas conservarla?"
+                : $"Tienes {capturasGuardadas.Count} imágenes de una captura anterior. ¿Deseas conservarlas?",
             confirmarText: "Conservar",
             cancelarText: "Eliminar");
 
@@ -740,9 +742,9 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     private const string PrefRecientesTarjeta   = "captura_recientes_tarjeta";
     private const string PrefRecientesUsoCfdi   = "captura_recientes_uso_cfdi";
 
-    private readonly List<string> _recientesFormaPago = LeerRecientes(PrefRecientesFormaPago);
+    private readonly List<string> _recientesFormaPago = [.. LeerRecientes(PrefRecientesFormaPago).Union(FormaPagoProvider.Frecuentes)];
     private readonly List<string> _recientesTarjeta   = LeerRecientes(PrefRecientesTarjeta);
-    private readonly List<string> _recientesUsoCfdi   = LeerRecientes(PrefRecientesUsoCfdi);
+    private readonly List<string> _recientesUsoCfdi   = [.. LeerRecientes(PrefRecientesUsoCfdi).Union(UsoCfdiProvider.Frecuentes)];
 
     private static List<string> LeerRecientes(string pref)
         => Preferences.Default.Get(pref, string.Empty)
@@ -1674,7 +1676,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
                             if (!subirResult.Ok)
                             {
                                 RegistrarFalloEnvio("subir archivos", loteId, subirResult.Error);
-                                await _servicioToast.MostrarAsync("Ha ocurrido un error al intentar enviar su captura.", ToastIcono.Error, ToastPosicion.Bottom);
+                                await _servicioToast.MostrarAsync("Ocurrió un error al enviar tu captura.", ToastIcono.Error, ToastPosicion.Bottom);
                             }
                             else
                                 exitoso = true;

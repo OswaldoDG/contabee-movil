@@ -24,9 +24,39 @@ public partial class MascotaVinetaView : ContentView
     /// </summary>
     private const double FraccionDerechaDibujo = 0.70;
 
+    /// <summary>Más chica que esto ya no se distingue; si aun así no cabe, tapa un poco los formularios.</summary>
+    private const double EscalaMinima = 0.6;
+
+    // Medidas del XAML a tamaño completo, de las que sale el tamaño ajustado.
+    private readonly double _lado, _margenMascota, _altoHastaCabeza, _cabezaDesdeElBorde;
+
     public MascotaVinetaView()
     {
         InitializeComponent();
+        _lado               = Mascota.WidthRequest;
+        _margenMascota      = Mascota.Margin.Left;
+        _altoHastaCabeza    = Vineta.Margin.Bottom;
+        _cabezaDesdeElBorde = Vineta.Margin.Left + Pico2.Margin.Left;
+
+        SizeChanged        += (_, _) => AjustarAlEspacio();
+        Vineta.SizeChanged += (_, _) => AjustarAlEspacio();
+    }
+
+    /// <summary>
+    /// Encoge a la mascota si los globos no caben encima de ella (con "Más opciones" abierto, la
+    /// pill tapaba el campo de notas). Los globos conservan su tamaño para que se lean.
+    /// </summary>
+    private void AjustarAlEspacio()
+    {
+        if (Height <= 0 || Vineta.Height <= 0) return;
+
+        var escala = Math.Clamp((Height - Vineta.Height) / _altoHastaCabeza, EscalaMinima, 1);
+        if (Math.Abs(Mascota.WidthRequest - _lado * escala) < 1) return;
+
+        Mascota.WidthRequest = Mascota.HeightRequest = _lado * escala;
+        Mascota.Margin = new Thickness(_margenMascota * escala, 0, 0, 0);
+        Vineta.Margin  = new Thickness(Vineta.Margin.Left, 0, 0, _altoHastaCabeza * escala);
+        Pico2.Margin   = new Thickness(_cabezaDesdeElBorde * escala - Vineta.Margin.Left, Pico2.Margin.Top, 0, 0);
     }
 
     /// <summary>

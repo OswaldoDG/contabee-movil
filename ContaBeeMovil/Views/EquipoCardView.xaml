@@ -14,23 +14,21 @@
 
         <Grid ColumnDefinitions="40,*,Auto,Auto" ColumnSpacing="12">
 
-            <!-- Iniciales; en amarillo, las del usuario en sesión. Si está desactivado, van en gris, igual que su nombre -->
+            <!-- Iniciales en amarillo; en gris, igual que el nombre, si está desactivado -->
             <Grid WidthRequest="40" HeightRequest="40" VerticalOptions="Center">
-                <Ellipse Fill="{toolkit:AppThemeResource Alternate}">
+                <Ellipse Fill="{toolkit:AppThemeResource Primary}">
                     <Ellipse.Triggers>
-                        <DataTrigger TargetType="Ellipse" Binding="{Binding EsUsuarioPropio}" Value="True">
-                            <Setter Property="Fill" Value="{toolkit:AppThemeResource Primary}" />
+                        <DataTrigger TargetType="Ellipse" Binding="{Binding EstaInactivo}" Value="True">
+                            <Setter Property="Fill" Value="{toolkit:AppThemeResource Alternate}" />
                         </DataTrigger>
                     </Ellipse.Triggers>
                 </Ellipse>
                 <Label Text="{Binding Iniciales}"
                        Style="{StaticResource Caption1Strong}"
+                       TextColor="{toolkit:AppThemeResource OnPrimary}"
                        HorizontalOptions="Center"
                        VerticalOptions="Center">
                     <Label.Triggers>
-                        <DataTrigger TargetType="Label" Binding="{Binding EsUsuarioPropio}" Value="True">
-                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
-                        </DataTrigger>
                         <DataTrigger TargetType="Label" Binding="{Binding EstaInactivo}" Value="True">
                             <Setter Property="TextColor" Value="{toolkit:AppThemeResource SecondaryText}" />
                         </DataTrigger>

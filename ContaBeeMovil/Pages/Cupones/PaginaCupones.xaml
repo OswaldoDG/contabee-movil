@@ -83,7 +83,7 @@
                                        Style="{StaticResource Caption1}"
                                        LineBreakMode="TailTruncation">
                                     <Label.Text>
-                                        <MultiBinding StringFormat="En {0} el {1:d/M/yyyy}">
+                                        <MultiBinding StringFormat="En {0} el {1:dd/MM/yyyy}">
                                             <Binding Source="{RelativeSource AncestorType={x:Type ContentPage}}" Path="BindingContext.TextoCuentaFiscalAplicacion" />
                                             <Binding Path="Fecha" />
                                         </MultiBinding>

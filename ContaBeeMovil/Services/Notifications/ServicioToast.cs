@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using ContaBeeMovil.Helpers;
 
 namespace ContaBeeMovil.Services.Notifications;
@@ -18,12 +19,18 @@ public class ServicioToast : IServicioToast
 {
     private readonly SemaphoreSlim _semaphore = new(1, 1);
 
+    // Avisos en pantalla o en espera: uno repetido se ignora, para que no se formen y sigan
+    // saliendo en otras páginas.
+    private readonly ConcurrentDictionary<string, byte> _pendientes = new();
+
     public async Task MostrarAsync(
         string mensaje,
         ToastIcono icono = ToastIcono.Info,
         ToastPosicion posicion = ToastPosicion.Bottom,
         int duracionMs = 3000)
     {
+        if (!_pendientes.TryAdd(mensaje, 0)) return;
+
         await _semaphore.WaitAsync();
         try
         {
@@ -67,6 +74,7 @@ public class ServicioToast : IServicioToast
         }
         finally
         {
+            _pendientes.TryRemove(mensaje, out _);
             _semaphore.Release();
         }
     }

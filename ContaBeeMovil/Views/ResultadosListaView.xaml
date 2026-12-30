@@ -22,7 +22,8 @@
 
         <!-- Con desplazamiento: en los detalles, la lista puede medir menos que el mensaje -->
         <ScrollView x:Name="SinResultados" IsVisible="False">
-            <local:ListaVaciaView Icono="{x:Static f:FluentUIFilled.search_48_filled}"
+            <local:ListaVaciaView x:Name="Vacia"
+                                  Icono="{x:Static f:FluentUIFilled.search_48_filled}"
                                   Texto="Sin resultados" />
         </ScrollView>
 

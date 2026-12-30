@@ -5,7 +5,7 @@
              xmlns:vm="clr-namespace:ContaBeeMovil.Pages.Equipo"
              x:Class="ContaBeeMovil.Pages.Equipo.SolicitudTokenPage"
              x:DataType="vm:SolicitudTokenViewModel"
-             Title="Token de vinculación"
+             Title="Código de vinculación"
              BackgroundColor="{toolkit:AppThemeResource Background}"
              Shell.BackgroundColor="{toolkit:AppThemeResource Background}"
              Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"
@@ -19,8 +19,8 @@
                              Padding="16,24">
 
             <Image Source="contabee.svg"
-                   WidthRequest="200"
-                   HeightRequest="200"
+                   WidthRequest="96"
+                   HeightRequest="96"
                    HorizontalOptions="Center"
                    Aspect="AspectFit" />
 
@@ -34,6 +34,11 @@
 
             <!-- Código y espera -->
             <VerticalStackLayout IsVisible="{Binding MostrarToken}" Spacing="24">
+
+                <Label Text="Comparte este código con quien te va a agregar a su equipo. Lo escribe en Equipo, con el botón +."
+                       Style="{StaticResource Body2}"
+                       TextColor="{toolkit:AppThemeResource SecondaryText}"
+                       HorizontalTextAlignment="Center" />
 
                 <HorizontalStackLayout HorizontalOptions="Center"
                                        Spacing="8"

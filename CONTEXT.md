@@ -35,6 +35,8 @@
 
 ## Por probar en dispositivo
 
+- Un error temporal del servidor ya no cierra la sesión: conserva los datos y avisa. Al vincular, salir con "atrás" detiene la espera, y salir de la app a mandar el código no la detiene.
+- En Android, salir de una pantalla con el teclado abierto y cambiar de tema: las pestañas no deben quedar debajo de los botones del sistema.
 - Urgente después de las 20:00, avisos de validación en comprobaciones y preferencias de captura al cambiar de usuario.
 - Con el servidor dormido (más de 5 minutos sin uso): precarga, caché y esqueletos; abrir sin internet y reconectar; Invitar y Eliminar cuenta; Acerca de.
 - Actualización en segundo plano: dejar la app más de 2 minutos y volver a cada pestaña (sin esqueleto y sin perder el scroll), Equipo al agregar o eliminar un usuario, Cupones y Mis Créditos sin internet, y la animación de créditos tras una compra.

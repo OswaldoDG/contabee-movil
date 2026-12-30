@@ -6,7 +6,7 @@ public class DateTimeToLocalStringConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        var formato = parameter as string ?? "d/M/yyyy HH:mm";
+        var formato = parameter as string ?? "dd/MM/yyyy HH:mm";
 
         if (value is DateTimeOffset dto)
         {

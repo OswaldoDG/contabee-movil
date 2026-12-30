@@ -103,6 +103,8 @@
         </ScrollView>
 
         <views:ResultadosListaView Grid.Row="2"
+                                   TextoVacio="Sin capturas"
+                                   IconoVacio="{x:Static f:FluentUIFilled.camera_28_filled}"
                                    EstaCargando="{Binding EstaCargando}"
                                    Elementos="{Binding CapturasRelacionadas}"
                                    TotalEncontrados="{Binding TotalCapturasEncontradas}"

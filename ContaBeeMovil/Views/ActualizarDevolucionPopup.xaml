@@ -31,7 +31,7 @@
                     <Label x:Name="LblRfc" Style="{StaticResource Body2Strong}" LineBreakMode="TailTruncation" />
                 </VerticalStackLayout>
 
-                <sf:SfTextInputLayout Hint="Descripción" IsHintAlwaysFloated="True">
+                <sf:SfTextInputLayout Style="{StaticResource CampoLargo}" Hint="Descripción" IsHintAlwaysFloated="True">
                     <Editor x:Name="EntryDescripcion" HeightRequest="88" />
                 </sf:SfTextInputLayout>
 

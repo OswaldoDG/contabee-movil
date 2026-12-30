@@ -140,7 +140,17 @@
                               Detalle="Todavía no hay productos aquí"
                               IsVisible="False" />
 
-        <views:CargandoOverlay x:Name="LoadingOverlay" Grid.RowSpan="4" />
+        <!-- Sin velo: al abrir no hay nada que tapar, y en modo claro se veía toda la página gris -->
+        <ActivityIndicator x:Name="CargandoCatalogo"
+                           Grid.RowSpan="4"
+                           IsRunning="True"
+                           Color="{toolkit:AppThemeResource Primary}"
+                           WidthRequest="44"
+                           HeightRequest="44"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+
+        <views:CargandoOverlay x:Name="LoadingOverlay" Grid.RowSpan="4" IsVisible="False" />
 
     </Grid>
 

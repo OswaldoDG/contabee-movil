@@ -116,7 +116,7 @@ Primero el monto y el estado; después, el resto en texto normal, sin cajas. No 
 |---|---|---|
 | Factura | Monto · estado | RFC del emisor; uso de CFDI; fecha y forma de pago; número e iniciales de quien la creó, con los botones de foto, PDF y XML |
 | Factura en proceso | Uso de CFDI · "Pendiente" o "En proceso" | Los datos que ya se tienen |
-| Factura con error | Motivo · "No se pudo" | Los datos que ya se tienen |
+| Factura con error | Motivo · "Fallida" | Los datos que ya se tienen |
 | Devolución | Monto solicitado · estado | Descripción; fecha y creador; número |
 | Comprobación | Monto depositado · estado | Monto comprobado; receptor; descripción; creación y vencimiento; número |
 | Colaborador | Iniciales y nombre · "Yo" en la propia | Correo y tipo de cuenta. Si está desactivado, lleva la etiqueta "Inactivo"; hoy solo se nota porque el amarillo se vuelve gris |

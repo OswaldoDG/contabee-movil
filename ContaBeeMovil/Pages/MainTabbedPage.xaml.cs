@@ -1,3 +1,6 @@
+#if ANDROID
+using AndroidX.Core.View;
+#endif
 using Contabee.Api.Crm;
 using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Services;
@@ -40,6 +43,14 @@ public partial class MainTabbedPage : ContentPage
     public MainTabbedPage(IServiceProvider services)
     {
         InitializeComponent();
+#if ANDROID
+        Raiz.HandlerChanged += (_, _) =>
+        {
+            if (Raiz.Handler?.PlatformView is not Android.Views.View vista) return;
+            vista.LayoutChange -= OnRaizAcomodada;
+            vista.LayoutChange += OnRaizAcomodada;
+        };
+#endif
 
         _dashboardPage      = services.GetRequiredService<DashboardPage>();
         _facturacionPage    = services.GetRequiredService<FacturacionPage>();
@@ -267,6 +278,29 @@ public partial class MainTabbedPage : ContentPage
         _currentIndex = -1;
         SwitchToTab(4);
     }
+
+#if ANDROID
+    /// <summary>
+    /// Repone el espacio de los botones de Android. Al cambiar de tema, MAUI 10 lo borra y lo vuelve
+    /// a pedir, pero ignora la respuesta si antes se salió de una página con el teclado abierto: las
+    /// pestañas quedaban debajo de los botones. Corregido en MAUI 11; quitar al actualizar.
+    /// </summary>
+    private static void OnRaizAcomodada(object? sender, Android.Views.View.LayoutChangeEventArgs e)
+    {
+        if (sender is not Android.Views.View vista || vista.PaddingBottom > 0) return;
+
+        var margenes = ViewCompat.GetRootWindowInsets(vista);
+        if (margenes is null || margenes.IsVisible(WindowInsetsCompat.Type.Ime())) return;
+
+        var abajo = margenes.GetInsets(WindowInsetsCompat.Type.SystemBars())?.Bottom ?? 0;
+        var posicion = new int[2];
+        vista.GetLocationInWindow(posicion);
+        // Si no llega hasta los botones, alguien más ya dejó el espacio.
+        if (abajo == 0 || posicion[1] + vista.Height <= vista.RootView!.Height - abajo) return;
+
+        vista.Post(() => vista.SetPadding(vista.PaddingLeft, vista.PaddingTop, vista.PaddingRight, abajo));
+    }
+#endif
 
     protected override void OnAppearing()
     {

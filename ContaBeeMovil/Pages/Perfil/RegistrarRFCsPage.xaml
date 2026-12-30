@@ -29,7 +29,7 @@
                                HorizontalOptions="Center" />
                     </Border>
                     <Label Text="Registro manual" Style="{StaticResource Title3}" HorizontalOptions="Center" />
-                    <Label Text="Sólo necesita ingresar los datos fiscales básicos."
+                    <Label Text="Solo necesitas escribir tus datos fiscales básicos."
                            Style="{StaticResource Body2}"
                            TextColor="{toolkit:AppThemeResource SecondaryText}"
                            HorizontalTextAlignment="Center" />
@@ -48,7 +48,7 @@
                                HorizontalOptions="Center" />
                     </Border>
                     <Label Text="Registro QR" Style="{StaticResource Title3}" HorizontalOptions="Center" />
-                    <Label Text="Utilice la cámara del dispositivo para leer el QR de su constancia de situación fiscal."
+                    <Label Text="Usa la cámara para leer el QR de tu constancia de situación fiscal."
                            Style="{StaticResource Body2}"
                            TextColor="{toolkit:AppThemeResource SecondaryText}"
                            HorizontalTextAlignment="Center" />

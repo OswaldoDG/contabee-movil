@@ -144,7 +144,7 @@
     <sf:LabelStyle x:Key="CampoNombre" TextColor="{toolkit:AppThemeResource SecondaryText}" FontSize="17"/>
     <sf:LabelStyle x:Key="CampoError" TextColor="{toolkit:AppThemeResource Error}" FontSize="13"/>
 
-    <Style TargetType="sf:SfTextInputLayout">
+    <Style x:Key="CampoBase" TargetType="sf:SfTextInputLayout">
         <Setter Property="ContainerType" Value="Outlined"/>
         <!-- Sin relleno: el control lo recorta detrás del nombre y se ve un rectángulo del color de la página. -->
         <Setter Property="ContainerBackground" Value="Transparent"/>
@@ -186,6 +186,13 @@
                 <Setter Property="ReserveSpaceForAssistiveLabels" Value="True"/>
             </Trigger>
         </Style.Triggers>
+    </Style>
+
+    <Style TargetType="sf:SfTextInputLayout" BasedOn="{StaticResource CampoBase}"/>
+
+    <!-- Campo de varias líneas (Editor): el texto empieza arriba y, con el espacio normal, queda pegado al nombre. -->
+    <Style x:Key="CampoLargo" TargetType="sf:SfTextInputLayout" BasedOn="{StaticResource CampoBase}">
+        <Setter Property="InputViewPadding" Value="-1,12,-1,4"/>
     </Style>
 
     <!-- Leading icon inside SfTextInputLayout (Label con fuente de íconos FluentUI) -->

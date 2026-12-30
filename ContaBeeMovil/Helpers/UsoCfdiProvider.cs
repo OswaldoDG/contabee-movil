@@ -9,6 +9,9 @@ public class UsoCfdi
 
 public static class UsoCfdiProvider
 {
+    /// <summary>Gastos en general, honorarios médicos y sin efectos fiscales: van arriba en la captura mientras no haya otros recientes.</summary>
+    public static readonly string[] Frecuentes = ["G03", "D01", "S01"];
+
     private static readonly List<UsoCfdi> _todos =
     [
         new UsoCfdi

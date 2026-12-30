@@ -33,7 +33,7 @@ public partial class CrearComprobacionPopup : Popup
         LblCreditosColab.Text      = $"{creditos} créditos";
 
         var hoy = DateTime.Today;
-        LblCreacion.Text = DateTime.Now.ToString("d/M/yyyy");
+        LblCreacion.Text = DateTime.Now.ToString("dd/MM/yyyy");
         PickerCierre.MinimumDate = hoy;
         PickerCierre.Date = hoy.AddDays(1);
 

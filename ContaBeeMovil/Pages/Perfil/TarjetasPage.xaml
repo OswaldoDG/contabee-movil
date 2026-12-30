@@ -130,7 +130,7 @@
 
         <!-- FAB -->
         <Border Style="{StaticResource FabBorder}"
-                Margin="0,0,16,28">
+                Margin="0,0,16,16">
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnAgregarTarjeta" />
             </Border.GestureRecognizers>

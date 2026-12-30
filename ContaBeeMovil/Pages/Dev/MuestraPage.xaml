@@ -81,7 +81,7 @@
                 <Label Text="Mostrar el error del RFC" Style="{StaticResource Body1}" VerticalOptions="Center" />
                 <Switch x:Name="InterruptorError" Grid.Column="1" IsToggled="True" />
             </Grid>
-            <sf:SfTextInputLayout Hint="Notas">
+            <sf:SfTextInputLayout Style="{StaticResource CampoLargo}" Hint="Notas">
                 <Editor AutoSize="TextChanges" />
             </sf:SfTextInputLayout>
             <views:SelectorFlotante Style="{StaticResource SelectorCampo}" Titulo="En un formulario" />
@@ -127,7 +127,7 @@
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Papelería del Centro" Style="{StaticResource Body1Strong}" LineBreakMode="TailTruncation" />
-                        <Label Text="Vence 15/1/27 · 3 archivos" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                        <Label Text="Vence 15/01/2027 · 3 archivos" Style="{StaticResource Caption1}" TextColor="{toolkit:AppThemeResource SecondaryText}" />
                     </VerticalStackLayout>
                     <Border Grid.Column="1" Style="{StaticResource Etiqueta}" VerticalOptions="Start">
                         <Label Text="Pendiente" Style="{StaticResource EtiquetaTexto}" />

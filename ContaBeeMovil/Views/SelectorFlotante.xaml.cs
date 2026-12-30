@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Windows.Input;
 using ContaBeeMovil.Helpers;
+using Microsoft.Maui.Controls.Shapes;
 
 namespace ContaBeeMovil.Views;
 
@@ -161,7 +162,6 @@ public partial class SelectorFlotante : ContentView
             {
                 ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)],
                 Padding = new Thickness(14, 12),
-                BackgroundColor = seleccionado ? UIHelpers.GetColor("Primary") : Colors.Transparent,
             };
 
             // Sobre el amarillo de la opción elegida, el texto es oscuro en los dos temas.
@@ -187,7 +187,16 @@ public partial class SelectorFlotante : ContentView
             tap.Tapped += (_, _) => SeleccionarIndice(indice);
             itemGrid.GestureRecognizers.Add(tap);
 
-            lista.Add(itemGrid);
+            lista.Add(seleccionado
+                ? new Border
+                {
+                    BackgroundColor = UIHelpers.GetColor("Primary"),
+                    Padding = 0,
+                    StrokeThickness = 0,
+                    StrokeShape = new RoundRectangle { CornerRadius = 12 },
+                    Content = itemGrid,
+                }
+                : itemGrid);
 
             if (i == SeparadorDespuesDe && i < elementos.Count - 1)
             {

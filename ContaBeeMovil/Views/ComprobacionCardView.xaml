@@ -43,12 +43,12 @@
             <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="12" Margin="0,8,0,0">
                 <Label Text="{Binding Consecutivo}" Style="{StaticResource Body2Strong}" VerticalOptions="Center" />
                 <Label Grid.Column="1"
-                       Text="{Binding Datos.Creacion, StringFormat='{0:d/M/yyyy}'}"
+                       Text="{Binding Datos.Creacion.LocalDateTime, StringFormat='{0:dd/MM/yyyy}'}"
                        Style="{StaticResource Caption1}"
                        TextColor="{toolkit:AppThemeResource SecondaryText}"
                        VerticalOptions="Center" />
                 <Label Grid.Column="2"
-                       Text="{Binding Datos.Cierre, StringFormat='Vence {0:d/M/yyyy}'}"
+                       Text="{Binding Datos.Cierre.LocalDateTime, StringFormat='Vence {0:dd/MM/yyyy}'}"
                        IsVisible="{Binding Datos.Cierre, Converter={StaticResource NotNull}}"
                        Style="{StaticResource Caption1}"
                        TextColor="{toolkit:AppThemeResource SecondaryText}"

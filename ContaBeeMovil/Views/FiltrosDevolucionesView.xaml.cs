@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using ContaBeeMovil.Helpers;
 using Busqueda = Contabee.Api.Transcript.Busqueda;
+using EstadoDevolucion = Contabee.Api.Transcript.EstadoDevolucion;
 using Filtro = Contabee.Api.Transcript.Filtro;
 using Operador = Contabee.Api.Transcript.Operador;
 using Paginado = Contabee.Api.Transcript.Paginado;
@@ -9,13 +10,15 @@ namespace ContaBeeMovil.Views;
 
 public partial class FiltrosDevolucionesView : ContentView
 {
-    private static readonly List<string> _estados =
-        ["Todos", "Creada", "Admitida", "Aceptada", "Declinada"];
+    private static readonly EstadoDevolucion[] _valoresEstado =
+        [EstadoDevolucion.Creada, EstadoDevolucion.Admitida, EstadoDevolucion.Aceptada, EstadoDevolucion.Declinada];
+
+    private static readonly List<string> _estados = ["Todos", .. _valoresEstado.Select(EstadoReembolso.Texto)];
 
     // Cada campo va seguido de sus dos sentidos: el índice es campo * 2 + (ascendente ? 1 : 0),
     // y los dos datos se guardan por separado, como antes de que fueran una sola lista.
     private static readonly List<string> _ordenes =
-        ["Más recientes", "Más antiguas", "Monto mayor", "Monto menor"];
+        ["Más recientes", "Más antiguos", "Monto mayor", "Monto menor"];
 
     private static readonly string[] _camposOrden = ["Creacion", "Monto"];
 
@@ -83,7 +86,7 @@ public partial class FiltrosDevolucionesView : ContentView
 
             // "Todos" = sin filtro de Estado: el back solo evalúa Valores[0] en filtros de enum.
             if (SelectorEstado.IndiceSeleccionado > 0)
-                filtros.Add(new Filtro { Propiedad = "Estado", Operador = Operador.Igual, Valores = [_estados[SelectorEstado.IndiceSeleccionado]] });
+                filtros.Add(new Filtro { Propiedad = "Estado", Operador = Operador.Igual, Valores = [_valoresEstado[SelectorEstado.IndiceSeleccionado - 1].ToString()] });
 
             return new Busqueda
             {

@@ -45,7 +45,7 @@ public partial class LoteCapturaCardView : ContentView
             : string.IsNullOrWhiteSpace(uso) ? "Factura" : uso;
         UIHelpers.AsignarEstilo(LabelTitulo, lista ? "Title3" : "Body1Strong");
 
-        Estado.Estado = lista ? "Facturada" : fallo ? "No se pudo" : estado <= 2 ? "Pendiente" : "En proceso";
+        Estado.Estado = lista ? "Facturada" : fallo ? "Fallida" : estado <= 2 ? "Pendiente" : "En proceso";
 
         LabelEmisor.Text = factura.RfcEmisor;
         LabelEmisor.IsVisible = !string.IsNullOrWhiteSpace(factura.RfcEmisor);

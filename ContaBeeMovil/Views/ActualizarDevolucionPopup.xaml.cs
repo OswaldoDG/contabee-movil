@@ -18,7 +18,7 @@ public partial class ActualizarDevolucionPopup : Popup
         UIHelpers.AjustarAnchoPopup(ContenedorPopup);
         UIHelpers.LimitarAltoPopup(ContenedorPopup);
 
-        LblEstado.Text = devolucion.Estado.ToString();
+        LblEstado.Text = EstadoReembolso.Texto(devolucion.Estado);
         LblCreacion.Text = devolucion.Creacion.ToLocalTime().ToString("dd/MM/yyyy");
         LblRfc.Text = string.IsNullOrWhiteSpace(rfc) ? "No disponible" : rfc;
         EntryDescripcion.Text = devolucion.Descripcion ?? string.Empty;

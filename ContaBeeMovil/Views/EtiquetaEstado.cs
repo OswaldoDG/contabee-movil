@@ -27,8 +27,8 @@ public class EtiquetaEstado : Border
     {
         var (fondo, letra) = Estado switch
         {
-            "Facturada" or "Aceptada" or "Cerrada" or "Aplicado" => ("EtiquetaOk", "EtiquetaTextoOk"),
-            "No se pudo" or "Declinada" or "Cancelada"           => ("EtiquetaError", "EtiquetaTextoError"),
+            "Facturada" or "Aceptado" or "Cerrada" or "Aplicado" => ("EtiquetaOk", "EtiquetaTextoOk"),
+            "Fallida" or "Declinado" or "Cancelada"              => ("EtiquetaError", "EtiquetaTextoError"),
             _                                                    => ("Etiqueta", "EtiquetaTexto")
         };
         UIHelpers.AsignarEstilo(this, fondo);

@@ -10,15 +10,15 @@ namespace ContaBeeMovil.Views;
 public partial class FiltrosFacturasView : ContentView
 {
     private static readonly List<string> _estados =
-        ["Todos", "Nuevos", "En Proceso", "Reprogramados", "Finalizados", "Error"];
+        ["Todos", "Pendientes", "En proceso", "Reprogramadas", "Facturadas", "Fallidas"];
 
     private static readonly Dictionary<string, string> _estadoEnum = new()
     {
-        ["Nuevos"]       = nameof(EstadoFactura.CargaCompleta),
-        ["En Proceso"]   = nameof(EstadoFactura.EnProceso),
-        ["Reprogramados"]= nameof(EstadoFactura.Reprogramado),
-        ["Finalizados"]  = nameof(EstadoFactura.Finalizado),
-        ["Error"]        = nameof(EstadoFactura.FinalizadoError),
+        ["Pendientes"]    = nameof(EstadoFactura.CargaCompleta),
+        ["En proceso"]    = nameof(EstadoFactura.EnProceso),
+        ["Reprogramadas"] = nameof(EstadoFactura.Reprogramado),
+        ["Facturadas"]    = nameof(EstadoFactura.Finalizado),
+        ["Fallidas"]      = nameof(EstadoFactura.FinalizadoError),
     };
 
     private static readonly List<string> _envios =
