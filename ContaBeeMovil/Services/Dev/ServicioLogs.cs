@@ -15,19 +15,21 @@ public class ServicioLogs : IServicioLogs
         MainThread.BeginInvokeOnMainThread(() => AppState.Instance.Logs.Clear());
     }
 
+    public string ArchivoDelDia => RutaDelDia();
+
+    private static string RutaDelDia() =>
+        Path.Combine(FileSystem.AppDataDirectory, "logs", $"contabee_{DateTime.Now:yyyyMMdd}.log");
+
+    // Dos escrituras a la vez se pisan y se pierden renglones del archivo que se comparte.
+    private static readonly SemaphoreSlim _turno = new(1, 1);
+
     // Límites ajustables
     public static int LimiteEntradasMemoria { get; set; } = 100;
     public static long LimiteBytesArchivo { get; set; } = 5 * 1024 * 1024; // 5 MB
 
     private static void Registrar(string nivel, string mensaje)
     {
-        var entrada = new LogEntrada
-        {
-            Nivel = nivel,
-            Hora = DateTime.Now.ToString("HH:mm:ss"),
-            Mensaje = mensaje,
-            TextoCompleto = $"[{DateTime.Now:HH:mm:ss}] [{nivel}] {mensaje}"
-        };
+        var entrada = new LogEntrada(nivel, DateTime.Now.ToString("HH:mm:ss"), mensaje);
         MainThread.BeginInvokeOnMainThread(() =>
         {
             var logs = AppState.Instance.Logs;
@@ -40,11 +42,11 @@ public class ServicioLogs : IServicioLogs
 
     private static async Task EscribirEnArchivoAsync(string linea)
     {
+        await _turno.WaitAsync();
         try
         {
-            var dir = Path.Combine(FileSystem.AppDataDirectory, "logs");
-            Directory.CreateDirectory(dir);
-            var archivo = Path.Combine(dir, $"contabee_{DateTime.Now:yyyyMMdd}.log");
+            var archivo = RutaDelDia();
+            Directory.CreateDirectory(Path.GetDirectoryName(archivo)!);
 
             if (File.Exists(archivo) && new FileInfo(archivo).Length >= LimiteBytesArchivo)
             {
@@ -56,5 +58,6 @@ public class ServicioLogs : IServicioLogs
             await File.AppendAllTextAsync(archivo, linea + Environment.NewLine);
         }
         catch { }
+        finally { _turno.Release(); }
     }
 }

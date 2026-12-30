@@ -16,6 +16,7 @@
   <!-- La app no compila para net10.0 a secas: se enlazan solo los archivos sin dependencias de MAUI. -->
   <ItemGroup>
     <Compile Include="..\ContaBeeMovil\Models\TarjetaModel.cs" LinkBase="App" />
+    <Compile Include="..\ContaBeeMovil\Models\LogEntrada.cs" LinkBase="App" />
     <Compile Include="..\ContaBeeMovil\Services\IAP\CuentaDeCompra.cs" LinkBase="App" />
     <Compile Include="..\ContaBeeMovil\Helpers\RequisitosContrasena.cs" LinkBase="App" />
     <Compile Include="..\ContaBeeMovil\Helpers\CorreosInvitacion.cs" LinkBase="App" />
