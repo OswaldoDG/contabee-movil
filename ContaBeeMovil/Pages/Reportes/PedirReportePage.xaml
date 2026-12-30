@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
+             xmlns:f="clr-namespace:Fonts"
+             xmlns:local="clr-namespace:ContaBeeMovil.Pages.Reportes"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
+             x:Class="ContaBeeMovil.Pages.Reportes.PedirReportePage"
+             x:DataType="local:PedirReporteViewModel"
+             Title="Pedir reporte"
+             BackgroundColor="{toolkit:AppThemeResource Background}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"
+             Shell.ForegroundColor="{toolkit:AppThemeResource PrimaryText}"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Misma barra RFC/CP que la lista de reportes -->
+        <views:RfcCpBarView Grid.Row="0" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,16,16,8" Spacing="16">
+
+                <Border Style="{StaticResource ElevatedCard}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="¿De qué mes?" Style="{StaticResource Body1Strong}" />
+
+                        <FlexLayout BindableLayout.ItemsSource="{Binding Anos}" Wrap="Wrap">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="local:OpcionAno">
+                                    <Border Style="{StaticResource ChipOpcion}" Padding="16,0" Margin="0,0,8,0">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Seleccionado}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
+                                                <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type local:PedirReporteViewModel}}, Path=ElegirAnoCommand, x:DataType=local:PedirReporteViewModel}"
+                                                CommandParameter="{Binding Ano}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="{Binding Ano}"
+                                               Style="{StaticResource Body2}"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"
+                                               InputTransparent="True">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Seleccionado}" Value="True">
+                                                    <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
+                                                    <Setter Property="FontAttributes" Value="Bold" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+
+                        <Grid BindableLayout.ItemsSource="{Binding Meses}"
+                              ColumnDefinitions="*,*,*,*"
+                              RowDefinitions="Auto,Auto,Auto"
+                              ColumnSpacing="8"
+                              RowSpacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="local:OpcionMes">
+                                    <Border Grid.Row="{Binding Fila}"
+                                            Grid.Column="{Binding Columna}"
+                                            Style="{StaticResource ChipOpcion}"
+                                            IsEnabled="{Binding Habilitado}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Seleccionado}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
+                                                <Setter Property="Stroke" Value="{toolkit:AppThemeResource Primary}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Habilitado}" Value="False">
+                                                <Setter Property="Opacity" Value="0.35" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type local:PedirReporteViewModel}}, Path=ElegirMesCommand, x:DataType=local:PedirReporteViewModel}"
+                                                CommandParameter="{Binding Mes}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="{Binding Nombre}"
+                                               Style="{StaticResource Body2}"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"
+                                               InputTransparent="True">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Seleccionado}" Value="True">
+                                                    <Setter Property="TextColor" Value="{toolkit:AppThemeResource OnPrimary}" />
+                                                    <Setter Property="FontAttributes" Value="Bold" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource ElevatedCard}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="¿A quién lo enviamos?" Style="{StaticResource Body1Strong}" />
+
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Correos}" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Border Style="{StaticResource Etiqueta}" Padding="12,0,0,0">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Text="{Binding .}"
+                                                   Style="{StaticResource Body2}"
+                                                   VerticalOptions="Center"
+                                                   LineBreakMode="TailTruncation" />
+                                            <Label Grid.Column="1"
+                                                   Text="{x:Static f:FluentUI.dismiss_20_regular}"
+                                                   Style="{StaticResource Icono20}"
+                                                   TextColor="{toolkit:AppThemeResource SecondaryText}"
+                                                   WidthRequest="44"
+                                                   HeightRequest="44"
+                                                   HorizontalTextAlignment="Center"
+                                                   VerticalTextAlignment="Center"
+                                                   SemanticProperties.Description="Quitar correo">
+                                                <Label.GestureRecognizers>
+                                                    <TapGestureRecognizer
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type local:PedirReporteViewModel}}, Path=QuitarCorreoCommand, x:DataType=local:PedirReporteViewModel}"
+                                                        CommandParameter="{Binding .}" />
+                                                </Label.GestureRecognizers>
+                                            </Label>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <sf:SfTextInputLayout Hint="Agregar correo">
+                            <sf:SfTextInputLayout.TrailingView>
+                                <Label Text="{x:Static f:FluentUI.add_20_regular}"
+                                       Style="{StaticResource Icono24}"
+                                       WidthRequest="44"
+                                       HeightRequest="44"
+                                       HorizontalTextAlignment="Center"
+                                       VerticalTextAlignment="Center"
+                                       SemanticProperties.Description="Agregar correo">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding AgregarCorreoCommand}" />
+                                    </Label.GestureRecognizers>
+                                </Label>
+                            </sf:SfTextInputLayout.TrailingView>
+                            <Entry Text="{Binding NuevoCorreo}"
+                                   Keyboard="Email"
+                                   IsSpellCheckEnabled="False"
+                                   IsTextPredictionEnabled="False"
+                                   ReturnType="Done"
+                                   ReturnCommand="{Binding AgregarCorreoCommand}" />
+                        </sf:SfTextInputLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Label Text="{x:Static f:FluentUI.info_20_regular}"
+                           Style="{StaticResource Icono20}"
+                           VerticalOptions="Start"
+                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                    <Label Grid.Column="1"
+                           Text="Cuando tu reporte esté listo, te llegará al correo y también podrás descargarlo desde la app."
+                           Style="{StaticResource Caption1}"
+                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Pie fijo: el error queda a la vista junto al botón, aunque el formulario esté desplazado -->
+        <VerticalStackLayout Grid.Row="2" Padding="16,12,16,24" Spacing="8">
+            <Label Text="{Binding MensajeError}"
+                   IsVisible="{Binding MensajeError, Converter={toolkit:IsStringNotNullOrEmptyConverter}}"
+                   Style="{StaticResource Caption1}"
+                   TextColor="{toolkit:AppThemeResource Error}" />
+            <views:BotonCargando Texto="{Binding TextoBoton}"
+                                 EstaCargando="{Binding EstaEnviando}"
+                                 Command="{Binding PedirCommand}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

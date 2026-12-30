@@ -48,6 +48,18 @@ public interface IServicioTranscript
 
     Task<RespuestaPayload<ResumenCapturaCuentaFiscal>> GetEstadisticas(Guid cfid, int? anio, int? mes);
 
+    /// <summary>Encola el reporte mensual de facturación de la cuenta fiscal para los correos indicados.</summary>
+    Task<RespuestaPayload<ProcesoAutoEncolado>> PedirReporteAsync(Guid cfid, int ano, int mes, IList<string> correos);
+
+    /// <summary>Reportes pedidos por el usuario en sesión para la cuenta fiscal, del más reciente al más antiguo.</summary>
+    Task<RespuestaPayload<List<SolicitudReporteResumen>>> ListarReportesAsync(Guid cfid);
+
+    /// <summary>Enlace de descarga (1 hora) del Excel de un reporte con resultado Listo.</summary>
+    Task<RespuestaPayload<EnlaceReporteFacturacion>> EnlaceReporteAsync(Guid cfid, long id);
+
+    /// <summary>Baja el archivo del enlace (SAS, sin token). Null si la respuesta no es 2xx.</summary>
+    Task<byte[]?> DescargarReporteAsync(string url, CancellationToken ct = default);
+
     Task<RespuestaPayload<ValorInstantaneoCaptura>> ObtenerInstantaneosAsync(
         CancellationToken ct = default);
 

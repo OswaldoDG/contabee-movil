@@ -6,6 +6,52 @@ namespace Contabee.Api;
 public static class Extensiones
 {
     /// <summary>
+    /// Error de una respuesta del back con cuerpo de texto plano "CODIGO: mensaje".
+    /// El mensaje se muestra tal cual al usuario.
+    /// </summary>
+    public static ErrorProceso ErrorDeApi(this ApiException ex, string origen)
+    {
+        var cuerpo = ex.Response?.Trim() ?? string.Empty;
+
+        // Si el back lo manda como string JSON llega entre comillas y con escapes Unicode (p. ej. \u00e9).
+        if (cuerpo.StartsWith('"'))
+        {
+            try { cuerpo = Newtonsoft.Json.JsonConvert.DeserializeObject<string>(cuerpo)?.Trim() ?? string.Empty; }
+            catch (Newtonsoft.Json.JsonException) { cuerpo = cuerpo.Trim('"'); }
+        }
+        // ProblemDetails real (p. ej. 401 del framework): se usa su texto, no el JSON crudo.
+        else if (cuerpo.StartsWith('{'))
+        {
+            try
+            {
+                var json = Newtonsoft.Json.Linq.JObject.Parse(cuerpo);
+                cuerpo = (json.Value<string>("detail") ?? json.Value<string>("title") ?? string.Empty).Trim();
+            }
+            catch (Newtonsoft.Json.JsonException) { cuerpo = string.Empty; }
+        }
+
+        var separador = cuerpo.IndexOf(": ", StringComparison.Ordinal);
+
+        string codigo = separador >= 0 ? cuerpo[..separador].Trim() : string.Empty;
+        string mensaje = separador >= 0 ? cuerpo[(separador + 2)..].Trim() : cuerpo;
+
+        if (string.IsNullOrEmpty(mensaje))
+        {
+            mensaje = ex.StatusCode == (int)HttpStatusCode.ServiceUnavailable
+                ? "El servicio no está disponible. Intenta más tarde."
+                : "No pudimos completar la operación. Intenta más tarde.";
+        }
+
+        return new ErrorProceso
+        {
+            HttpCode = (HttpStatusCode)ex.StatusCode,
+            Codigo = codigo,
+            Mensaje = mensaje,
+            Origen = origen
+        };
+    }
+
+    /// <summary>
     /// Error genérico.
     /// </summary>
     /// <param name="exception"></param>

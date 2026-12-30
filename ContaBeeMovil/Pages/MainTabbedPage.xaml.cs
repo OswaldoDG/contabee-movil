@@ -3,6 +3,7 @@ using AndroidX.Core.View;
 #endif
 using Contabee.Api.Crm;
 using ContaBeeMovil.Helpers;
+using ContaBeeMovil.Pages.Reportes;
 using ContaBeeMovil.Services;
 using ContaBeeMovil.Services.Dev;
 using ContaBeeMovil.Services.Device;
@@ -376,6 +377,14 @@ public partial class MainTabbedPage : ContentPage
 
     private void OnTabChanged(object? sender, int index) => SwitchToTab(index);
 
+    private async void OnReporteFacturacionTapped(object? sender, TappedEventArgs e)
+    {
+        var ruta = $"{nameof(PedirReportePage)}?origen=facturacion";
+        if (_facturacionPage.Filtros.PeriodoSeleccionado() is { } p)
+            ruta += $"&ano={p.Ano}&mes={p.Mes}";
+        await IconoCargando.EjecutarAsync(sender, () => Shell.Current.GoToAsync(ruta));
+    }
+
     private async void SwitchToTab(int index)
     {
         if (!TabVisible(index)) return;
@@ -388,6 +397,7 @@ public partial class MainTabbedPage : ContentPage
 
         MonthNavBar.IsVisible = index == 0;
         LabelTitulo.IsVisible = index != 0;
+        BtnReporteFacturacion.IsVisible = index == 1;
 
         switch (index)
         {

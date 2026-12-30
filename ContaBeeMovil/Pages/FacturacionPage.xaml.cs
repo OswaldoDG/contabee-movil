@@ -5,6 +5,7 @@ using CommunityToolkit.Maui.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ContaBeeMovil.Config;
 using ContaBeeMovil.Helpers;
+using ContaBeeMovil.Services.Notifications;
 using ContaBeeMovil.Pages.Captura;
 using ContaBeeMovil.Services;
 using ContaBeeMovil.Services.Dev;
@@ -18,7 +19,7 @@ namespace ContaBeeMovil.Pages;
 public partial class FacturacionPage : ContentPage
 {
     private readonly IServicioTranscript _servicioTranscript;
-    private readonly IServicioAlerta _servicioAlerta;
+    private readonly IServicioToast _servicioToast;
     private readonly IServicioSesion _servicioSesion;
     private readonly IServicioLogs _logs;
     private Contabee.Api.Transcript.Busqueda? _ultimaBusqueda;
@@ -102,10 +103,10 @@ public partial class FacturacionPage : ContentPage
 
     // ── Constructor ──────────────────────────────────────────────────────────────
 
-    public FacturacionPage(IServicioTranscript servicioTranscript, IServicioAlerta servicioAlerta, IServicioSesion servicioSesion, IServicioLogs logs)
+    public FacturacionPage(IServicioTranscript servicioTranscript, IServicioToast servicioToast, IServicioSesion servicioSesion, IServicioLogs logs)
     {
         _servicioTranscript = servicioTranscript;
-        _servicioAlerta = servicioAlerta;
+        _servicioToast = servicioToast;
         _servicioSesion = servicioSesion;
         _logs = logs;
         BuscarFacturasCommand = new Command<Contabee.Api.Transcript.Busqueda>(async b => await OnBuscarFacturas(b));
@@ -400,9 +401,10 @@ public partial class FacturacionPage : ContentPage
                 return;
             }
 
-            // Con datos en pantalla no interrumpimos con una alerta: el usuario ya ve datos.
+            // Con datos en pantalla no avisamos: el usuario ya ve datos. Es un aviso breve y no una ventana:
+            // con una ventana abierta, la siguiente pantalla se abre encima y queda sin barra de título.
             if (!hayDatos)
-                await _servicioAlerta.MostrarAsync("Error", "No se pudieron cargar los resultados. Intenta de nuevo.", verBotonCancelar: false, confirmarText: "OK");
+                await _servicioToast.MostrarAsync("No se pudieron cargar los resultados. Intenta de nuevo.", ToastIcono.Error);
         }
         catch (Exception ex)
         {
@@ -410,7 +412,7 @@ public partial class FacturacionPage : ContentPage
             if (!esVigente()) return;
             _ultimaConsulta = DateTime.MinValue;
             if (!hayDatos)
-                await _servicioAlerta.MostrarAsync("Error", "No se pudieron cargar los resultados. Intenta de nuevo.", verBotonCancelar: false, confirmarText: "OK");
+                await _servicioToast.MostrarAsync("No se pudieron cargar los resultados. Intenta de nuevo.", ToastIcono.Error);
         }
         finally
         {

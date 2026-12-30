@@ -2,7 +2,7 @@
 
 > Solo lo vigente, máximo 100 líneas. Lo resuelto se borra (queda en `git log`) y lo que deba durar va en `.claude/rules/`.
 
-**Actualizado:** 2026-12-29 | **Versión en el proyecto:** 2.5.17 (75) | **Rama de release activa:** `release2.5`
+**Actualizado:** 2026-12-30 | **Versión en el proyecto:** 2.5.17 (75) | **Rama de release activa:** `release2.5`
 
 ## En curso
 
@@ -24,6 +24,11 @@
 - La Tienda queda solo para el usuario primario.
 - **Requiere publicar antes el backend** de la rama `CreditosMultiRFC`.
 - Falta probar: iOS, y autoservicio y colaboración con capturas reales.
+
+### Reportes de capturas (en `release2.5`, sin publicar)
+- Menú lateral → Reportes, y el ícono de descarga en Facturación. Spec: `docs/specs/2026-11-24-reportes.md`.
+- **Requiere publicar antes el backend** de la rama `feature/Reportes`: sin él, la lista solo muestra un error.
+- Pantallas revisadas en Android el 2026-12-30, sin backend. Falta: iOS, y pedir y descargar un reporte con el backend publicado.
 
 ### Invitar por correo (en `release2.5`)
 - Menú lateral → Invitar; hasta 3 correos. Depende de la rama `RecomendarPorCorreo` del backend.

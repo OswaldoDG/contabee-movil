@@ -6,6 +6,7 @@ using Contabee.Api.Transcript;
 using Contabee.Api;
 using ContaBeeMovil.Config;
 using ContaBeeMovil.Helpers;
+using ContaBeeMovil.Services.Notifications;
 using ContaBeeMovil.Pages.Devoluciones;
 using ContaBeeMovil.Services;
 using ContaBeeMovil.Services.Dev;
@@ -30,6 +31,7 @@ public partial class PaginaDevoluciones : ContentPage
 
 	private readonly IServicioTranscript _servicioTranscript;
 	private readonly IServicioAlerta _servicioAlerta;
+	private readonly IServicioToast _servicioToast;
 	private readonly IServicioSesion _servicioSesion;
 	private readonly IServicioLogs _logs;
 	private Busqueda? _ultimaBusqueda;
@@ -124,11 +126,13 @@ public partial class PaginaDevoluciones : ContentPage
 	public PaginaDevoluciones(
 		IServicioTranscript servicioTranscript,
 		IServicioAlerta servicioAlerta,
+		IServicioToast servicioToast,
 		IServicioSesion servicioSesion,
 		IServicioLogs logs)
 	{
 		_servicioTranscript = servicioTranscript;
 		_servicioAlerta = servicioAlerta;
+		_servicioToast = servicioToast;
 		_servicioSesion = servicioSesion;
 		_logs = logs;
 
@@ -329,15 +333,9 @@ public partial class PaginaDevoluciones : ContentPage
 				return;
 			}
 
-			// Con datos en pantalla no interrumpimos con una alerta: el usuario ya ve datos.
+			// Con datos en pantalla no avisamos: el usuario ya ve datos.
 			if (hayDatos) return;
-			await _servicioAlerta.MostrarAsync(
-				"Error",
-				!string.IsNullOrWhiteSpace(ex.Response)
-					? ex.Response
-					: "No se pudieron cargar los reembolsos. Intenta de nuevo.",
-				verBotonCancelar: false,
-				confirmarText: "OK");
+			await _servicioToast.MostrarAsync(!string.IsNullOrWhiteSpace(ex.Response) ? ex.Response : "No se pudieron cargar los reembolsos. Intenta de nuevo.", ToastIcono.Error);
 		}
 		catch (Exception ex)
 		{
@@ -345,11 +343,7 @@ public partial class PaginaDevoluciones : ContentPage
 			if (!esVigente()) return;
 			_ultimaConsulta = DateTime.MinValue;
 			if (hayDatos) return;
-			await _servicioAlerta.MostrarAsync(
-				"Error",
-				"No se pudieron cargar los reembolsos. Intenta de nuevo.",
-				verBotonCancelar: false,
-				confirmarText: "OK");
+			await _servicioToast.MostrarAsync("No se pudieron cargar los reembolsos. Intenta de nuevo.", ToastIcono.Error);
 		}
 		finally
 		{

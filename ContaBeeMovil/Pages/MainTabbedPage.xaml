@@ -51,6 +51,22 @@
                    LineBreakMode="TailTruncation"
                    MaxLines="1"
                    Margin="0,0,60,0" />
+            <!-- Pedir el reporte del mes que está en el filtro; solo en Facturación -->
+            <Grid x:Name="BtnReporteFacturacion"
+                  IsVisible="False"
+                  WidthRequest="44"
+                  HeightRequest="44"
+                  HorizontalOptions="End"
+                  VerticalOptions="Center"
+                  Margin="0,0,12,0"
+                  SemanticProperties.Description="Pedir reporte del mes">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnReporteFacturacionTapped" />
+                </Grid.GestureRecognizers>
+                <Label Text="{x:Static f:FluentUI.arrow_download_20_regular}"
+                       Style="{StaticResource Icono24}"
+                       HorizontalOptions="Center" />
+            </Grid>
         </Grid>
     </Shell.TitleView>
 

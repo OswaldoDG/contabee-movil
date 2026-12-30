@@ -7,6 +7,7 @@ using ContaBeeMovil.Pages.Camara;
 using ContaBeeMovil.Pages.Confirmar;
 using ContaBeeMovil.Pages.Login;
 using ContaBeeMovil.Pages.Captura;
+using ContaBeeMovil.Pages.Reportes;
 using ContaBeeMovil.Pages.Perfil;
 using ContaBeeMovil.Pages.Tienda;
 using ContaBeeMovil.Pages.RecuperarPass;
@@ -180,8 +181,12 @@ namespace ContaBeeMovil
             builder.Services.AddTransient<EquipoViewModel>();
             builder.Services.AddTransient<VincularViewModel>();
             builder.Services.AddTransient<SolicitudTokenViewModel>();
+            builder.Services.AddTransient<ReportesViewModel>();
+            builder.Services.AddTransient<PedirReporteViewModel>();
             // Pages
             builder.Services.AddTransient<DashboardPage>();
+            builder.Services.AddTransient<ReportesPage>();
+            builder.Services.AddTransient<PedirReportePage>();
             builder.Services.AddTransient<FacturacionPage>();
             builder.Services.AddTransient<PaginaDevoluciones>();
             builder.Services.AddTransient<PaginaComprobaciones>();

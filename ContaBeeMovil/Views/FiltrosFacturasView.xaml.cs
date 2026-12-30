@@ -94,6 +94,15 @@ public partial class FiltrosFacturasView : ContentView
         set => SetValue(PeriodoTextoProperty, value);
     }
 
+    /// <summary>Año y mes elegidos en el filtro; null si falta alguno. Lo usa el atajo de Reportes.</summary>
+    public (int Ano, int Mes)? PeriodoSeleccionado()
+    {
+        if (SelectorAnio.ElementoSeleccionado is string anioStr && int.TryParse(anioStr, out int anio)
+            && SelectorMes.IndiceSeleccionado >= 0)
+            return (anio, SelectorMes.IndiceSeleccionado + 1);
+        return null;
+    }
+
     public static readonly BindableProperty PeriodoTextoCompletoProperty =
         BindableProperty.Create(
             nameof(PeriodoTextoCompleto),

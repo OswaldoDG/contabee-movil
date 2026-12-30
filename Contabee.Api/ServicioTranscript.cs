@@ -11,6 +11,10 @@ public class ServicioTranscript(HttpClient httpClient) : IServicioTranscript
 {
     private readonly HttpClient _httpClient = httpClient;
     private readonly ServicioTranscriptClient servicioTranscript = new(httpClient.BaseAddress!.ToString(), httpClient);
+    // Los errores de reportes llegan como texto "CODIGO: mensaje" aunque el swagger declare ProblemDetails; sin
+    // ReadResponseAsString, NSwag no los lee y Response queda vacío. Va aparte: en el resto de las llamadas la
+    // app mostraría al usuario el texto crudo del servidor en vez de su propio mensaje.
+    private readonly ServicioTranscriptClient servicioReportes = new(httpClient.BaseAddress!.ToString(), httpClient) { ReadResponseAsString = true };
     private static readonly HttpClient _blobClient = new();
 
     public async Task<ResultadoPaginado_1OfOfElementoPaginaCapturaDespliegueAndTranscriptAnd_0AndCulture_neutralAndPublicKeyToken_null> BusquedaCapturas(Busqueda consulta)
@@ -321,6 +325,77 @@ public class ServicioTranscript(HttpClient httpClient) : IServicioTranscript
 
         return r;
 
+    }
+
+    public async Task<RespuestaPayload<ProcesoAutoEncolado>> PedirReporteAsync(Guid cfid, int ano, int mes, IList<string> correos)
+    {
+        RespuestaPayload<ProcesoAutoEncolado> r = new();
+        try
+        {
+            r.Payload = await servicioReportes.EmailAsync(cfid, new SolicitudReporteFacturacion
+            {
+                CuentaFiscalId = cfid,
+                Ano = ano,
+                Mes = mes,
+                Correos = correos.ToList()
+            });
+            r.Ok = true;
+        }
+        catch (ApiException ex)
+        {
+            r.Error = ex.ErrorDeApi("ServicioTranscript-PedirReporte");
+        }
+        catch (Exception ex)
+        {
+            r.Error = ex.ErrorGenerico("ServicioTranscript-PedirReporte");
+        }
+        return r;
+    }
+
+    public async Task<RespuestaPayload<List<SolicitudReporteResumen>>> ListarReportesAsync(Guid cfid)
+    {
+        RespuestaPayload<List<SolicitudReporteResumen>> r = new();
+        try
+        {
+            var res = await servicioReportes.EmailAllAsync(cfid);
+            r.Payload = res?.ToList() ?? [];
+            r.Ok = true;
+        }
+        catch (ApiException ex)
+        {
+            r.Error = ex.ErrorDeApi("ServicioTranscript-ListarReportes");
+        }
+        catch (Exception ex)
+        {
+            r.Error = ex.ErrorGenerico("ServicioTranscript-ListarReportes");
+        }
+        return r;
+    }
+
+    public async Task<RespuestaPayload<EnlaceReporteFacturacion>> EnlaceReporteAsync(Guid cfid, long id)
+    {
+        RespuestaPayload<EnlaceReporteFacturacion> r = new();
+        try
+        {
+            r.Payload = await servicioReportes.BlobAsync(cfid, id);
+            r.Ok = true;
+        }
+        catch (ApiException ex)
+        {
+            r.Error = ex.ErrorDeApi("ServicioTranscript-EnlaceReporte");
+        }
+        catch (Exception ex)
+        {
+            r.Error = ex.ErrorGenerico("ServicioTranscript-EnlaceReporte");
+        }
+        return r;
+    }
+
+    public async Task<byte[]?> DescargarReporteAsync(string url, CancellationToken ct = default)
+    {
+        using var response = await _blobClient.GetAsync(url, ct);
+        if (!response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadAsByteArrayAsync(ct);
     }
 
     public async Task<RespuestaPayload<ValorInstantaneoCaptura>> ObtenerInstantaneosAsync(

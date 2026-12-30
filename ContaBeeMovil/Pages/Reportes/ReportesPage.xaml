@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:f="clr-namespace:Fonts"
+             xmlns:local="clr-namespace:ContaBeeMovil.Pages.Reportes"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
+             x:Class="ContaBeeMovil.Pages.Reportes.ReportesPage"
+             x:DataType="local:ReportesViewModel"
+             Title="Reportes"
+             BackgroundColor="{toolkit:AppThemeResource Background}"
+             Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
+             Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"
+             Shell.ForegroundColor="{toolkit:AppThemeResource PrimaryText}"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Barra RFC/CP de la app: el ícono de persona abre el selector de cuenta -->
+        <views:RfcCpBarView Grid.Row="0" />
+
+        <RefreshView Grid.Row="1"
+                     Command="{Binding CargarCommand}"
+                     IsRefreshing="{Binding EstaRefrescando}">
+            <CollectionView ItemsSource="{Binding Filas}"
+                            SelectionMode="None"
+                            Margin="16,16,16,0">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.EmptyView>
+                    <Grid>
+                        <views:ListaVaciaView Icono="{x:Static f:FluentUIFilled.document_table_20_filled}"
+                                              Texto="Sin reportes"
+                                              Detalle="Toca el botón + para pedir el primero."
+                                              IsVisible="{Binding SinReportes}" />
+                        <views:ListaVaciaView Icono="{x:Static f:FluentUIFilled.document_table_20_filled}"
+                                              Texto="No pudimos cargar tus reportes"
+                                              Detalle="Intenta de nuevo en unos minutos."
+                                              TextoBoton="Reintentar"
+                                              Comando="{Binding CargarCommand}"
+                                              IsVisible="{Binding NoCargo}" />
+                    </Grid>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="local:FilaReporte">
+                        <Border Style="{StaticResource ElevatedCard}">
+                            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" RowSpacing="12">
+                                <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                    <Label Text="{Binding Titulo}" Style="{StaticResource Body1Strong}" />
+                                    <Label Text="{Binding Subtitulo}"
+                                           Style="{StaticResource Caption1}"
+                                           TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                                </VerticalStackLayout>
+
+                                <!-- Estado: ícono y texto con su color -->
+                                <Grid Grid.Column="1" VerticalOptions="Center">
+                                    <HorizontalStackLayout IsVisible="{Binding EsEnCola}" Spacing="4">
+                                        <Label Text="{x:Static f:FluentUI.clock_20_regular}" Style="{StaticResource Icono16}"
+                                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                                        <Label Text="En cola" Style="{StaticResource Caption1Strong}"
+                                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout IsVisible="{Binding EsGenerando}" Spacing="4">
+                                        <Label Text="{x:Static f:FluentUI.arrow_sync_20_regular}" Style="{StaticResource Icono16}"
+                                               TextColor="{toolkit:AppThemeResource Secondary}" />
+                                        <Label Text="Generando" Style="{StaticResource Caption1Strong}"
+                                               TextColor="{toolkit:AppThemeResource Secondary}" />
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout IsVisible="{Binding EsSinFacturas}" Spacing="4">
+                                        <Label Text="{x:Static f:FluentUI.info_20_regular}" Style="{StaticResource Icono16}"
+                                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                                        <Label Text="Sin facturas" Style="{StaticResource Caption1Strong}"
+                                               TextColor="{toolkit:AppThemeResource SecondaryText}" />
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout IsVisible="{Binding EsListo}" Spacing="4">
+                                        <Label Text="{x:Static f:FluentUIFilled.checkmark_circle_20_filled}" Style="{StaticResource Icono16}"
+                                               FontFamily="FluentUIFilled" TextColor="{toolkit:AppThemeResource Success}" />
+                                        <Label Text="Listo" Style="{StaticResource Caption1Strong}"
+                                               TextColor="{toolkit:AppThemeResource Success}" />
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout IsVisible="{Binding EsError}" Spacing="4">
+                                        <Label Text="{x:Static f:FluentUIFilled.warning_20_filled}" Style="{StaticResource Icono16}"
+                                               FontFamily="FluentUIFilled" TextColor="{toolkit:AppThemeResource Error}" />
+                                        <Label Text="Con error" Style="{StaticResource Caption1Strong}"
+                                               TextColor="{toolkit:AppThemeResource Error}" />
+                                    </HorizontalStackLayout>
+                                </Grid>
+
+                                <views:BotonCargando Grid.Row="1" Grid.ColumnSpan="2"
+                                                     IsVisible="{Binding EsListo}"
+                                                     Texto="Descargar"
+                                                     EstaCargando="{Binding EstaOcupada}"
+                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type local:ReportesViewModel}}, Path=DescargarCommand, x:DataType=local:ReportesViewModel}"
+                                                     CommandParameter="{Binding .}" />
+                                <views:BotonCargando Grid.Row="1" Grid.ColumnSpan="2"
+                                                     IsVisible="{Binding EsError}"
+                                                     Texto="Pedir de nuevo"
+                                                     EstaCargando="{Binding EstaOcupada}"
+                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type local:ReportesViewModel}}, Path=PedirDeNuevoCommand, x:DataType=local:ReportesViewModel}"
+                                                     CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <!-- Espacio para que el botón flotante no tape el de la última tarjeta -->
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="96" BackgroundColor="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+
+        <views:CargandoOverlay Grid.Row="1" IsVisible="{Binding EstaCargando}" />
+
+        <Border Grid.Row="1"
+                Style="{StaticResource FabBorder}"
+                Margin="0,0,16,28"
+                SemanticProperties.Description="Pedir reporte">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnNuevoTapped" />
+            </Border.GestureRecognizers>
+            <Label Text="{x:Static f:FluentUI.add_20_regular}" Style="{StaticResource FabIcon}" />
+        </Border>
+    </Grid>
+</ContentPage>

@@ -56,6 +56,9 @@
                     <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.tag_20_filled}"
                                       Titulo="Cuentas fiscales"
                                       Tapped="OnRFCsClicked" />
+                    <views:FilaOpcion Icono="{x:Static f:FluentUIFilled.document_table_20_filled}"
+                                      Titulo="Reportes"
+                                      Tapped="OnReportesClicked" />
                     <views:FilaOpcion x:Name="CuponesCard"
                                       Icono="{x:Static f:FluentUIFilled.ticket_diagonal_20_filled}"
                                       Titulo="Cupones"

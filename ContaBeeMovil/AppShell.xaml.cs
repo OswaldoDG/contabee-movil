@@ -20,6 +20,7 @@ using Font = Microsoft.Maui.Font;
 using ContaBee.Pages.Cupones;
 using ContaBeeMovil.Pages.Dev;
 using ContaBeeMovil.Pages.VisorPdf;
+using ContaBeeMovil.Pages.Reportes;
 
 namespace ContaBeeMovil
 {
@@ -273,6 +274,11 @@ namespace ContaBeeMovil
             await AbrirDesdeMenuAsync(sender, nameof(RFCsPage));
         }
 
+        private async void OnReportesClicked(object? sender, EventArgs e)
+        {
+            await AbrirDesdeMenuAsync(sender, nameof(ReportesPage));
+        }
+
         private async void OnCuponesClicked(object? sender, EventArgs e)
         {
             await AbrirDesdeMenuAsync(sender, nameof(PaginaCupones));
@@ -336,6 +342,8 @@ namespace ContaBeeMovil
             Routing.RegisterRoute(nameof(LogsPage), typeof(LogsPage));
             Routing.RegisterRoute(nameof(PaginaCupones), typeof(PaginaCupones));
             Routing.RegisterRoute(nameof(AcercaDePage), typeof(AcercaDePage));
+            Routing.RegisterRoute(nameof(ReportesPage), typeof(ReportesPage));
+            Routing.RegisterRoute(nameof(PedirReportePage), typeof(PedirReportePage));
             Routing.RegisterRoute(nameof(InvitarPage), typeof(InvitarPage));
         }
     }
