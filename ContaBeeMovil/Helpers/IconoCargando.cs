@@ -1,3 +1,4 @@
+using Microsoft.Maui.Controls.Shapes;
 using Contenedor = Microsoft.Maui.Controls.Layout;
 
 namespace ContaBeeMovil.Helpers;
@@ -36,15 +37,7 @@ public static class IconoCargando
             .FirstOrDefault(l => l.FontFamily?.StartsWith("FluentUI") == true && l.IsVisible);
         if (icono is null) return null;
 
-        var indicador = new ActivityIndicator
-        {
-            IsRunning         = true,
-            Color             = icono.TextColor,
-            WidthRequest      = icono.FontSize,
-            HeightRequest     = icono.FontSize,
-            HorizontalOptions = icono.HorizontalOptions,
-            VerticalOptions   = LayoutOptions.Center,
-        };
+        var indicador = CrearIndicador(icono);
 
         switch (icono.Parent)
         {
@@ -61,5 +54,33 @@ public static class IconoCargando
             default:
                 return null;
         }
+    }
+
+    private static View CrearIndicador(Label icono)
+    {
+        var tamano = icono.FontSize;
+        var contenido = new Grid
+        {
+            WidthRequest      = tamano,
+            HeightRequest     = tamano,
+            HorizontalOptions = icono.HorizontalOptions,
+            VerticalOptions   = LayoutOptions.Center,
+        };
+#if ANDROID
+        // Con el hilo principal ocupado, Android no repite la animación y a los 1.3 s la deja en blanco.
+        // Este aro fijo queda a la vista; sus medidas son las del indicador de Android (radio 19 y trazo 4 de 48).
+        contenido.Add(new Ellipse
+        {
+            Stroke            = new SolidColorBrush(icono.TextColor),
+            StrokeThickness   = tamano * 4 / 48,
+            Opacity           = 0.3,
+            WidthRequest      = tamano * 42 / 48,
+            HeightRequest     = tamano * 42 / 48,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions   = LayoutOptions.Center,
+        });
+#endif
+        contenido.Add(new ActivityIndicator { IsRunning = true, Color = icono.TextColor });
+        return contenido;
     }
 }

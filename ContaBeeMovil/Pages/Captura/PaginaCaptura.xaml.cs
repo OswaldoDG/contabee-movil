@@ -128,10 +128,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
         if (query.TryGetValue("tipo", out var t) && t is TipoProcesoCaptura tipo && tipo != _tipoCaptura)
-        {
             TipoCaptura = tipo;
-            _capturas.Clear();
-        }
 
         _procesoAsociadoId = null;
         if (query.TryGetValue("procesoId", out var procesoObj))
@@ -182,7 +179,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         var captura = new CapturaLote { TipoCaptura = TipoCaptura, FileName = sharedFileName, EsCompartida = true };
         _capturas.Insert(0, captura);
         CapturaSeleccionada = captura;
-        AppState.Instance.CapturasLote = [.. _capturas];
         OnPropertyChanged(nameof(TieneCapturas));
         NotificarPanelCentral();
         await _servicioToast.MostrarAsync("Imagen agregada correctamente.", ToastIcono.Info, ToastPosicion.Bottom);
@@ -477,7 +473,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         var captura = new CapturaLote { TipoCaptura = TipoCaptura, FileName = fileName };
         _capturas.Insert(0, captura);
         CapturaSeleccionada = captura;
-        AppState.Instance.CapturasLote = [.. _capturas];
         OnPropertyChanged(nameof(TieneCapturas));
         NotificarPanelCentral();
         _ = _servicioToast.MostrarAsync("Imagen agregada correctamente.", ToastIcono.Info, ToastPosicion.Bottom);
@@ -544,11 +539,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
                 }
             }
 
-            var restantes = (AppState.Instance.CapturasLote ?? [])
-                .Where(c => c.TipoCaptura != TipoCaptura)
-                .ToList();
-            AppState.Instance.CapturasLote = restantes.Count > 0 ? restantes : null;
-            _logs.Log($"[PaginaCaptura] VerificarFotos — AppState actualizado, restantes={restantes.Count}");
+            GuardarCapturas();
         }
     }
 
@@ -1246,7 +1237,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         _capturas.Insert(0, captura);
         CapturaSeleccionada = captura;
 
-        AppState.Instance.CapturasLote = [.. _capturas];
         _logs.Log($"[PaginaCaptura] AgregarCaptura — existe={File.Exists(captura.Path)}");
 
         return Task.CompletedTask;
@@ -1288,7 +1278,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         _capturas.Remove(captura);
         if (ReferenceEquals(CapturaSeleccionada, captura))
             CapturaSeleccionada = _capturas.FirstOrDefault();
-        AppState.Instance.CapturasLote = _capturas.Count > 0 ? [.. _capturas] : null;
 
         if (!captura.EsCompartida && File.Exists(captura.Path))
         {
@@ -1717,7 +1706,6 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
                         try { File.Delete(captura.PdfPath); } catch { }
                 }
 
-                AppState.Instance.CapturasLote = null;
                 _capturas.Clear();
                 CapturaSeleccionada = null;
                 SoloEvidencia = false;
@@ -1806,7 +1794,7 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
         else if (CapturaSeleccionada is null || !_capturas.Contains(CapturaSeleccionada))
             CapturaSeleccionada = _capturas[0];
 
-        AppState.Instance.CapturasLote = [.. _capturas];
+        GuardarCapturas();
 
         OnPropertyChanged(nameof(TieneCapturas));
         OnPropertyChanged(nameof(PuedeEnviar));
@@ -1816,8 +1804,16 @@ public partial class PaginaCaptura : ContentPage, IQueryAttributable
     private void OnCapturaPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(CapturaLote.MontoTexto))
-            AppState.Instance.CapturasLote = [.. _capturas];
+            GuardarCapturas();
     }
+
+    // El lote guardado mezcla facturas, reembolsos y comprobaciones: solo se reemplazan las del
+    // tipo abierto. Guardar nada más las de esta página borraba las fotos pendientes de los otros.
+    private void GuardarCapturas() => AppState.Instance.CapturasLote =
+    [
+        .. _capturas,
+        .. (AppState.Instance.CapturasLote ?? []).Where(c => c.TipoCaptura != TipoCaptura)
+    ];
 
     private void ActualizarTitulosMontos()
     {

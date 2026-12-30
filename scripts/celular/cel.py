@@ -13,6 +13,7 @@ Antes de cada paso confirma que ContaBee está al frente. Se niega a tocar lo qu
 import os, re, shutil, subprocess, sys, tempfile, time
 
 ADB=shutil.which("adb") or r"C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe"
+sys.stdout.reconfigure(encoding='utf-8')  # la consola de Windows no puede imprimir los íconos
 # Fuera del repositorio: las fotos muestran datos reales y el repositorio es público.
 FOTOS=os.path.join(tempfile.gettempdir(),'contabee-fotos')
 PROHIBIDO=re.compile(r'^(enviar|compartir contabee|invitar por|comprar|crear|registrar|guardar|agregar|actualizar|eliminar|cerrar sesi|canjear|aplicar|vincular$|confirmar|sí|si$|aceptar|mi equipo|contabee$|enviar invit|desactivar|restaurar)',re.I)
