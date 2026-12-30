@@ -8,6 +8,9 @@ public class FormaPago
 
 public static class FormaPagoProvider
 {
+    /// <summary>Efectivo, crédito y débito: van arriba en la captura mientras no haya otras recientes.</summary>
+    public static readonly string[] Frecuentes = ["1", "4", "28"];
+
     public static List<FormaPago> GetFormasPago() =>
     [
         new FormaPago { Codigo = "1",  Descripcion = "Efectivo" },

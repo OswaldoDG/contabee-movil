@@ -59,14 +59,13 @@ public partial class FiltrosFacturasView : ContentView
     };
 
     private static readonly List<string> _camposOrden =
-        ["Creacion", "Monto",];
+        ["Creación", "Monto"];
 
     private readonly List<string> _creadoresIds = [];
     private string? _emailSesion;
 
     private bool _expandido = true;
     private bool _ordenAscendente = false;
-    private bool _restaurando;
 
     private const string PrefsKeyFiltros = "FiltrosFacturas_UltimaConsulta";
 
@@ -156,10 +155,8 @@ public partial class FiltrosFacturasView : ContentView
         SelectorOrden.Elementos = _camposOrden;
         SelectorOrden.IndiceSeleccionado = 0;
 
-        SelectorOrden.IndiceCambiado += (_, _) =>
-        {
-            if (!_restaurando) EjecutarBusqueda(BusquedaActual);
-        };
+        foreach (var selector in new[] { SelectorAnio, SelectorMes, SelectorEstado, SelectorCreador, SelectorEnvio, SelectorTipo, SelectorOrden })
+            selector.IndiceCambiado += (_, _) => EjecutarBusqueda(BusquedaActual);
     }
 
     private void GuardarEstado()
@@ -188,49 +185,41 @@ public partial class FiltrosFacturasView : ContentView
         var estado = JsonConvert.DeserializeObject<FiltrosPersistidos>(json);
         if (estado is null) return;
 
-        _restaurando = true;
-        try
+        if (estado.Anio is not null)
+            SelectorAnio.ElementoSeleccionado = estado.Anio;
+
+        if (estado.MesIndex >= 0)
+            SelectorMes.IndiceSeleccionado = estado.MesIndex;
+
+        if (estado.EstadoIndex >= 0)
+            SelectorEstado.IndiceSeleccionado = estado.EstadoIndex;
+
+        if (estado.CreadorIndex >= 0
+            && SelectorCreador.Elementos is { Count: > 0 } c
+            && estado.CreadorIndex < c.Count)
+            SelectorCreador.IndiceSeleccionado = estado.CreadorIndex;
+
+        if (estado.EnvioIndex >= 0)
+            SelectorEnvio.IndiceSeleccionado = estado.EnvioIndex;
+
+        if (estado.TipoIndex >= 0)
+            SelectorTipo.IndiceSeleccionado = estado.TipoIndex;
+
+        EntryRfc.Text = estado.Rfc ?? string.Empty;
+
+        if (estado.OrdenIndex >= 0)
+            SelectorOrden.IndiceSeleccionado = estado.OrdenIndex;
+
+        if (_ordenAscendente != estado.OrdenAscendente)
         {
-            if (estado.Anio is not null)
-                SelectorAnio.ElementoSeleccionado = estado.Anio;
-
-            if (estado.MesIndex >= 0)
-                SelectorMes.IndiceSeleccionado = estado.MesIndex;
-
-            if (estado.EstadoIndex >= 0)
-                SelectorEstado.IndiceSeleccionado = estado.EstadoIndex;
-
-            if (estado.CreadorIndex >= 0
-                && SelectorCreador.Elementos is { Count: > 0 } c
-                && estado.CreadorIndex < c.Count)
-                SelectorCreador.IndiceSeleccionado = estado.CreadorIndex;
-
-            if (estado.EnvioIndex >= 0)
-                SelectorEnvio.IndiceSeleccionado = estado.EnvioIndex;
-
-            if (estado.TipoIndex >= 0)
-                SelectorTipo.IndiceSeleccionado = estado.TipoIndex;
-
-            EntryRfc.Text = estado.Rfc ?? string.Empty;
-
-            if (estado.OrdenIndex >= 0)
-                SelectorOrden.IndiceSeleccionado = estado.OrdenIndex;
-
-            if (_ordenAscendente != estado.OrdenAscendente)
-            {
-                _ordenAscendente = estado.OrdenAscendente;
-                IconOrden.Text = _ordenAscendente
-                    ? FluentUI.arrow_up_20_regular
-                    : FluentUI.arrow_down_20_regular;
-            }
-
-            ActualizarPeriodoTexto();
-            ActualizarIndicadorFiltros();
+            _ordenAscendente = estado.OrdenAscendente;
+            IconOrden.Text = _ordenAscendente
+                ? FluentUI.arrow_up_20_regular
+                : FluentUI.arrow_down_20_regular;
         }
-        finally
-        {
-            _restaurando = false;
-        }
+
+        ActualizarPeriodoTexto();
+        ActualizarIndicadorFiltros();
     }
 
     public Busqueda BusquedaActual
@@ -278,7 +267,7 @@ public partial class FiltrosFacturasView : ContentView
             {
                 Filtros = filtros,
                 OrdernarDesc = !_ordenAscendente,
-                OrdenarPropiedad = MapearCampoOrden(SelectorOrden.ElementoSeleccionado as string ?? "Creacion"),
+                OrdenarPropiedad = MapearCampoOrden(SelectorOrden.ElementoSeleccionado as string ?? "Creación"),
                 Paginado = new Paginado { Pagina = 1, TamanoPagina = 10 },
                 Contar = true
             };
@@ -309,7 +298,7 @@ public partial class FiltrosFacturasView : ContentView
         {
             Filtros = filtros,
             OrdernarDesc = !_ordenAscendente,
-            OrdenarPropiedad = MapearCampoOrden(SelectorOrden.ElementoSeleccionado as string ?? "Creacion"),
+            OrdenarPropiedad = MapearCampoOrden(SelectorOrden.ElementoSeleccionado as string ?? "Creación"),
             Paginado = new Paginado { Pagina = 1, TamanoPagina = 10 },
             Contar = true
         };
@@ -443,7 +432,7 @@ public partial class FiltrosFacturasView : ContentView
 
     private static string MapearCampoOrden(string campo) => campo switch
     {
-        "Creacion" => "FechaCreacion",
+        "Creación" => "FechaCreacion",
         "Monto"    => "Total",
         _          => campo
     };

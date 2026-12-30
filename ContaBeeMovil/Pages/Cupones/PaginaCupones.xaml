@@ -19,7 +19,7 @@
     </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,Auto,*"
-          BackgroundColor="{toolkit:AppThemeResource Accent1}">
+          BackgroundColor="{toolkit:AppThemeResource FondoLista}">
 
         <!-- Banner global: sin cuenta fiscal seleccionada (gestiona su propia visibilidad) -->
         <views:BannerCuentaFiscalView />
@@ -104,7 +104,7 @@
 
                             <Label Grid.Column="2"
                                    IsVisible="{Binding Aplicado}"
-                                   Text="{Binding Fecha, StringFormat='{0:dd/MM/yy}'}"
+                                   Text="{Binding Fecha, StringFormat='{0:dd/MM/yyyy}'}"
                                    Style="{StaticResource Caption1}"
                                    TextColor="{toolkit:AppThemeResource SecondaryText}"
                                    VerticalOptions="Center" />

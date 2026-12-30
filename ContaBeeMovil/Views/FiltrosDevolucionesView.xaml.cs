@@ -4,6 +4,7 @@ using ContaBeeMovil.Services;
 using ContaBeeMovil.Services.Device;
 using Microsoft.Extensions.DependencyInjection;
 using Busqueda = Contabee.Api.Transcript.Busqueda;
+using EstadoDevolucion = Contabee.Api.Transcript.EstadoDevolucion;
 using Filtro = Contabee.Api.Transcript.Filtro;
 using Operador = Contabee.Api.Transcript.Operador;
 using Paginado = Contabee.Api.Transcript.Paginado;
@@ -35,8 +36,10 @@ public partial class FiltrosDevolucionesView : ContentView
         ["Diciembre"] = "Dic"
     };
 
-    private static readonly List<string> _estados =
-        ["Todos", "Creada", "Admitida", "Aceptada", "Declinada"];
+    private static readonly EstadoDevolucion[] _valoresEstado =
+        [EstadoDevolucion.Creada, EstadoDevolucion.Admitida, EstadoDevolucion.Aceptada, EstadoDevolucion.Declinada];
+
+    private static readonly List<string> _estados = ["Todos", .. _valoresEstado.Select(EstadoReembolso.Texto)];
 
     private static readonly List<string> _camposOrden =
         ["Apertura", "Monto"];
@@ -55,19 +58,6 @@ public partial class FiltrosDevolucionesView : ContentView
     {
         get => (ICommand?)GetValue(BuscarCommandProperty);
         set => SetValue(BuscarCommandProperty, value);
-    }
-
-    public static readonly BindableProperty PeriodoTextoProperty =
-        BindableProperty.Create(
-            nameof(PeriodoTexto),
-            typeof(string),
-            typeof(FiltrosDevolucionesView),
-            defaultValue: string.Empty);
-
-    public string PeriodoTexto
-    {
-        get => (string)GetValue(PeriodoTextoProperty);
-        set => SetValue(PeriodoTextoProperty, value);
     }
 
     public FiltrosDevolucionesView()
@@ -112,8 +102,8 @@ public partial class FiltrosDevolucionesView : ContentView
 
         RestaurarEstado();
 
-        SelectorAnio.IndiceCambiado += (_, _) => ActualizarPeriodoTexto();
-        SelectorMes.IndiceCambiado += (_, _) => ActualizarPeriodoTexto();
+        foreach (var selector in new[] { SelectorAnio, SelectorMes, SelectorEstado, SelectorDestinatario, SelectorOrden })
+            selector.IndiceCambiado += (_, _) => EjecutarBusqueda(BusquedaActual);
     }
 
     public void RestaurarEstado()
@@ -212,14 +202,13 @@ public partial class FiltrosDevolucionesView : ContentView
             }
 
             // "Todos" = sin filtro de Estado: el back solo evalúa Valores[0] en filtros de enum.
-            if (SelectorEstado.IndiceSeleccionado > 0
-                && SelectorEstado.ElementoSeleccionado is string estadoSeleccionado)
+            if (SelectorEstado.IndiceSeleccionado > 0)
             {
                 filtros.Add(new Filtro
                 {
                     Propiedad = "Estado",
                     Operador = Operador.Igual,
-                    Valores = [estadoSeleccionado]
+                    Valores = [_valoresEstado[SelectorEstado.IndiceSeleccionado - 1].ToString()]
                 });
             }
 
@@ -278,6 +267,7 @@ public partial class FiltrosDevolucionesView : ContentView
         {
             PanelFiltros.IsVisible = true;
             BtnBuscar.IsVisible = true;
+            LblPeriodo.IsVisible = false;
             await PanelFiltros.FadeToAsync(1, 200);
         }
         else
@@ -285,6 +275,7 @@ public partial class FiltrosDevolucionesView : ContentView
             await PanelFiltros.FadeToAsync(0, 150);
             PanelFiltros.IsVisible = false;
             BtnBuscar.IsVisible = false;
+            LblPeriodo.IsVisible = true;
         }
     }
 
@@ -305,14 +296,14 @@ public partial class FiltrosDevolucionesView : ContentView
         {
             var mes = _meses[SelectorMes.IndiceSeleccionado];
             var mesParaMostrar = _mesesAbreviados.GetValueOrDefault(mes, mes);
-            PeriodoTexto = $"{mesParaMostrar}/{anioStr}";
+            LblPeriodo.Text = $"{mesParaMostrar} {anioStr}";
         }
         else
         {
             var hoy = DateTime.Now;
             var mes = _meses[hoy.Month - 1];
             var mesParaMostrar = _mesesAbreviados.GetValueOrDefault(mes, mes);
-            PeriodoTexto = $"{mesParaMostrar}/{hoy.Year}";
+            LblPeriodo.Text = $"{mesParaMostrar} {hoy.Year}";
         }
     }
 

@@ -95,17 +95,20 @@
                 <DataTemplate x:DataType="local:ProductoIAPModel">
                     <Grid Padding="4">
                         <Border Style="{StaticResource ElevatedCard}" Padding="0">
-                            <VerticalStackLayout Spacing="8">
+                            <!-- El nombre toma el alto que sobra: los botones de una fila quedan parejos -->
+                            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
                                 <Image Source="{Binding Imagen}"
                                        HeightRequest="80"
                                        Aspect="AspectFill"
                                        HorizontalOptions="Fill" />
-                                <Label Text="{Binding Nombre}"
+                                <Label Grid.Row="1"
+                                       Text="{Binding Nombre}"
                                        Style="{StaticResource Body2Strong}"
                                        HorizontalTextAlignment="Center"
                                        MaxLines="2"
                                        Margin="8,0" />
-                                <Button Text="Comprar"
+                                <Button Grid.Row="2"
+                                        Text="Comprar"
                                         IsEnabled="{Binding DisponibleEnTienda}"
                                         Style="{StaticResource PrimaryButton}"
                                         Padding="4,0"
@@ -120,7 +123,7 @@
                                         </DataTrigger>
                                     </Button.Triggers>
                                 </Button>
-                            </VerticalStackLayout>
+                            </Grid>
                         </Border>
                         <Border Style="{StaticResource Etiqueta}"
                                 BackgroundColor="{toolkit:AppThemeResource DarkSurface}"
@@ -144,7 +147,17 @@
                               Detalle="Todavía no hay productos aquí"
                               IsVisible="False" />
 
-        <views:CargandoOverlay x:Name="LoadingOverlay" Grid.RowSpan="4" />
+        <!-- Sin velo: al abrir no hay nada que tapar, y en modo claro se veía toda la página gris -->
+        <ActivityIndicator x:Name="CargandoCatalogo"
+                           Grid.RowSpan="4"
+                           IsRunning="True"
+                           Color="{toolkit:AppThemeResource Primary}"
+                           WidthRequest="44"
+                           HeightRequest="44"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+
+        <views:CargandoOverlay x:Name="LoadingOverlay" Grid.RowSpan="4" IsVisible="False" />
 
     </Grid>
 

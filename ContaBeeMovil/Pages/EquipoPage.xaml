@@ -14,7 +14,7 @@
         <!-- Usuarios vinculados: se desliza para eliminar -->
         <DataTemplate x:Key="TemplateVinculado" x:DataType="vm:EquipoUsuarioItem">
             <!-- El fondo va fijo: sin él, Android deja ver el gris de la lista -->
-            <SwipeView BackgroundColor="{toolkit:AppThemeResource Accent1}">
+            <SwipeView BackgroundColor="{toolkit:AppThemeResource FondoLista}">
                 <SwipeView.LeftItems>
                     <SwipeItems Mode="Execute" SwipeBehaviorOnInvoked="Close">
                         <SwipeItemView Command="{Binding DeleteCommand}">
@@ -32,7 +32,7 @@
                 </SwipeView.LeftItems>
 
                 <!-- El relleno deja lugar a la sombra: SwipeView recorta lo que sale de él -->
-                <Grid Padding="8,4,8,8">
+                <Grid Padding="8,4,8,8" BackgroundColor="{toolkit:AppThemeResource FondoLista}">
                     <views:EquipoCardView />
                 </Grid>
             </SwipeView>
@@ -52,7 +52,7 @@
     </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,*"
-          BackgroundColor="{toolkit:AppThemeResource Accent1}">
+          BackgroundColor="{toolkit:AppThemeResource FondoLista}">
 
         <views:FiltrosEquipoView x:Name="PanelFiltros"
                                  BuscarCommand="{Binding BuscarEquipoCommand}" />

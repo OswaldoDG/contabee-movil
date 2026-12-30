@@ -51,7 +51,7 @@
                         </SwipeView.LeftItems>
 
                         <!-- El relleno deja lugar a la sombra: SwipeView recorta lo que sale de él -->
-                        <Grid Padding="8,4,8,16">
+                        <Grid Padding="8,4,8,16" BackgroundColor="{toolkit:AppThemeResource Background}">
                             <Border Style="{StaticResource TarjetaBancaria}">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnEditarTarjeta"
@@ -69,36 +69,14 @@
                                           VerticalOptions="Start"/>
 
                                     <Grid Padding="16"
-                                          RowDefinitions="Auto,*,Auto"
-                                          ColumnDefinitions="Auto,*,Auto"
-                                          ColumnSpacing="10">
-                                        <Border Style="{StaticResource ChipTarjeta}">
-                                            <Path Data="M13,0 V28 M25,0 V28 M0,10 H13 M0,18 H13 M25,10 H38 M25,18 H38"
-                                                  Stroke="{toolkit:AppThemeResource OnPrimary}"
-                                                  StrokeThickness="1"
-                                                  Opacity="0.45"/>
-                                        </Border>
-
-                                        <!-- Ondas de pago sin contacto -->
-                                        <Path Grid.Column="1"
-                                              Data="M2,8 A8,8 0 0 1 2,16 M7,5 A13,13 0 0 1 7,19 M12,2 A19,19 0 0 1 12,22"
-                                              Stroke="{toolkit:AppThemeResource OnPrimary}"
-                                              StrokeThickness="2"
-                                              StrokeLineCap="Round"
-                                              Opacity="0.7"
-                                              WidthRequest="18"
-                                              HeightRequest="24"
-                                              HorizontalOptions="Start"
-                                              VerticalOptions="Center"/>
-
-                                        <Image Grid.Column="2"
+                                          RowDefinitions="Auto,*,Auto">
+                                        <Image HorizontalOptions="End"
                                                Source="logo512.png"
                                                WidthRequest="40"
                                                HeightRequest="40"/>
 
                                         <!-- Si no cabe se corta por la izquierda: los 4 dígitos siempre se ven -->
                                         <Label Grid.Row="1"
-                                               Grid.ColumnSpan="3"
                                                Text="{Binding UltimosDigitos, StringFormat='•••• •••• •••• {0}'}"
                                                SemanticProperties.Description="{Binding UltimosDigitos, StringFormat='Termina en {0}'}"
                                                Style="{StaticResource Title2}"
@@ -108,7 +86,6 @@
                                                VerticalOptions="Center"/>
 
                                         <Label Grid.Row="2"
-                                               Grid.ColumnSpan="3"
                                                Text="{Binding Alias}"
                                                Style="{StaticResource Title3}"
                                                TextColor="{toolkit:AppThemeResource OnPrimary}"

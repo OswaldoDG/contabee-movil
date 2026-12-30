@@ -11,13 +11,14 @@
         <!-- Lista de resultados -->
         <CollectionView x:Name="Lista"
                         Grid.Row="0"
-                        BackgroundColor="{toolkit:AppThemeResource Accent1}"
+                        BackgroundColor="{toolkit:AppThemeResource FondoLista}"
                         SelectionMode="Single"
                         SelectionChanged="OnItemSelectionChanged"/>
 
         <!-- Con desplazamiento: en los detalles, la lista puede medir menos que el mensaje -->
         <ScrollView x:Name="SinResultados" IsVisible="False">
-            <local:ListaVaciaView Icono="{x:Static f:FluentUIFilled.search_48_filled}"
+            <local:ListaVaciaView x:Name="Vacia"
+                                  Icono="{x:Static f:FluentUIFilled.search_48_filled}"
                                   Texto="Sin resultados" />
         </ScrollView>
 
@@ -26,7 +27,7 @@
         <Grid x:Name="LoadingOverlay"
               Grid.Row="0"
               IsVisible="False"
-              BackgroundColor="{toolkit:AppThemeResource Accent1}"
+              BackgroundColor="{toolkit:AppThemeResource FondoLista}"
               InputTransparent="False">
             <local:EsqueletoListaView x:Name="Carga" />
         </Grid>

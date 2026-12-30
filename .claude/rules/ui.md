@@ -24,6 +24,7 @@ Los rellenos están en `FluentUIFilled`, con `FontFamily="FluentUIFilled"` adem�
 - Botones: `PrimaryButton`, `SecondaryButton`, `DangerButton` y `BotonCargando`. Tarjetas: `ElevatedCard`. Ventanas: `TarjetaPopup`. Etiquetas: `Etiqueta*`; en una tarjeta de lista, los datos van en `EtiquetaBorde` y la columna derecha en `ColumnaTarjeta`. Botón redondo: `CircleIconButton`, y `CircleIconButtonPrimary` para la acción principal. Barra fija de abajo: `BarraInferior`. Fila de menú: `FilaOpcion` (la flecha sale sola si tiene `Tapped`; un interruptor o estado va en `Extra`). Saldo de créditos: `SaldoCreditoView`. Persona del equipo: `EquipoCardView`. Instrucciones numeradas: `PasoView`. Letras del código de vinculación: `CajaCodigo`. Lista vacía: `ListaVaciaView` (`Icono` es el del menú de esa sección, o la lupa en una búsqueda; `Texto` es el título, de dos o tres palabras; la explicación va en `Detalle`). Opción que se enciende al tocarla: `ChipOpcion` con `ChipTexto`. Botón flotante: `FabBorder` con `FabIcon`, y su versión `Neutro` para acciones secundarias. Ojo de contraseña: `OjoContrasena` en el `TrailingView`, no `EnablePasswordVisibilityToggle` (ese toma el color del borde). Requisitos de contraseña: `RequisitosContrasenaView`; la regla está en `Helpers/RequisitosContrasena.cs`. Casillas: `Casilla`, no `CheckBox` (su palomita es un hueco que deja ver el fondo y se pierde en claro). Interruptores: `Switch` sin colores propios, salvo la bolita del de modo claro/oscuro, siempre amarilla.
 - Espacios: 4, 8, 12, 16 y 24. Margen de página 16; en las listas con filtros, 8 (filtros, tarjetas y botón flotante): con 16 los datos de la tarjeta se parten en dos renglones.
 - Campos: `SfTextInputLayout` con un `Entry` dentro y sin medidas propias. Miden 48 de alto (`AltoCampo`), igual que `SelectorFlotante` y los botones: con 56 se veían enormes en celulares de baja resolución; en los filtros de las listas y en la captura, 44. En los filtros, el texto va en un `Border` con `Selector` y un `Entry` con `EntradaFiltro`, para verse igual que las listas desplegables. `ErrorText` solo se dibuja con `ReserveSpaceForAssistiveLabels`; el estilo común lo activa cuando `HasError` es verdadero.
+- Campo de varias líneas (`Editor`): estilo `CampoLargo`; sin él, el texto queda pegado al nombre del campo.
 - Para reaccionar al teclado usa `VigilanteTeclado`, no el foco: en Android, al cerrarlo con "atrás", el campo sigue enfocado.
 - Contador de caracteres: estilo `ContadorCampo` en el `TrailingView`, con los estados `Empty`, `Valid` e `Invalid`. El `TrailingView` necesita `WidthRequest`: sin él, el campo le reserva 24.
 - Control de dos o más opciones: estilo `Segmento` en el contenedor (`Alternate`) y en cada opción (`Primary` la elegida).
@@ -33,7 +34,11 @@ Los rellenos están en `FluentUIFilled`, con `FontFamily="FluentUIFilled"` adem�
 ## Colores y estilos
 
 - Usa los de `Resources/Styles/` con `{toolkit:AppThemeResource ...}`. No escribas colores fijos: todo debe verse bien en tema claro y oscuro.
+- En oscuro, cada capa es apenas más clara que la de abajo: `Background` y `FondoLista`, luego `AppBarPrimary`, `CardBackground`, `Alternate` y los bordes (`Accent1`). El fondo de una lista es `FondoLista`, no `Accent1`: con el fondo más claro que las tarjetas se veían franjas.
+- `AppBarPrimary` también está escrito en `AppShell.xaml.cs` y en `values-night/colors.xml`. Cámbialos juntos.
 - Desde C#, usa `UIHelpers.AsignarColor(...)` en controles que se quedan en pantalla: cambia con el tema. `UIHelpers.GetColor(...)` da el color del momento y se queda fijo.
+- `SwipeView` lleva color de fondo en él y en su contenido; sin los dos, al cambiar de tema queda una banda del color anterior.
+- El ícono de un botón que se puede desactivar toma su color del `TextColor` del botón, no de `OnPrimary`: apagado en oscuro, no se veía.
 - No quites `ConfigChanges.UiMode` de `MainActivity`: sin él, Android reconstruye toda la pantalla al cambiar de tema. `AplicarTemaALaVentana()` actualiza las barras y el fondo de la ventana con el tema de la app, no con el que avisa Android: ese es el del celular.
 - Antes de borrar un estilo, busca también su nombre en C#: `UIHelpers.GetColor("...")`, `ResolveColor("...")` y `SetDynamicResource`.
 
@@ -60,6 +65,7 @@ Los rellenos están en `FluentUIFilled`, con `FontFamily="FluentUIFilled"` adem�
 `MainTabbedPage` cambia su `Content` a mano; no es un `TabbedPage` nativo, y es intencional.
 
 - Las columnas de `SimpleTabBar` no miden lo mismo: "Comprobaciones" no cabe en una quinta parte del ancho. Si cambias un nombre, revisa `Anchos` en su código y `ColumnDefinitions` en el XAML.
+- `OnRaizAcomodada` repone el espacio de los botones de Android, que MAUI 10 pierde al cambiar de tema. Quítalo al pasar a MAUI 11.
 - **`OnAppearing` no corre en las páginas de las pestañas.** Usa `OnTabActivated()`.
 - La visibilidad la decide `TabVisible(i)`: el modo simple ("Vista básica") oculta Devoluciones y Comprobaciones, y Equipo tiene sus propias reglas.
 - En páginas que se crean cada vez que se abren, suscríbete a `AppState.PropertyChanged` en `OnAppearing` y quítalo en `OnDisappearing`; en el constructor, la página nunca se libera.
@@ -67,4 +73,5 @@ Los rellenos están en `FluentUIFilled`, con `FontFamily="FluentUIFilled"` adem�
 ## Textos
 
 - "Colaborador" es la persona del equipo; no lo confundas con el crédito de Colaboración. Desactivarlo solo afecta a esa cuenta fiscal, no a su cuenta de ContaBee.
-- Textos cortos, en español de México.
+- Textos cortos, en español de México y de "tú". Fechas `dd/MM/yyyy` y montos con centavos.
+- Los estados de un reembolso se muestran con `EstadoReembolso.Texto`; al servidor se manda el nombre del enum.

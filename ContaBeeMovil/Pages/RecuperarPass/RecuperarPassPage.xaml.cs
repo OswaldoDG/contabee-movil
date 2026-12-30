@@ -60,7 +60,7 @@ public partial class RecuperarPassPage : ContentPage
             if (resultado.Ok)
             {
                 await _servicioToast.MostrarAsync(
-                    "Se ha enviado un enlace a el email para recuperar su contraseña",
+                    "Te enviamos un correo con un enlace para recuperar tu contraseña.",
                     ToastIcono.Info, ToastPosicion.Bottom);
 
                 await Navigation.PopAsync();

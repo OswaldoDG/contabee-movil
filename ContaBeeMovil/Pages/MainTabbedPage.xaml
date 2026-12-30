@@ -54,7 +54,7 @@
         </Grid>
     </Shell.TitleView>
 
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid x:Name="Raiz" RowDefinitions="Auto,*,Auto">
 
         <!-- Banner degradado: sin conexión (dispositivo) o servicio caído (backend) -->
         <Grid x:Name="BannerOffline"

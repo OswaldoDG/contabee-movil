@@ -25,17 +25,17 @@ public static class Extensiones
             ? (HttpStatusCode)int.Parse(statusMatch.Groups[1].Value)
             : HttpStatusCode.InternalServerError;
 
-        // 3. Si encontramos el mensaje limpio (ej: "Email no encontrado"), lo usamos
-        // Si no, usamos el mensaje original de la excepción
-        string mensajeLimpio = messageMatch.Success
-            ? messageMatch.Groups[1].Value.Trim()
+        // 3. Si encontramos el mensaje limpio (ej: "Email no encontrado"), lo usamos.
+        // Sin código, el servidor no contestó: el texto de la excepción es técnico y en inglés ("Canceled").
+        string mensajeLimpio = !statusMatch.Success ? "El servidor no respondió. Intenta de nuevo."
+            : messageMatch.Success ? messageMatch.Groups[1].Value.Trim()
             : rawError;
 
         return new ErrorProceso()
         {
             HttpCode = code,
             Mensaje = mensajeLimpio,
-            Origen = origen
+            Origen = statusMatch.Success ? origen : $"{origen} ({exception.GetType().Name}: {rawError})"
         };
     }
 

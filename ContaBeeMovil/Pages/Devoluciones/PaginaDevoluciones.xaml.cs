@@ -84,6 +84,7 @@ public partial class PaginaDevoluciones : ContentPage
     public record ItemConConsecutivo(int Consecutivo, Devolucion Datos, string CuentaFiscalRfc, string NombreCreador)
     {
         public string TextoCreador => !string.IsNullOrWhiteSpace(NombreCreador) ? NombreCreador : CuentaFiscalRfc;
+        public string EstadoTexto => EstadoReembolso.Texto(Datos.Estado);
     }
 
 	private long _totalEncontrados;
@@ -119,7 +120,6 @@ public partial class PaginaDevoluciones : ContentPage
 	public ICommand PaginaSiguienteCommand { get; }
 	public ICommand AbrirDetalleCommand { get; }
 
-	public FiltrosDevolucionesView Filtros => PanelFiltros;
 
 	public PaginaDevoluciones(
 		IServicioTranscript servicioTranscript,

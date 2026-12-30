@@ -267,7 +267,7 @@ public class SolicitudTokenViewModel : INotifyPropertyChanged
             if (!loginlessResult.Ok || loginlessResult.Payload?.Token is null)
             {
                 await MainThread.InvokeOnMainThreadAsync(NavegaAtrasAsync);
-                _ = _toast.MostrarAsync("Error al obtener acceso LoginLess.", ToastIcono.Error);
+                _ = _toast.MostrarAsync("No se pudo iniciar sesión. Intenta vincularte de nuevo.", ToastIcono.Error);
                 return;
             }
 

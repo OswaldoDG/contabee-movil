@@ -5,7 +5,7 @@
              xmlns:vm="clr-namespace:ContaBeeMovil.Pages.Equipo"
              x:Class="ContaBeeMovil.Pages.Equipo.SolicitudTokenPage"
              x:DataType="vm:SolicitudTokenViewModel"
-             Title="Token de vinculación"
+             Title="Código de vinculación"
              BackgroundColor="{toolkit:AppThemeResource Background}"
              Shell.BackgroundColor="{toolkit:AppThemeResource AppBarPrimary}"
              Shell.TitleColor="{toolkit:AppThemeResource PrimaryText}"

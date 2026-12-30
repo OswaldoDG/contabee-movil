@@ -13,7 +13,7 @@
 ### Emparejar el diseño (en `release2.5`)
 - Etapa A: mismos tamaños, colores y componentes en toda la app, sin cambiar el estilo. Spec aprobado: `docs/specs/2026-12-28-emparejar-diseno.md`.
 - Las 6 etapas están integradas, sin publicar.
-- Etapa B, renovar la imagen: después y en otra rama.
+- Etapa B, renovar la imagen: en pausa en `feat/renovar-diseno`; lo que falta está en el `CONTEXT.md` de esa rama.
 
 ### Restauración de compras
 - La app acreditaba al RFC seleccionado y no al que compró. Corregido y con pruebas de la regla.
@@ -38,6 +38,7 @@
 - Urgente después de las 20:00, avisos de validación en comprobaciones y preferencias de captura al cambiar de usuario.
 - Con el servidor dormido (más de 5 minutos sin uso): precarga, caché y esqueletos; abrir sin internet y reconectar; Invitar y Eliminar cuenta; Acerca de.
 - Actualización en segundo plano: dejar la app más de 2 minutos y volver a cada pestaña (sin esqueleto y sin perder el scroll), Equipo al agregar o eliminar un usuario, Cupones y Mis Créditos sin internet, y la animación de créditos tras una compra.
+- Correcciones del recorrido del 2026-12-29: revisar en iOS los filtros, las tarjetas, la Tienda, el registro de cuenta fiscal y la nueva paleta oscura.
 - Captura con los dos tipos de crédito: elegir Autoservicio, tomar una foto y confirmar que sigue elegido.
 
 ## Pendiente en publicación
@@ -52,6 +53,7 @@ Anotado entre julio y octubre de 2026; confirma antes de asumir que sigue igual.
 - `ServicioDevolucion.ActualizaEstadoDevolucion`: `Admitida` pone fecha de cierre y no debería.
 - `ServicioComprobacion.ActualizaEstado`: sobrescribe la fecha "Vence" que capturó el usuario.
 - `TareasPeriodicasTranscript.PriorizarUrgentesAsync`: pone la fecha actual a los urgentes, pero la cola atiende primero la más antigua, así que los manda al final. El pod lo hace al revés (`Urgente = 0`). Revisado en código el 2026-12-28; falta confirmarlo con el servidor.
+- `ActualizaComprobacion.Cierre` no acepta vacío: una comprobación sin vencimiento no se puede editar sin ponerle uno, y la app lo pide.
 - Los filtros por enumeración con varios valores se ignoran sin avisar.
 - Precios que parecen mal capturados: `AUTOSERVICIO50` en Google, `COLABORACION250` y `BIENVENIDA15`.
 

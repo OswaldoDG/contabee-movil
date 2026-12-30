@@ -36,12 +36,14 @@
                     <sf:SfTextInputLayout x:Name="LayoutCp"
                                           Grid.Column="1"
                                           Hint="Código postal"
+                                          IsHintAlwaysFloated="True"
                                           ErrorText="Son 5 dígitos."
                                           VerticalOptions="Start">
                         <sf:SfTextInputLayout.TrailingView>
                             <Label x:Name="LabelCpCounter" Text="0/5" Style="{StaticResource ContadorCampo}" />
                         </sf:SfTextInputLayout.TrailingView>
                         <Entry x:Name="EntryCp"
+                               Placeholder="5 dígitos"
                                Keyboard="Numeric"
                                MaxLength="5"
                                TextChanged="EntryCp_TextChanged" />

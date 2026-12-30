@@ -197,6 +197,9 @@ public partial class DetalleComprobacionPage : ContentPage, IQueryAttributable
                     return;
                 }
 
+                _logs.Error($"[DetalleComprobacionPage] No se pudo cargar el detalle. Http={res.Error?.HttpCode} Origen={res.Error?.Origen}");
+                // La respuesta puede tardar minutos: si ya salió de esta pantalla, el aviso saldría en otra.
+                if (Shell.Current?.CurrentPage != this) return;
                 await _servicioAlerta.MostrarAsync("Error", res.Error?.Mensaje ?? "No se pudo obtener la comprobación.", verBotonCancelar: false, confirmarText: "OK");
                 return;
             }

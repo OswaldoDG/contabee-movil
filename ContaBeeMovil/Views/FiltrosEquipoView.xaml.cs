@@ -18,7 +18,7 @@ public partial class FiltrosEquipoView : ContentView
         ["Nombre", "Registro"];
 
     private bool _expandido = true;
-    private bool _ordenAscendente;
+    private bool _ordenAscendente = true;
     private const string PrefsKeyFiltros = "FiltrosEquipo_UltimaConsulta";
 
     public static readonly BindableProperty BuscarCommandProperty =
@@ -48,6 +48,13 @@ public partial class FiltrosEquipoView : ContentView
         SelectorOrden.IndiceSeleccionado = 0;
 
         RestaurarEstado();
+
+        foreach (var selector in new[] { SelectorEstado, SelectorOrden })
+            selector.IndiceCambiado += (_, _) =>
+            {
+                ActualizarIndicadorFiltros();
+                EjecutarBusqueda(BusquedaActual);
+            };
     }
 
     public Busqueda BusquedaActual

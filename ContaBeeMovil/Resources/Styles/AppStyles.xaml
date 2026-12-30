@@ -145,7 +145,7 @@
     <sf:LabelStyle x:Key="CampoNombre" TextColor="{toolkit:AppThemeResource SecondaryText}" FontSize="17"/>
     <sf:LabelStyle x:Key="CampoError" TextColor="{toolkit:AppThemeResource Error}" FontSize="13"/>
 
-    <Style TargetType="sf:SfTextInputLayout">
+    <Style x:Key="CampoBase" TargetType="sf:SfTextInputLayout">
         <Setter Property="ContainerType" Value="Outlined"/>
         <Setter Property="ContainerBackground" Value="Transparent"/>
         <Setter Property="OutlineCornerRadius" Value="12"/>
@@ -186,6 +186,13 @@
                 <Setter Property="ReserveSpaceForAssistiveLabels" Value="True"/>
             </Trigger>
         </Style.Triggers>
+    </Style>
+
+    <Style TargetType="sf:SfTextInputLayout" BasedOn="{StaticResource CampoBase}"/>
+
+    <!-- Campo de varias líneas (Editor): el texto empieza arriba y, con el espacio normal, queda pegado al nombre. -->
+    <Style x:Key="CampoLargo" TargetType="sf:SfTextInputLayout" BasedOn="{StaticResource CampoBase}">
+        <Setter Property="InputViewPadding" Value="-1,12,-1,4"/>
     </Style>
 
     <!-- Leading icon inside SfTextInputLayout (Label con fuente de íconos FluentUI) -->
@@ -392,7 +399,7 @@
         </Setter>
     </Style>
 
-    <!-- Tarjeta de pago de Mis tarjetas: amarillo con un brillo en diagonal, chip y sombra -->
+    <!-- Tarjeta de pago de Mis tarjetas: amarillo con un brillo en diagonal y sombra -->
     <Style x:Key="TarjetaBancaria" TargetType="Border">
         <Setter Property="StrokeShape" Value="RoundRectangle 16"/>
         <Setter Property="Stroke" Value="#66FFFFFF"/>
@@ -413,20 +420,6 @@
                     Offset="0,5"
                     Radius="10"
                     Opacity="0.9"/>
-        </Setter>
-    </Style>
-    <Style x:Key="ChipTarjeta" TargetType="Border">
-        <Setter Property="StrokeShape" Value="RoundRectangle 6"/>
-        <Setter Property="StrokeThickness" Value="0"/>
-        <Setter Property="Padding" Value="0"/>
-        <Setter Property="WidthRequest" Value="38"/>
-        <Setter Property="HeightRequest" Value="28"/>
-        <Setter Property="VerticalOptions" Value="Center"/>
-        <Setter Property="Background">
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#FAFAFA" Offset="0"/>
-                <GradientStop Color="#B8B8B8" Offset="1"/>
-            </LinearGradientBrush>
         </Setter>
     </Style>
 

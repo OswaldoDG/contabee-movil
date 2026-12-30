@@ -204,7 +204,7 @@ public class LoginViewModel : INotifyPropertyChanged
                         detalle.Equals("Cuenta no confirmada.", StringComparison.OrdinalIgnoreCase);
 
                     mensaje = cuentaNoConfirmada
-                        ? "No ha activado su cuenta, revise el correo en su teléfono incluyendo el folder de spam por favor"
+                        ? "No has activado tu cuenta. Revisa tu correo, incluida la carpeta de spam."
                         : "El correo o la contraseña son incorrectos.";
 
                     if (cuentaNoConfirmada)

@@ -74,7 +74,7 @@ public class EquipoUsuarioItem : INotifyPropertyChanged
         // La tarjeta del usuario en sesion no muestra esta etiqueta.
         TipoCuentaTexto = u.TipoCuenta switch
         {
-            TipoCuentaUsuario.LoginLessCliente => "Colaborador Login Less",
+            TipoCuentaUsuario.LoginLessCliente => "Colaborador sin contraseña",
             TipoCuentaUsuario.UsuarioCaptura   => "Captura",
             _                                  => "Colaborador"
         };

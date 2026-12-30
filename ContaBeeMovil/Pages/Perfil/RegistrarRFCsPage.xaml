@@ -12,68 +12,68 @@
              Shell.ForegroundColor="{toolkit:AppThemeResource PrimaryText}"
              Shell.TabBarIsVisible="False">
 
-    <Grid RowDefinitions="*,Auto,*,Auto">
+    <Grid RowDefinitions="*,Auto">
 
-        <VerticalStackLayout Grid.Row="0"
-                             Padding="16,0"
-                             Spacing="8"
-                             VerticalOptions="Center">
-            <Label Text="Registro manual" Style="{StaticResource Title3}" />
-            <Label Text="Sólo necesita ingresar los datos fiscales básicos."
-                   Style="{StaticResource Body2}"
-                   TextColor="{toolkit:AppThemeResource SecondaryText}" />
-            <Border WidthRequest="72"
-                    HeightRequest="72"
-                    Padding="0"
-                    Margin="0,8,0,0"
-                    HorizontalOptions="Center"
-                    BackgroundColor="{toolkit:AppThemeResource Primary}">
+        <!-- Las dos opciones se reparten la pantalla -->
+        <Grid RowDefinitions="*,*" RowSpacing="12" Padding="16">
+            <Border Style="{StaticResource ElevatedCard}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="IconManual_Tapped" />
                 </Border.GestureRecognizers>
-                <Label Text="{x:Static f:FluentUIFilled.edit_20_filled}" FontFamily="FluentUIFilled"
-                       Style="{StaticResource Icono32}"
-                       TextColor="{toolkit:AppThemeResource OnPrimary}"
-                       HorizontalOptions="Center" />
+                <VerticalStackLayout VerticalOptions="Center" Spacing="8">
+                    <Border WidthRequest="72"
+                            HeightRequest="72"
+                            Padding="0"
+                            HorizontalOptions="Center"
+                            BackgroundColor="{toolkit:AppThemeResource Primary}">
+                        <Label Text="{x:Static f:FluentUIFilled.edit_20_filled}"
+                               Style="{StaticResource Icono32}"
+                               FontFamily="FluentUIFilled"
+                               TextColor="{toolkit:AppThemeResource OnPrimary}"
+                               HorizontalOptions="Center" />
+                    </Border>
+                    <Label Text="Registro manual" Style="{StaticResource Title3}" HorizontalOptions="Center" />
+                    <Label Text="Solo necesitas escribir tus datos fiscales básicos."
+                           Style="{StaticResource Body2}"
+                           TextColor="{toolkit:AppThemeResource SecondaryText}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
             </Border>
-        </VerticalStackLayout>
-
-        <BoxView Grid.Row="1" Style="{StaticResource Divider}" Margin="16,0" />
-
-        <VerticalStackLayout Grid.Row="2"
-                             Padding="16,0"
-                             Spacing="8"
-                             VerticalOptions="Center">
-            <Label Text="Registro QR" Style="{StaticResource Title3}" />
-            <Label Text="Utilice la cámara del dispositivo para leer el QR de su constancia de situación fiscal."
-                   Style="{StaticResource Body2}"
-                   TextColor="{toolkit:AppThemeResource SecondaryText}" />
-            <Border WidthRequest="72"
-                    HeightRequest="72"
-                    Padding="0"
-                    Margin="0,8,0,0"
-                    HorizontalOptions="Center"
-                    BackgroundColor="{toolkit:AppThemeResource Primary}">
+            <Border Grid.Row="1" Style="{StaticResource ElevatedCard}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="IconQr_Tapped" />
                 </Border.GestureRecognizers>
-                <Label Text="{x:Static f:FluentUIFilled.qr_code_20_filled}" FontFamily="FluentUIFilled"
-                       Style="{StaticResource Icono32}"
-                       TextColor="{toolkit:AppThemeResource OnPrimary}"
-                       HorizontalOptions="Center" />
+                <VerticalStackLayout VerticalOptions="Center" Spacing="8">
+                    <Border WidthRequest="72"
+                            HeightRequest="72"
+                            Padding="0"
+                            HorizontalOptions="Center"
+                            BackgroundColor="{toolkit:AppThemeResource Primary}">
+                        <Label Text="{x:Static f:FluentUIFilled.qr_code_20_filled}"
+                               Style="{StaticResource Icono32}"
+                               FontFamily="FluentUIFilled"
+                               TextColor="{toolkit:AppThemeResource OnPrimary}"
+                               HorizontalOptions="Center" />
+                    </Border>
+                    <Label Text="Registro QR" Style="{StaticResource Title3}" HorizontalOptions="Center" />
+                    <Label Text="Usa la cámara para leer el QR de tu constancia de situación fiscal."
+                           Style="{StaticResource Body2}"
+                           TextColor="{toolkit:AppThemeResource SecondaryText}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
             </Border>
-        </VerticalStackLayout>
+        </Grid>
 
         <!-- Volver a inicio -->
         <Button x:Name="BtnVolverInicio"
-                Grid.Row="3"
+                Grid.Row="1"
                 Text="Volver a inicio"
                 Style="{StaticResource SecondaryButton}"
                 Margin="16,12,16,24"
                 Clicked="VolverAInicio_Clicked"
                 IsVisible="False" />
 
-        <views:CargandoOverlay x:Name="LoadingOverlay" Grid.RowSpan="4" IsVisible="False" />
+        <views:CargandoOverlay x:Name="LoadingOverlay" Grid.RowSpan="2" IsVisible="False" />
 
     </Grid>
 </ContentPage>

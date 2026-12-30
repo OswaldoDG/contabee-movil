@@ -237,11 +237,6 @@ public partial class RegistrarRFCsPage : ContentPage
         _ => error?.Mensaje ?? "No se pudo obtener la información de la constancia."
     };
 
-    private async void IconVincular_Tapped(object? sender, EventArgs e)
-    {
-        await _servicioAlerta.MostrarAsync("Vincular", "Funcionalidad para vincular próximamente.", verBotonCancelar: false, confirmarText: "OK");
-    }
-
     private async void VolverAInicio_Clicked(object? sender, EventArgs e)
     {
         await _servicioSesion.CerrarSesionAsync();

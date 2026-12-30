@@ -12,7 +12,7 @@
     <Border Style="{StaticResource ElevatedCard}"
             Margin="8,4"
             Padding="0">
-        <Grid ColumnDefinitions="52,*,80">
+        <Grid ColumnDefinitions="52,*,Auto">
 
             <Label Text="{Binding Consecutivo}"
                    Style="{StaticResource Body2Strong}"
@@ -28,13 +28,13 @@
                             AlignItems="Center"
                             JustifyContent="SpaceBetween">
                     <Border Style="{StaticResource EtiquetaBorde}" Margin="0,0,8,4">
-                        <Label Text="{Binding Datos.Creacion, StringFormat='{0:d/M/yyyy}'}"
+                        <Label Text="{Binding Datos.Creacion.LocalDateTime, StringFormat='{0:dd/MM/yyyy}'}"
                                Style="{StaticResource EtiquetaTexto}" />
                     </Border>
                     <Border Style="{StaticResource EtiquetaBorde}"
                             Margin="0,0,0,4"
                             IsVisible="{Binding Datos.Cierre, Converter={StaticResource NotNull}}">
-                        <Label Text="{Binding Datos.Cierre, StringFormat='Vence {0:d/M/yy}'}"
+                        <Label Text="{Binding Datos.Cierre.LocalDateTime, StringFormat='Vence {0:dd/MM/yyyy}'}"
                                Style="{StaticResource EtiquetaTexto}" />
                     </Border>
                 </FlexLayout>
@@ -64,9 +64,9 @@
 
             </VerticalStackLayout>
 
-            <Border Grid.Column="2" Style="{StaticResource ColumnaTarjeta}">
+            <Border Grid.Column="2" Style="{StaticResource ColumnaTarjeta}" MinimumWidthRequest="80">
                 <VerticalStackLayout Spacing="4" VerticalOptions="Center">
-                    <Label Text="{Binding Datos.Monto, StringFormat='{0:C0}'}"
+                    <Label Text="{Binding Datos.Monto, StringFormat='{0:C2}'}"
                            Style="{StaticResource Body2Strong}"
                            HorizontalTextAlignment="Center"
                            LineBreakMode="NoWrap" />
@@ -75,7 +75,7 @@
                            TextColor="{toolkit:AppThemeResource SecondaryText}"
                            HorizontalTextAlignment="Center" />
                     <BoxView Style="{StaticResource Divider}" />
-                    <Label Text="{Binding Datos.MontoComprobado, StringFormat='{0:C0}'}"
+                    <Label Text="{Binding Datos.MontoComprobado, StringFormat='{0:C2}'}"
                            Style="{StaticResource Caption1Strong}"
                            HorizontalTextAlignment="Center"
                            LineBreakMode="NoWrap" />

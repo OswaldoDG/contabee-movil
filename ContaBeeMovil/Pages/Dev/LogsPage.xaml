@@ -10,7 +10,7 @@
              Shell.TabBarIsVisible="False">
 
     <Shell.TitleView>
-        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center" Padding="2">
+        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center" Padding="2,2,16,2">
             <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="1">
                 <Label Text="Logs"
                        Style="{StaticResource Body2Strong}" />

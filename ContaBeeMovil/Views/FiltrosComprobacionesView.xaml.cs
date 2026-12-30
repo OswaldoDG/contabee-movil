@@ -60,19 +60,6 @@ public partial class FiltrosComprobacionesView : ContentView
         set => SetValue(BuscarCommandProperty, value);
     }
 
-    public static readonly BindableProperty PeriodoTextoProperty =
-        BindableProperty.Create(
-            nameof(PeriodoTexto),
-            typeof(string),
-            typeof(FiltrosComprobacionesView),
-            defaultValue: string.Empty);
-
-    public string PeriodoTexto
-    {
-        get => (string)GetValue(PeriodoTextoProperty);
-        set => SetValue(PeriodoTextoProperty, value);
-    }
-
     public FiltrosComprobacionesView()
     {
         InitializeComponent();
@@ -118,8 +105,8 @@ public partial class FiltrosComprobacionesView : ContentView
 
         RestaurarEstado();
 
-        SelectorAnio.IndiceCambiado += (_, _) => ActualizarPeriodoTexto();
-        SelectorMes.IndiceCambiado += (_, _) => ActualizarPeriodoTexto();
+        foreach (var selector in new[] { SelectorAnio, SelectorMes, SelectorEstado, SelectorDestinatario, SelectorCumplimiento, SelectorOrden })
+            selector.IndiceCambiado += (_, _) => EjecutarBusqueda(BusquedaActual);
     }
 
     public void RestaurarEstado()
@@ -307,6 +294,7 @@ public partial class FiltrosComprobacionesView : ContentView
         {
             PanelFiltros.IsVisible = true;
             BtnBuscar.IsVisible = true;
+            LblPeriodo.IsVisible = false;
             await PanelFiltros.FadeToAsync(1, 200);
         }
         else
@@ -314,6 +302,7 @@ public partial class FiltrosComprobacionesView : ContentView
             await PanelFiltros.FadeToAsync(0, 150);
             PanelFiltros.IsVisible = false;
             BtnBuscar.IsVisible = false;
+            LblPeriodo.IsVisible = true;
         }
     }
 
@@ -334,14 +323,14 @@ public partial class FiltrosComprobacionesView : ContentView
         {
             var mes = _meses[SelectorMes.IndiceSeleccionado];
             var mesParaMostrar = _mesesAbreviados.GetValueOrDefault(mes, mes);
-            PeriodoTexto = $"{mesParaMostrar}/{anioStr}";
+            LblPeriodo.Text = $"{mesParaMostrar} {anioStr}";
         }
         else
         {
             var hoy = DateTime.Now;
             var mes = _meses[hoy.Month - 1];
             var mesParaMostrar = _mesesAbreviados.GetValueOrDefault(mes, mes);
-            PeriodoTexto = $"{mesParaMostrar}/{hoy.Year}";
+            LblPeriodo.Text = $"{mesParaMostrar} {hoy.Year}";
         }
     }
 

@@ -9,7 +9,7 @@
              Title="Comprobantes">
 
     <Grid RowDefinitions="Auto,*"
-          BackgroundColor="{toolkit:AppThemeResource Accent1}">
+          BackgroundColor="{toolkit:AppThemeResource FondoLista}">
 
         <!-- Controles de consulta -->
         <VerticalStackLayout>

@@ -124,7 +124,7 @@ public partial class TiendaPage : ContentPage
                 _logs.Log("Tienda: catálogo guardado mientras llega el del servidor");
         }
 
-        SetCargando(true);
+        CargandoCatalogo.IsVisible = true;
         try
         {
             if (catalogo is null)
@@ -146,7 +146,7 @@ public partial class TiendaPage : ContentPage
         }
         finally
         {
-            SetCargando(false);
+            CargandoCatalogo.IsVisible = false;
         }
     }
 

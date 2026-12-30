@@ -123,6 +123,10 @@ public partial class ResultadosListaView : ContentView
         set => SetValue(ModoSeleccionProperty, value);
     }
 
+    // El mensaje sin elementos es el de una búsqueda, salvo que la página ponga el suyo.
+    public string TextoVacio { set => Vacia.Texto = value; }
+    public string IconoVacio { set => Vacia.Icono = value; }
+
     // ── Constructor ──────────────────────────────────────────────────────────────
 
     public ResultadosListaView()

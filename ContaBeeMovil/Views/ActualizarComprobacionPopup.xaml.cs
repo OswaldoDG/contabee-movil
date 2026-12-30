@@ -20,7 +20,7 @@ public partial class ActualizarComprobacionPopup : Popup
         UIHelpers.LimitarAltoPopup(ContenedorPopup);
 
         LblCreacion.Text = comprobacion.Creacion.ToLocalTime().ToString("dd/MM/yyyy");
-        PickerCierre.Date = (comprobacion.Cierre ?? DateTime.Today).Date;
+        PickerCierre.Date = comprobacion.Cierre?.LocalDateTime.Date;
         LblRfc.Text = string.IsNullOrWhiteSpace(rfc) ? "No disponible" : rfc;
         EntryMonto.Text = comprobacion.Monto.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         LblComprobado.Text = comprobacion.MontoComprobado.ToString("C2");
@@ -48,7 +48,14 @@ public partial class ActualizarComprobacionPopup : Popup
             return;
         }
 
-        _onResult(new ResultadoActualizar(monto, porcentaje, PickerCierre.Date ?? DateTime.Today, EntryDescripcion.Text?.Trim()));
+        // El servidor siempre guarda la fecha que recibe: sin elegirla, quedaría una que nadie puso.
+        if (PickerCierre.Date is not { } cierre)
+        {
+            await AvisarValidacionAsync("Elige la fecha en que vence.");
+            return;
+        }
+
+        _onResult(new ResultadoActualizar(monto, porcentaje, cierre, EntryDescripcion.Text?.Trim()));
         await CloseAsync(CancellationToken.None);
     }
 

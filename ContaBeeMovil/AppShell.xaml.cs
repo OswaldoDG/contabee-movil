@@ -33,7 +33,7 @@ namespace ContaBeeMovil
             // tenga el valor correcto desde el primer frame
             var isDarkInicial = Application.Current!.RequestedTheme == AppTheme.Dark;
             Application.Current.Resources["CurrentShellBarColor"] =
-                isDarkInicial ? Color.FromArgb("#3a3a3a") : Color.FromArgb("#fefdfc");
+                isDarkInicial ? Color.FromArgb("#1c1c1c") : Color.FromArgb("#fefdfc");
 
             InitializeComponent();
 
@@ -80,7 +80,7 @@ namespace ContaBeeMovil
                     // Actualizar DynamicResource → Shell detecta el cambio
                     // → llama SetAppearance automáticamente con el color nuevo
                     Application.Current!.Resources["CurrentShellBarColor"] =
-                        isDark ? Color.FromArgb("#3a3a3a") : Color.FromArgb("#fefdfc");
+                        isDark ? Color.FromArgb("#1c1c1c") : Color.FromArgb("#fefdfc");
 
                     ActualizarEstiloIconos();
                     ThemeSwitch.IsToggled = isDark;   // pudo cambiar desde los ajustes del sistema
@@ -100,9 +100,9 @@ namespace ContaBeeMovil
 
         internal static Color ObtenerColorStatusBar()
         {
-            // AppBarPrimary (Colors.xaml): Light="#fefdfc"  Dark="#3a3a3a"
+            // AppBarPrimary (Colors.xaml): Light="#fefdfc"  Dark="#1c1c1c"
             return Application.Current!.RequestedTheme == AppTheme.Dark
-                ? Color.FromArgb("#3a3a3a")
+                ? Color.FromArgb("#1c1c1c")
                 : Color.FromArgb("#fefdfc");
         }
 

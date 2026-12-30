@@ -4,6 +4,7 @@ using CommunityToolkit.Maui.Extensions;
 using Contabee.Api.abstractions;
 using Contabee.Api.Transcript;
 using ContaBeeMovil.Config;
+using ContaBeeMovil.Helpers;
 using ContaBeeMovil.Pages.Captura;
 using ContaBeeMovil.Pages;
 using ContaBeeMovil.Services;
@@ -35,7 +36,7 @@ public partial class DetalleDevolucionPage : ContentPage, IQueryAttributable
     private bool _estaCargando;
 
     public string Rfc => _rfc;
-    public string EstadoTexto => _devolucion is null ? "-" : ObtenerEstadoTexto(_devolucion.Estado);
+    public string EstadoTexto => _devolucion is null ? "-" : EstadoReembolso.Texto(_devolucion.Estado);
     public string MontoTexto => (_devolucion?.Monto ?? 0d).ToString("C2");
     public string CreacionTexto => _devolucion?.Creacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-";
     public string DescripcionTexto => string.IsNullOrWhiteSpace(_devolucion?.Descripcion) ? "Sin descripción" : _devolucion!.Descripcion!;
@@ -192,6 +193,9 @@ public partial class DetalleDevolucionPage : ContentPage, IQueryAttributable
                     return;
                 }
 
+                _logs.Error($"[DetalleDevolucionPage] No se pudo cargar el detalle. Http={res.Error?.HttpCode} Origen={res.Error?.Origen}");
+                // La respuesta puede tardar minutos: si ya salió de esta pantalla, el aviso saldría en otra.
+                if (Shell.Current?.CurrentPage != this) return;
                 await _servicioAlerta.MostrarAsync("Error", res.Error?.Mensaje ?? "No se pudo obtener el reembolso.", verBotonCancelar: false, confirmarText: "OK");
                 return;
             }
@@ -433,17 +437,6 @@ public partial class DetalleDevolucionPage : ContentPage, IQueryAttributable
         {
             EstaCargando = false;
         }
-    }
-
-    private static string ObtenerEstadoTexto(EstadoDevolucion estado)
-    {
-        if (EsEstado(estado, "Admitida", "Abierta", "Abrir"))
-            return "Admitida";
-
-        if (EsEstado(estado, "Creada"))
-            return "Creada";
-
-        return estado.ToString();
     }
 
     private static bool EsEstado(EstadoDevolucion estado, params string[] estados)

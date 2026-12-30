@@ -9,7 +9,7 @@
              Title="Reembolsos">
 
     <Grid RowDefinitions="Auto,*"
-          BackgroundColor="{toolkit:AppThemeResource Accent1}">
+          BackgroundColor="{toolkit:AppThemeResource FondoLista}">
 
         <views:FiltrosDevolucionesView x:Name="PanelFiltros"
                                        BuscarCommand="{Binding BuscarDevolucionesCommand}" />

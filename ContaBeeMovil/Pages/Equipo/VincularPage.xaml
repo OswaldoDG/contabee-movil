@@ -144,9 +144,9 @@
                         </Button>
                     </VerticalStackLayout>
 
-                    <views:PasoView Numero="3" Texto="A la otra persona deben aparecerle 4 letras que deberá comunicarle y que usted debe capturar en esta pantalla." />
-                    <views:PasoView Numero="4" Texto="Cuando termine de ingresar las letras y se valide la vinculación el otro usuario debe esperar un máximo de 1 minuto para que su activación ocurra." />
-                    <views:PasoView Numero="5" Texto="Si después de este tiempo en el dispositivo de la otra persona no desaparece la pantalla con las 4 letras algo salió mal y debe reiniciarse el proceso." />
+                    <views:PasoView Numero="3" Texto="A la otra persona le deben aparecer 4 letras. Pídeselas y escríbelas en esta pantalla." />
+                    <views:PasoView Numero="4" Texto="Cuando termines de escribir las letras y se valide la vinculación, la otra persona debe esperar máximo 1 minuto para que se active." />
+                    <views:PasoView Numero="5" Texto="Si después de ese tiempo la pantalla con las 4 letras no desaparece en el dispositivo de la otra persona, algo salió mal y hay que empezar de nuevo." />
 
                 </VerticalStackLayout>
             </Border>

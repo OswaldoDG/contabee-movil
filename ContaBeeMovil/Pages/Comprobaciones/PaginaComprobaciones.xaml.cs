@@ -121,7 +121,6 @@ public partial class PaginaComprobaciones : ContentPage
     public ICommand PaginaSiguienteCommand { get; }
     public ICommand AbrirDetalleCommand { get; }
 
-    public FiltrosComprobacionesView Filtros => PanelFiltros;
 
     public PaginaComprobaciones(
         IServicioTranscript servicioTranscript,

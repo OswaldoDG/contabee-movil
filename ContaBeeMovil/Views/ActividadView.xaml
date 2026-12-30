@@ -238,6 +238,9 @@
                                                      Maximum="{Binding MaximoEjeY}"
                                                      Interval="1"
                                                      ShowMajorGridLines="True">
+                                    <chart:NumericalAxis.MajorGridLineStyle>
+                                        <chart:ChartLineStyle Stroke="{toolkit:AppThemeResource Alternate}" />
+                                    </chart:NumericalAxis.MajorGridLineStyle>
                                     <chart:NumericalAxis.LabelStyle>
                                         <chart:ChartAxisLabelStyle FontSize="{StaticResource LetraGrafica}"
                                                                    TextColor="{toolkit:AppThemeResource SecondaryText}"

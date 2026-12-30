@@ -79,6 +79,11 @@
                         IsVisible="{Binding EsUsuarioPropio}">
                     <Label Text="Yo" Style="{StaticResource EtiquetaTextoAmarillo}" />
                 </Border>
+                <Border Style="{StaticResource Etiqueta}"
+                        VerticalOptions="Center"
+                        IsVisible="{Binding EstaInactivo}">
+                    <Label Text="Inactivo" Style="{StaticResource EtiquetaTexto}" />
+                </Border>
                 <Label Text="{x:Static f:FluentUI.chevron_right_20_regular}"
                        Style="{StaticResource Icono20}"
                        TextColor="{toolkit:AppThemeResource SecondaryText}"

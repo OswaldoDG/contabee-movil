@@ -117,6 +117,7 @@ public partial class SelectorFlotante : ContentView
         if (elementos is null || elementos.Count == 0) return;
 
         var lista = new VerticalStackLayout { Spacing = 0 };
+        Grid? elegida = null;
 
         for (int i = 0; i < elementos.Count; i++)
         {
@@ -140,6 +141,7 @@ public partial class SelectorFlotante : ContentView
 
             if (seleccionado)
             {
+                elegida = itemGrid;
                 var marca = new Label
                 {
                     Text = Fonts.FluentUIFilled.checkmark_20_filled,
@@ -166,22 +168,15 @@ public partial class SelectorFlotante : ContentView
 
         const double altoItem = 44;
         double altoEstimado = elementos.Count * altoItem;
-        View contenido;
+        var desplazable = altoEstimado > MaxAltoLista
+            ? new ScrollView { Content = lista, HeightRequest = MaxAltoLista }
+            : null;
 
-        if (altoEstimado > MaxAltoLista)
-        {
-            contenido = new ScrollView
-            {
-                Content = lista,
-                HeightRequest = MaxAltoLista,
-            };
-        }
-        else
-        {
-            contenido = lista;
-        }
+        await OverlayFlotante.MostrarEnPagina(Trigger, (View?)desplazable ?? lista, Math.Max(Trigger.Width, 150), AnchoDropdownExpandido);
 
-        await OverlayFlotante.MostrarEnPagina(Trigger, contenido, Math.Max(Trigger.Width, 150), AnchoDropdownExpandido);
+        // Que la opción elegida quede a la vista: en Mes, diciembre está hasta abajo.
+        if (desplazable is not null && elegida is not null)
+            await desplazable.ScrollToAsync(elegida, ScrollToPosition.Center, false);
     }
 
     private void SeleccionarIndice(int indice)
@@ -212,12 +207,12 @@ public partial class SelectorFlotante : ContentView
         if (elementos is not null && indice >= 0 && indice < elementos.Count && indice != IndicePlaceholder)
         {
             LabelTexto.Text = elementos[indice]?.ToString() ?? string.Empty;
-            LabelTexto.SetDynamicResource(Label.TextColorProperty, "PrimaryText");
+            UIHelpers.AsignarColor(LabelTexto, Label.TextColorProperty, "PrimaryText");
         }
         else
         {
             LabelTexto.Text = Titulo;
-            LabelTexto.SetDynamicResource(Label.TextColorProperty, "SecondaryText");
+            UIHelpers.AsignarColor(LabelTexto, Label.TextColorProperty, "SecondaryText");
         }
     }
 

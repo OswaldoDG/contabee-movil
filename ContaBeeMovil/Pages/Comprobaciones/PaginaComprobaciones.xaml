@@ -9,7 +9,7 @@
              Title="Comprobaciones">
 
     <Grid RowDefinitions="Auto,*"
-          BackgroundColor="{toolkit:AppThemeResource Accent1}">
+          BackgroundColor="{toolkit:AppThemeResource FondoLista}">
 
         <views:FiltrosComprobacionesView x:Name="PanelFiltros"
                                        BuscarCommand="{Binding BuscarComprobacionesCommand}" />

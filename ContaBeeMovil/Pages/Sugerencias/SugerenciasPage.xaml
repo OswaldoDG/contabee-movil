@@ -16,7 +16,7 @@
         <VerticalStackLayout Padding="16,16,16,24" Spacing="12">
 
             <VerticalStackLayout Spacing="4">
-                <sf:SfTextInputLayout Hint="Qué me gusta" IsHintAlwaysFloated="True">
+                <sf:SfTextInputLayout Style="{StaticResource CampoLargo}" Hint="Qué me gusta" IsHintAlwaysFloated="True">
                     <Editor x:Name="MeGustaEditor"
                             Placeholder="Escribe tu sugerencia"
                             MaxLength="500"
@@ -31,7 +31,7 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="4">
-                <sf:SfTextInputLayout Hint="Qué no me gusta" IsHintAlwaysFloated="True">
+                <sf:SfTextInputLayout Style="{StaticResource CampoLargo}" Hint="Qué no me gusta" IsHintAlwaysFloated="True">
                     <Editor x:Name="NoMeGustaEditor"
                             Placeholder="Escribe tu sugerencia"
                             MaxLength="500"
@@ -46,7 +46,7 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="4">
-                <sf:SfTextInputLayout Hint="Qué me gustaría" IsHintAlwaysFloated="True">
+                <sf:SfTextInputLayout Style="{StaticResource CampoLargo}" Hint="Qué me gustaría" IsHintAlwaysFloated="True">
                     <Editor x:Name="MeGustariaEditor"
                             Placeholder="Escribe tu sugerencia"
                             MaxLength="500"

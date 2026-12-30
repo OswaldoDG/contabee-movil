@@ -74,7 +74,7 @@
                     </Border.GestureRecognizers>
                     <Label x:Name="IconOrden"
                                  Style="{StaticResource CircleIconLabel}"
-                                 Text="{x:Static f:FluentUI.arrow_down_20_regular}" FontFamily="FluentUI" />
+                                 Text="{x:Static f:FluentUI.arrow_up_20_regular}" FontFamily="FluentUI" />
                 </Border>
 
                 <Border x:Name="BtnFiltroActivo"

@@ -44,7 +44,7 @@ public class VincularViewModel : INotifyPropertyChanged
             _esConCuenta = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(NoEsConCuenta));
-            Titulo = value ? "Vincular con cuenta" : "Agregar sin cuenta";
+            Titulo = value ? "Vincular con cuenta" : "Vincular sin cuenta";
         }
     }
 

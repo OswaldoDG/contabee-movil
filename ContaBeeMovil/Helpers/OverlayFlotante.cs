@@ -35,7 +35,7 @@ internal static class OverlayFlotante
 
         var contenedorDropdown = new Border
         {
-            BackgroundColor = UIHelpers.GetColor("Background"),
+            BackgroundColor = UIHelpers.GetColor("CardBackground"),
             StrokeShape = new RoundRectangle { CornerRadius = 12 },
             Stroke = new SolidColorBrush(UIHelpers.GetColor("Accent1")),
             StrokeThickness = 1,
