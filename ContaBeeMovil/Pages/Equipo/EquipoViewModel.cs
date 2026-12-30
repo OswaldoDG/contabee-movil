@@ -125,8 +125,6 @@ public class EquipoViewModel : INotifyPropertyChanged
     public ICommand PaginaAnteriorCommand { get; }
     public ICommand PaginaSiguienteCommand { get; }
     public ICommand ToggleFabCommand { get; }
-    public ICommand AgregarSinCuentaCommand { get; }
-    public ICommand AgregarConCuentaCommand { get; }
 
     public EquipoViewModel(AppState appState, IServicioSesion servicioSesion, IServicioAlerta servicioAlerta, IServicioIdentidad servicioIdentidad, IServicioCrm servicioCrm, IServicioToast toast, IServicioLogs logs)
     {
@@ -142,8 +140,6 @@ public class EquipoViewModel : INotifyPropertyChanged
         PaginaAnteriorCommand    = new Command(async () => await EjecutarBusqueda(PaginaActual - 1));
         PaginaSiguienteCommand   = new Command(async () => await EjecutarBusqueda(PaginaActual + 1));
         ToggleFabCommand         = new Command(() => FabExpandido = !FabExpandido);
-        AgregarSinCuentaCommand  = new Command(async () => await AgregarAsync(esConCuenta: false));
-        AgregarConCuentaCommand  = new Command(async () => await AgregarAsync(esConCuenta: true));
 
         _appState.PropertyChanged += (_, e) =>
         {
@@ -386,10 +382,10 @@ public class EquipoViewModel : INotifyPropertyChanged
             .ToList();
     }
 
-    private async Task AgregarAsync(bool esConCuenta)
+    public async Task AgregarAsync(bool esConCuenta)
     {
-        FabExpandido = false;
         await Shell.Current.GoToAsync($"{nameof(VincularPage)}?esConCuenta={esConCuenta}");
+        FabExpandido = false; // al final: el indicador de carga está en este menú
     }
 
     private async Task AbrirPropiedadesAsync(EquipoUsuarioItem item)

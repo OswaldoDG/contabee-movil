@@ -34,7 +34,9 @@
                 <DataTemplate x:DataType="models:TarjetaModel">
 
                     <!-- El fondo va fijo: sin él, Android deja ver el gris de la lista -->
-                    <SwipeView BackgroundColor="{toolkit:AppThemeResource Background}">
+                    <!-- Alto fijo (160 de la tarjeta + 20 de relleno): iOS medía mal la primera y la cortaba -->
+                    <SwipeView HeightRequest="180"
+                               BackgroundColor="{toolkit:AppThemeResource Background}">
                         <SwipeView.LeftItems>
                             <SwipeItems Mode="Execute" SwipeBehaviorOnInvoked="Close">
                                 <SwipeItemView Command="{Binding DeleteCommand}">

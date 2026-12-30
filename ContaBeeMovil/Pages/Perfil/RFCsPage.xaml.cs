@@ -63,7 +63,7 @@ public partial class RFCsPage : ContentPage
             PuedeEliminar  = c.TipoCuenta == TipoCuenta.Primaria,
             EsPrimaria      = c.TipoCuenta == TipoCuenta.Primaria,
             DeleteCommand  = new Command(async () => await ConfirmarEliminar(c)),
-            OpenCommand    = new Command(async () => await AbrirEdicion(c), () => c.TipoCuenta == TipoCuenta.Primaria),
+            Abrir          = () => AbrirEdicion(c),
             CuentaFiscalId  = c.CuentaFiscalId,
         }).ToList();
     }
@@ -84,12 +84,18 @@ public partial class RFCsPage : ContentPage
             return;
         }
 
-        try { await AbrirRegistrar(); }
+        try { await IconoCargando.EjecutarAsync(sender, AbrirRegistrar); }
         catch (Exception ex)
         {
             _logs.Log($"[RFCsPage] {ex.GetType().Name}: {ex.Message}");
             await _servicioAlerta.MostrarAsync("Error", "Ocurrió un error inesperado.", verBotonCancelar: false, confirmarText: "OK");
         }
+    }
+
+    private async void OnCuentaTapped(object? sender, TappedEventArgs e)
+    {
+        if ((sender as BindableObject)?.BindingContext is CuentaItem { EsPrimaria: true } cuenta)
+            await IconoCargando.EjecutarAsync(sender, cuenta.Abrir);
     }
 
     private async Task AbrirRegistrar()
@@ -213,7 +219,7 @@ public partial class RFCsPage : ContentPage
         public ICommand DeleteCommand { get; init; } = null!;
         public bool EsPrimaria { get; init; }
         public bool EsSecundaria => !EsPrimaria;
-        public ICommand OpenCommand { get; init; } = null!;
+        public Func<Task> Abrir { get; init; } = null!;
         public bool TieneNombre => !string.IsNullOrWhiteSpace(Nombre);
     }
 }

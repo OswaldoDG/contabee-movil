@@ -1,3 +1,4 @@
+using ContaBeeMovil.Helpers;
 using System.ComponentModel;
 using ContaBeeMovil.Pages.Equipo;
 using ContaBeeMovil.Services.Device;
@@ -19,6 +20,12 @@ public partial class EquipoPage : ContentPage
 
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
+
+    private async void OnAgregarSinCuenta(object? sender, TappedEventArgs e)
+        => await IconoCargando.EjecutarAsync(sender, () => _viewModel.AgregarAsync(esConCuenta: false));
+
+    private async void OnAgregarConCuenta(object? sender, TappedEventArgs e)
+        => await IconoCargando.EjecutarAsync(sender, () => _viewModel.AgregarAsync(esConCuenta: true));
 
     private async void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

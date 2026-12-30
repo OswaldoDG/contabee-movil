@@ -1,3 +1,4 @@
+using ContaBeeMovil.Helpers;
 using CommunityToolkit.Maui.Extensions;
 using Contabee.Api.abstractions;
 using Contabee.Api.Crm;
@@ -58,14 +59,14 @@ public partial class RegistrarRFCsPage : ContentPage
     {
         try
         {
-            var page = MauiProgram.Services.GetService(typeof(ManualRegistroPage)) as ManualRegistroPage;
-            if (page != null)
+            await IconoCargando.EjecutarAsync(sender, async () =>
             {
+                var page = MauiProgram.Services.GetRequiredService<ManualRegistroPage>();
                 page.ConfigurarAlta();
                 page.NavegaAHome = _fromLogin;
                 _paginaManual = page;
                 await Navigation.PushAsync(page);
-            }
+            });
         }
         catch (Exception ex)
         {
@@ -78,15 +79,13 @@ public partial class RegistrarRFCsPage : ContentPage
     {
         try
         {
-            var qrPage = MauiProgram.Services.GetService(typeof(QRPage)) as QRPage;
-            if (qrPage != null)
+            await IconoCargando.EjecutarAsync(sender, async () =>
             {
+                var qrPage = MauiProgram.Services.GetRequiredService<QRPage>();
                 qrPage.AlObtenerUrl = async (url) => await MostrarPreviewYRegistrar(url);
                 qrPage.AlRegistrarDemo = async () => await MostrarPreviewYRegistrarDemo();
                 await Navigation.PushModalAsync(qrPage);
-            }
-            else
-                await _servicioAlerta.MostrarAsync("Error", "No se pudo abrir el escaneo de QR.", verBotonCancelar: false, confirmarText: "OK");
+            });
         }
         catch (Exception ex)
         {

@@ -1,3 +1,4 @@
+using ContaBeeMovil.Helpers;
 using Contabee.Api.abstractions;
 using Contabee.Api.Crm;
 using ContaBeeMovil.Services.Device;
@@ -120,23 +121,23 @@ public partial class MiCuentaPage : ContentPage
 
     private async void OnCambiarContrasenaClicked(object sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(CambiarContrasenaPage));
+        await IconoCargando.EjecutarAsync(sender, () => Shell.Current.GoToAsync(nameof(CambiarContrasenaPage)));
     }
 
     private async void OnAvisoPrivacidadClicked(object sender, TappedEventArgs e)
     {
-        var visor = await VisorHtmlPage.DesdeArchivoAsync("Aviso de privacidad", "privacidad.html");
-        await Navigation.PushModalAsync(visor);
+        await IconoCargando.EjecutarAsync(sender, async () =>
+            await Navigation.PushModalAsync(await VisorHtmlPage.DesdeArchivoAsync("Aviso de privacidad", "privacidad.html")));
     }
 
     private async void OnTerminosServicioClicked(object sender, TappedEventArgs e)
     {
-        var visor = await VisorHtmlPage.DesdeArchivoAsync("Términos del servicio", "tos.html");
-        await Navigation.PushModalAsync(visor);
+        await IconoCargando.EjecutarAsync(sender, async () =>
+            await Navigation.PushModalAsync(await VisorHtmlPage.DesdeArchivoAsync("Términos del servicio", "tos.html")));
     }
 
     private async void OnEliminarCuentaClicked(object sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(EliminarCuentaPage));
+        await IconoCargando.EjecutarAsync(sender, () => Shell.Current.GoToAsync(nameof(EliminarCuentaPage)));
     }
 }

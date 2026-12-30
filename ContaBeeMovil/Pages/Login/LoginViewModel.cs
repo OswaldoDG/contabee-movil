@@ -44,7 +44,7 @@ public class LoginViewModel : INotifyPropertyChanged
         IngresarCommand = new Command(async () => await Ingresar(), () => !EstaCargando);
         VincularmeCommand = new Command(async () => await Vincularme());
         IrARegistroCommand = new Command(async () => await IrARegistro());
-        RecuperarContrasenaCommand = new Command(RecuperarContrasena);
+        RecuperarContrasenaCommand = new Command(async () => await RecuperarContrasena());
         MostrarInfoAppCommand = new Command(async () => await MostrarInfoApp());
         MostrarInfoCommand = new Command(async () => await MostrarInfo());
 
@@ -303,21 +303,35 @@ public class LoginViewModel : INotifyPropertyChanged
 
     private async Task Vincularme()
     {
-        var page = App.Services.GetRequiredService<SolicitudTokenPage>();
-        page.EnSesion = false;
-        await Application.Current!.Windows[0].Page!.Navigation.PushAsync(page);
+        await AbrirAsync<SolicitudTokenPage>(pagina => pagina.EnSesion = false);
     }
 
     private async Task IrARegistro()
     {
-        var paginaRegistro = App.Services.GetRequiredService<PaginaRegistro>();
-        await Application.Current!.Windows[0].Page!.Navigation.PushAsync(paginaRegistro);
+        await AbrirAsync<PaginaRegistro>();
     }
 
-    private void RecuperarContrasena()
+    private async Task AbrirAsync<T>(Action<T>? preparar = null) where T : Page
     {
-        var pagina = App.Services.GetRequiredService<RecuperarPassPage>();
-        _ = Application.Current!.Windows[0].Page!.Navigation.PushAsync(pagina);
+        if (EstaCargando) return;
+        EstaCargando = true;
+        try
+        {
+            // Construir la pantalla ocupa el hilo principal: sin esta pausa, el indicador no alcanza a pintarse.
+            await Task.Delay(50);
+            var pagina = App.Services.GetRequiredService<T>();
+            preparar?.Invoke(pagina);
+            await Application.Current!.Windows[0].Page!.Navigation.PushAsync(pagina);
+        }
+        finally
+        {
+            EstaCargando = false;
+        }
+    }
+
+    private async Task RecuperarContrasena()
+    {
+        await AbrirAsync<RecuperarPassPage>();
     }
 
     private Task MostrarInfoApp()

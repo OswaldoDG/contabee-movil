@@ -1,3 +1,4 @@
+using ContaBeeMovil.Helpers;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CommunityToolkit.Maui.Extensions;
@@ -112,7 +113,6 @@ public partial class DetalleComprobacionPage : ContentPage, IQueryAttributable
     private string? _estadoSeleccionado;
 
     public ICommand ActualizarEstadoCommand { get; }
-    public ICommand IrCapturaCommand { get; }
     public ICommand PaginaCapturasAnteriorCommand { get; }
     public ICommand PaginaCapturasSiguienteCommand { get; }
 
@@ -129,7 +129,6 @@ public partial class DetalleComprobacionPage : ContentPage, IQueryAttributable
         _logs = logs;
 
         ActualizarEstadoCommand = new Command(async () => await ActualizarEstadoAsync());
-        IrCapturaCommand = new Command(async () => await IrCapturaAsync());
         PaginaCapturasAnteriorCommand = new Command(async () => await CargarCapturasRelacionadasAsync(PaginaCapturasActual - 1));
         PaginaCapturasSiguienteCommand = new Command(async () => await CargarCapturasRelacionadasAsync(PaginaCapturasActual + 1));
 
@@ -468,6 +467,9 @@ public partial class DetalleComprobacionPage : ContentPage, IQueryAttributable
             EstaCargando = false;
         }
     }
+
+    private async void OnIrCaptura(object? sender, TappedEventArgs e)
+        => await IconoCargando.EjecutarAsync(sender, IrCapturaAsync);
 
     private async Task IrCapturaAsync()
     {

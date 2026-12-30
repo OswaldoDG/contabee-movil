@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:f="clr-namespace:Fonts"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:views="clr-namespace:ContaBeeMovil.Views"
              x:Class="ContaBeeMovil.Pages.SinConexion.PaginaSinConexion"
              Shell.NavBarIsVisible="False"
              Title="Sin conexión">
@@ -28,11 +29,10 @@
                HorizontalTextAlignment="Center"
                TextColor="{toolkit:AppThemeResource SecondaryText}" />
 
-        <Button Text="Reintentar"
-                Clicked="OnReintentar"
-                Style="{StaticResource PrimaryButton}"
-                Margin="0,8,0,0"
-                SemanticProperties.Description="Reintentar conexión" />
+        <views:BotonCargando x:Name="BtnReintentar"
+                             Texto="Reintentar"
+                             Clicked="OnReintentar"
+                             Margin="0,8,0,0" />
 
     </VerticalStackLayout>
 

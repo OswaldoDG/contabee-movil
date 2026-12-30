@@ -118,6 +118,8 @@ public partial class TarjetasPage : ContentPage
 
             if (nueva is not null)
             {
+                // Antes de agregar: iOS mide mal una tarjeta que entra a la lista oculta.
+                ListaTarjetas.IsVisible = true;
                 _tarjetas.Add(nueva);
                 ActualizarVisibilidad();
                 await SincronizarAsync();

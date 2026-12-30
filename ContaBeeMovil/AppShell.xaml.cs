@@ -1,3 +1,4 @@
+using ContaBeeMovil.Helpers;
 using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
 using StatusBar = CommunityToolkit.Maui.Core.Platform.StatusBar;
@@ -244,59 +245,57 @@ namespace ContaBeeMovil
 
         // ── Navegación ────────────────────────────────────────────────────
 
+        /// <summary>El menú se cierra cuando la pantalla ya abrió: antes, el indicador de carga no se vería.</summary>
+        private async Task AbrirDesdeMenuAsync(object? fila, string ruta)
+        {
+            await IconoCargando.EjecutarAsync(fila, () => Shell.Current.GoToAsync(ruta));
+            FlyoutIsPresented = false;
+        }
+
         private async void OnVincularmeClicked(object? sender, EventArgs e)
         {
-            FlyoutIsPresented = false;
             var enSesion = !AppState.Instance.EsLoginLess;
-            await Shell.Current.GoToAsync($"{nameof(SolicitudTokenPage)}?enSesion={enSesion}");
+            await AbrirDesdeMenuAsync(sender, $"{nameof(SolicitudTokenPage)}?enSesion={enSesion}");
         }
 
         private async void OnTiendaClicked(object? sender, EventArgs e)
         {
-            FlyoutIsPresented = false;
-            await Shell.Current.GoToAsync(nameof(TiendaPage));
+            await AbrirDesdeMenuAsync(sender, nameof(TiendaPage));
         }
 
         private async void OnTarjetasClicked(object? sender, EventArgs e)
         {
-            FlyoutIsPresented = false;
-            await Shell.Current.GoToAsync(nameof(TarjetasPage));
+            await AbrirDesdeMenuAsync(sender, nameof(TarjetasPage));
         }
 
         private async void OnRFCsClicked(object? sender, EventArgs e)
         {
-            FlyoutIsPresented = false;
-            await Shell.Current.GoToAsync(nameof(RFCsPage));
+            await AbrirDesdeMenuAsync(sender, nameof(RFCsPage));
         }
 
         private async void OnCuponesClicked(object? sender, EventArgs e)
         {
-            FlyoutIsPresented = false;
-            await Shell.Current.GoToAsync(nameof(PaginaCupones));
+            await AbrirDesdeMenuAsync(sender, nameof(PaginaCupones));
         }
 
         private async void OnConfiguracionClicked(object? sender, EventArgs e)
         {
-            FlyoutIsPresented = false;
-            await Shell.Current.GoToAsync(nameof(MiCuentaPage));
+            await AbrirDesdeMenuAsync(sender, nameof(MiCuentaPage));
         }
 
         private async void OnBuzonClicked(object? sender, EventArgs e)
         {
-            FlyoutIsPresented = false;
-            await Shell.Current.GoToAsync(nameof(SugerenciasPage));
+            await AbrirDesdeMenuAsync(sender, nameof(SugerenciasPage));
         }
 
         private async void OnAcercaDeClicked(object? sender, EventArgs e)
         {
-            FlyoutIsPresented = false;
-            await Shell.Current.GoToAsync(nameof(AcercaDePage));
+            await AbrirDesdeMenuAsync(sender, nameof(AcercaDePage));
         }
 
         private async void OnInvitarClicked(object? sender, EventArgs e)
         {
-            FlyoutIsPresented = false;
-            await Shell.Current.GoToAsync(nameof(InvitarPage));
+            await AbrirDesdeMenuAsync(sender, nameof(InvitarPage));
         }
 
         private async void OnCompartirClicked(object? sender, EventArgs e)

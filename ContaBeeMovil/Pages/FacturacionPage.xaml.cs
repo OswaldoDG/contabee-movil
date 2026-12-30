@@ -316,8 +316,8 @@ public partial class FacturacionPage : ContentPage
     private async void OnAbrirCaptura(object sender, TappedEventArgs e)
     {
         if (!TieneCreditos) return;
-        await Shell.Current.GoToAsync(nameof(PaginaCaptura),
-            new Dictionary<string, object> { ["tipo"] = TipoProcesoCaptura.FacturaIndividual });
+        await IconoCargando.EjecutarAsync(sender, () => Shell.Current.GoToAsync(nameof(PaginaCaptura),
+            new Dictionary<string, object> { ["tipo"] = TipoProcesoCaptura.FacturaIndividual }));
     }
 
 

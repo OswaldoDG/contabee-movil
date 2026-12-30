@@ -52,7 +52,7 @@
 
                         <Border Style="{StaticResource ElevatedCard}">
                             <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                                <TapGestureRecognizer Tapped="OnCuentaTapped" />
                             </Border.GestureRecognizers>
                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                                 <BoxView Style="{StaticResource Franja}" />

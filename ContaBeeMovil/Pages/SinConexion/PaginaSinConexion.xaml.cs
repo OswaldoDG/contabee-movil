@@ -34,7 +34,7 @@ public partial class PaginaSinConexion : ContentPage
             MainThread.BeginInvokeOnMainThread(() => _ = ReintentarAsync());
     }
 
-    private async void OnReintentar(object sender, EventArgs e) => await ReintentarAsync();
+    private async void OnReintentar(object sender, EventArgs e) => await BtnReintentar.EjecutarAsync(ReintentarAsync);
 
     private async Task ReintentarAsync()
     {

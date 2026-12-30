@@ -85,7 +85,7 @@
                         WidthRequest="88"
                         HeightRequest="64">
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding AgregarSinCuentaCommand}" />
+                        <TapGestureRecognizer Tapped="OnAgregarSinCuenta" />
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="4" VerticalOptions="Center">
                         <Label Text="{x:Static f:FluentUI.person_add_20_regular}"
@@ -101,7 +101,7 @@
                         WidthRequest="88"
                         HeightRequest="64">
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding AgregarConCuentaCommand}" />
+                        <TapGestureRecognizer Tapped="OnAgregarConCuenta" />
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="4" VerticalOptions="Center">
                         <Label Text="{x:Static f:FluentUIFilled.person_add_20_filled}"
