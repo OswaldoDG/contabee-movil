@@ -234,6 +234,13 @@ namespace ContaBeeMovil
         static IHttpClientBuilder ConHandlerNativo(this IHttpClientBuilder builder)
         {
 #if ANDROID
+            // Ambiente Local: el back usa el certificado de desarrollo de .NET, que el celular no reconoce.
+            // Se acepta solo para localhost (adb reverse); en Desarrollo/Producción no se toca la validación.
+            if (ServicioConfiguracion.EsLocal)
+                return builder.ConfigurePrimaryHttpMessageHandler(() => new Xamarin.Android.Net.AndroidMessageHandler
+                {
+                    ServerCertificateCustomValidationCallback = (mensaje, _, _, _) => mensaje.RequestUri?.IsLoopback == true
+                });
             return builder.ConfigurePrimaryHttpMessageHandler(() => new Xamarin.Android.Net.AndroidMessageHandler());
 #else
             return builder;

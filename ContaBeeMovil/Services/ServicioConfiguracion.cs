@@ -14,6 +14,9 @@ public static class ServicioConfiguracion
     /// <summary>Ambiente de toda la app: Local, Desarrollo o Produccion.</summary>
     private const TipoConfiguracion AMBIENTE_ACTIVO = TipoConfiguracion.Produccion;
 
+    /// <summary>True cuando la app apunta al back corriendo en la PC (solo pruebas).</summary>
+    public static bool EsLocal => AMBIENTE_ACTIVO == TipoConfiguracion.Local;
+
     /// <summary>Configuración activa de la app.</summary>
     public static ConfiguracionApp Actual { get; } = ObtieneConfiguracion(AMBIENTE_ACTIVO);
 

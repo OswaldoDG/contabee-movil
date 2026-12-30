@@ -6,7 +6,7 @@ Al empezar, lee también `CONTEXT.md` (estado actual y pendientes). Las reglas p
 
 ## Reglas que siempre aplican
 
-- **Beto compila, corre y prueba la app.** Claude puede compilar para detectar errores, pero no ejecuta la app ni da un cambio por verificado: entrega el código y dice qué probar.
+- **Beto compila, corre y prueba la app.** Claude puede compilar para detectar errores, pero no ejecuta la app (salvo en el modo de `docs/guias/manejar-el-celular.md`) ni da un cambio por verificado: entrega el código y dice qué probar.
 - **Código en español**: clases, métodos, variables, textos y commits.
 - **El repositorio es público.** No escribas aquí claves, datos de clientes ni detalles de vulnerabilidades sin corregir.
 - Reutiliza lo que ya existe antes de crear un helper, popup o servicio nuevo. Busca en `Helpers/`, `Views/` y `Services/`.
@@ -23,6 +23,11 @@ dotnet build ContaBeeMovil/ContaBeeMovil.csproj -t:Compile -f net10.0-android -v
 - iOS solo se compila en Mac o en GitHub Actions.
 - Pruebas: `dotnet test ContaBeeMovil.Tests`. Solo cubre lógica sin MAUI: el archivo se enlaza en su `.csproj`.
 
+## Trabajar con el celular
+
+- Correr la app en un celular contra el backend de esta PC: `docs/guias/celular-con-back-local.md`. `AMBIENTE_ACTIVO` nunca se sube en `Local`.
+- Manejar el celular para revisar pantallas o diseño: `docs/guias/manejar-el-celular.md`. Solo si Beto lo autoriza para esa tarea.
+
 ## Mapa del código
 
 | Ruta | Contenido |
@@ -36,6 +41,8 @@ dotnet build ContaBeeMovil/ContaBeeMovil.csproj -t:Compile -f net10.0-android -v
 | `Contabee.Api/` | Acceso al API; los clientes se generan al compilar desde `swagger/` |
 | `ContaBeeShareExtension/` | Extensión de compartir de iOS |
 | `docs/specs/` | Diseño y decisiones de los cambios grandes |
+| `docs/guias/` | Guías paso a paso para trabajar con el celular |
+| `scripts/local/`, `scripts/celular/` | Backend en esta PC y manejo del celular; se usan desde las guías |
 | `scripts/release/`, `.github/workflows/` | Generación y envío a tiendas |
 
 Las versiones de paquetes y de la app están en `ContaBeeMovil.csproj`; la del SDK, en `global.json`. No las copies aquí.

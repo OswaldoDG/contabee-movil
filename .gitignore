@@ -450,6 +450,7 @@ graphify-out/
 # Solo se versionan los specs.
 docs/*
 !docs/specs/
+!docs/guias/
 
 # Herramientas de Claude (bocetos, bitácoras, config de plugins)
 .impeccable/
