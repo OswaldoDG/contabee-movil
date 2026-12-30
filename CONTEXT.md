@@ -60,6 +60,7 @@ Anotado entre julio y octubre de 2026; confirma antes de asumir que sigue igual.
 - `ServicioComprobacion.ActualizaEstado`: sobrescribe la fecha "Vence" que capturó el usuario.
 - `TareasPeriodicasTranscript.PriorizarUrgentesAsync`: pone la fecha actual a los urgentes, pero la cola atiende primero la más antigua, así que los manda al final. El pod lo hace al revés (`Urgente = 0`). Revisado en código el 2026-12-28; falta confirmarlo con el servidor.
 - `ExtensionesBusquedaLotes.BusquedaLotesSQL`: devuelve `TerminacionMedioPago` siempre vacío, porque `tscript$VistaLotePaginas` no trae esa columna. La tarjeta de factura ya muestra los dígitos en cuanto lleguen. Revisado en código el 2026-12-29.
+- `ActualizaComprobacion.Cierre` no acepta vacío: una comprobación sin vencimiento no se puede editar sin ponerle uno, y la app lo pide.
 - Los filtros por enumeración con varios valores se ignoran sin avisar.
 - Precios que parecen mal capturados: `AUTOSERVICIO50` en Google, `COLABORACION250` y `BIENVENIDA15`.
 
